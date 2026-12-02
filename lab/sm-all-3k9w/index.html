@@ -83,6 +83,8 @@ const TF=[[0.118678,-1.197816,6410.551,8225.04,5913.011,5795.03,6233.512,5821.50
 // 홀맵 그림 속 티 표시 위치: 검은 점=남자 티, 빨간 점=여자 티
 const TEE={1:{black:[175.9,463.2],red:[221.2,375.7]},2:{black:[172.5,470.3],red:[197.3,394.1]},3:{black:[173.5,462.5],red:[175.6,285.4]},4:{black:[171.9,469.7],red:[263.3,362.5]},5:{black:[172.5,467.5],red:[192.3,339.7]},6:{black:[172.5,472.4],red:[202.5,407.1]},7:{black:[173.3,476],red:[209.1,327.8]},8:{black:[173.4,474.8],red:[168.6,408.9]},9:{black:[173.2,471.5],red:[151.6,359]},10:{black:[174,467.4],red:[172,380.6]},11:{black:[173.2,472.5],red:[172.3,381.9]},12:{black:[173.3,469.1],red:[153.5,388.6]},13:{black:[174,463.1],red:[192.5,315.4]},14:{black:[172.5,471.6],red:[202.4,405.9]},15:{black:[172.5,472.4],red:[202.1,407.6]},16:{black:[173.3,475.7],red:[190.3,354.1]},17:{black:[173,471.2],red:[198.6,374.5]},18:{black:[172.7,466],red:[180.8,425.9]}};
 let hole=1;
+// 홀별 보정 [각도(도), 비율]: 각 선수의 티를 기준으로 모든 샷을 함께 회전·확대 (홀맵 색 일치율로 산출, 위치 개별 조정 없음)
+const COR={1:[-0.7,0.992],2:[0.3,1.034],3:[0,1],4:[0,1.042],5:[0.4,1.026],6:[0,1.044],7:[-0.5,1.098],8:[0.1,1.046],9:[-0.5,1.05],10:[0,1.02],11:[-0.2,1.044],12:[0.1,1.028],13:[-0.7,0.986],14:[-1,1.052],15:[1.5,1.04],16:[-1.2,1.05],17:[0.1,1.028],18:[0.2,1.038]};
 const CAT={fw:['#a6ea3c','페어웨이·온그린'],rough:['#1d6b2b','러프'],bunker:['#ffd400','벙커'],ob:['#ffffff','OB'],pen:['#e53935','페널티'],drop:['#8e44ad','드랍존'],etc:['#9e9e9e','기타']};
 const catOf=g=>{g=String(g||'');
   if(/OB/i.test(g))return'ob';if(/패널티|페널티|해저드/.test(g))return'pen';if(/드롭|드랍/.test(g))return'drop';
@@ -135,7 +137,8 @@ function buildPaths(){
     const start=fem.has(p.userNo)?tee.red:tee.black;
     const t0=toPx(hole,L[0].tx,L[0].ty),dx=start[0]-t0[0],dy=start[1]-t0[1];
     const pts=[{px:start,cat:null,g:'티'}];
-    L.forEach((s,i)=>{const q=toPx(hole,s.x,s.y),px=[q[0]+dx,q[1]+dy],a=pts[i].px;
+    const [ca,cs]=COR[hole],cc=Math.cos(ca*Math.PI/180)*cs,cn=Math.sin(ca*Math.PI/180)*cs;
+    L.forEach((s,i)=>{const q=toPx(hole,s.x,s.y),vx=q[0]-t0[0],vy=q[1]-t0[1],px=[start[0]+cc*vx-cn*vy,start[1]+cn*vx+cc*vy],a=pts[i].px;
       const kind=kindOf(i+1,pts[i].g,s.g,s.d),len=Math.hypot(px[0]-a[0],px[1]-a[1]);
       pts.push({px,cat:catOf(s.g),g:s.g,d:s.d,kind,apex:Math.min(70,len*FX[kind].apex)});});
     return {name:p.name,pts};}).filter(Boolean);
@@ -175,7 +178,7 @@ function renderHeat(){
   const hc=$('heat');if(!hc)return;const tee=paths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
   const r=hc.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
-  const Rm=50*Math.hypot(TF[hole-1][0],TF[hole-1][1]),R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
+  const Rm=50*Math.hypot(TF[hole-1][0],TF[hole-1][1])*COR[hole][1],R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
   const xs=tee.map(t=>t.px[0]),ys=tee.map(t=>t.px[1]);
   let x0=Math.min(...xs)-Rm,y0=Math.min(...ys)-Rm,cw=Math.max(...xs)+Rm-x0,ch=Math.max(...ys)+Rm-y0;
   const ar=W/H;if(cw/ch<ar){const m=ch*ar;x0-=(m-cw)/2;cw=m;}else{const m=cw/ar;y0-=(m-ch)/2;ch=m;}
