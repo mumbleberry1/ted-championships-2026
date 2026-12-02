@@ -146,17 +146,23 @@ function caption(){
 }
 function ui(){
   const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
-  $('next').disabled=!!anim||nk>maxK()||!more;
+  $('next').disabled=nk>maxK()||!more;
   $('next').textContent=nk>maxK()||!more?'마지막 샷까지 봤어요':`${nk}번째 샷 ▶`;
   document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
   caption();
 }
-function setK(v){if(anim){cancelAnimationFrame(anim);anim=null;}k=v;draw();ui();}
+let raf=0,guard=0;
+function stopAnim(){cancelAnimationFrame(raf);clearTimeout(guard);anim=null;}
+function setK(v){stopAnim();k=v;draw();ui();}
 function playNext(){
-  if(anim)return;k++;const t0=performance.now();
-  const step=t=>{const p=Math.min(1,(t-t0)/DUR),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(e);
-    if(p<1)anim=requestAnimationFrame(step);else{anim=null;draw();ui();}};
-  ui();anim=requestAnimationFrame(step);
+  if(anim){stopAnim();draw();}           // 애니메이션 중에 누르면 현재 샷을 바로 끝내고 다음으로
+  const nk=k+1;if(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)){ui();return;}
+  k=nk;const t0=performance.now();anim=true;
+  const done=()=>{stopAnim();draw();ui();};
+  const step=()=>{if(!anim)return;const p=Math.min(1,(performance.now()-t0)/DUR),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(e);
+    if(p<1)raf=requestAnimationFrame(step);else done();};
+  guard=setTimeout(()=>{if(anim)done();},DUR+150);   // 화면 갱신이 멈춰도 정해진 시간 뒤엔 완료
+  ui();raf=requestAnimationFrame(step);
 }
 async function selectHole(h){
   hole=h;document.querySelectorAll('#holes button').forEach(b=>b.classList.toggle('on',+b.dataset.h===h));
