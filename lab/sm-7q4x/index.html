@@ -12,11 +12,10 @@ main{max-width:480px;margin:0 auto;padding:10px 12px 30px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h1{font-size:18px;margin:0}
 h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
-#bd{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);border:1px solid #111;border-radius:6px;padding:5px 7px;min-width:104px;font-size:12px}
+#bd{position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);border:1px solid #111;border-radius:6px;padding:5px 7px;width:104px;font-size:12px}
 #bd div{display:flex;align-items:center;gap:6px;line-height:1.75}
 #bd div.z{opacity:.3}
-#bd b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}
-#bd u{text-decoration:none;display:inline-block;height:4px;background:#111;border-radius:2px;margin-left:4px;vertical-align:middle}
+#bd b{margin-left:auto;min-width:2ch;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
 .ch{width:12px;height:12px;border-radius:50%;border:1.5px solid #111;display:inline-block;flex:none}
 .ch.cup{background:#111;box-shadow:inset 0 0 0 2.5px #fff}
 .ch.grn{background:#a6ea3c;box-shadow:inset 0 0 0 3px #a6ea3c,inset 0 0 0 5px #111}
@@ -25,16 +24,16 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #hi{font-size:13px;color:#444;margin:6px 0}
 .mapbox{position:relative;width:100%;aspect-ratio:351/541;background:#e9eee6;border:1px solid #111;border-radius:6px;overflow:hidden}
 #cv{display:block;width:100%;height:100%}
-#cap{position:absolute;left:8px;top:8px;background:#111;color:#fff;font-size:12px;padding:3px 8px;border-radius:4px;font-variant-numeric:tabular-nums}
+#shotsel{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px}
+#shotsel button{position:relative;font:inherit;font-size:13px;font-weight:700;width:30px;height:26px;padding:0;border:1px solid #111;background:rgba(255,255,255,.92);color:#111;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums}
+#shotsel button.on{background:#111;color:#fff}
+#shotsel button.g::after{content:'GIR';position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);font-size:8px;font-weight:700;line-height:1;padding:2px 3px;border:1px solid #111;border-radius:3px;background:#a6ea3c;color:#111}
 .ctl{display:flex;gap:8px;margin:10px 0 6px}
 .ctl button{font:inherit;border-radius:6px;cursor:pointer;padding:11px 0}
 #next{flex:1;background:#111;color:#fff;border:1px solid #111;font-size:16px;font-weight:700}
 #next:disabled{opacity:.35;cursor:default}
 #reset{width:96px;background:#fff;color:#111;border:1px solid #111}
 .lab{font-size:12px;color:#666;margin:8px 0 4px}
-.shotsel{display:flex;gap:4px;flex-wrap:wrap}
-.shotsel button{font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;color:#111;border-radius:4px;padding:5px 0;width:38px;cursor:pointer}
-.shotsel button.on{background:#111;color:#fff;border-color:#111}
 .stats{margin-top:16px;border-top:2px solid #111;padding-top:10px}
 .stats h2{font-size:15px;margin:0 0 2px}
 .stats .sub{font-size:11px;color:#888;margin-bottom:10px}
@@ -72,10 +71,9 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 <body>
 <main>
   <div class="top"><h1 id="hi">PINE 1번</h1><span id="st">불러오는 중…</span></div>
-  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="cap"></div><div id="bd"></div></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div></div>
   <div class="legend" id="legend"></div>
   <div class="ctl"><button id="next">1번째 샷 ▶</button><button id="reset">처음부터</button></div>
-  <div class="shotsel" id="shotsel"></div>
   <section class="stats" id="stats" hidden></section>
 </main>
 <script>
@@ -246,13 +244,12 @@ function draw(prog){
 }
 
 /* ---------- 상태 ---------- */
-const maxK=()=>Math.max(0,par*2-1);
+const maxK=()=>Math.max(0,par*2);   // 0(티) ~ 양파
 function ui(){
   const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
   $('next').disabled=nk>maxK()||!more;
   $('next').textContent=nk>maxK()||!more?'마지막 샷까지 봤어요':`${nk}번째 샷 ▶`;
   document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
-  $('cap').textContent=k?`${k}번째 샷`:'티샷 대기';
   board();
 }
 // 맵 안 현황판: k번째 샷 이후 각 선수의 공이 어디 있는지 (먼저 홀아웃한 선수는 홀컵)
@@ -263,7 +260,7 @@ function board(){
   if(!k)cnt.tee=n;
   else for(const p of paths){const g=p.pts[Math.min(k,p.pts.length-1)].g,s=SPOT.find(x=>x[2]&&x[2](g));if(s)cnt[s[0]]=(cnt[s[0]]||0)+1;}
   $('bd').innerHTML=SPOT.map(([c,l])=>{const v=cnt[c]||0,chip=c==='cup'||c==='grn'||c==='tee'?`<i class="ch ${c}"></i>`:`<i class="ch" style="background:${CAT[c][0]}"></i>`;
-    return `<div${v?'':' class="z"'}>${chip}${l}<b>${v}</b><u style="width:${Math.round(v/n*28)+2}px"></u></div>`;}).join('');
+    return `<div${v?'':' class="z"'}>${chip}${l}<b>${v}</b></div>`;}).join('');
   $('bd').hidden=false;
 }
 let raf=0,guard=0;
@@ -358,7 +355,7 @@ async function init(){
   const hiP=j(CI+'100000823/details/hole-info').then(r=>r.holeInfoList).catch(()=>null);
   holeInfo=await hiP;const info=holeInfo&&holeInfo[0][HOLE-1];par=(info&&info.basicPar)||4;
   $('hi').innerHTML=`PINE ${HOLE}번<span>Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'')+'</span>';
-  $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}">${i===0?'티':i}</button>`).join('');
+  $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}"${i===par-2?' class="g"':''}>${i}</button>`).join('');
   const url=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_01_01.jpg`;
   mapImg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=url;});
   if(store.rank.length){applyData();$('st').textContent=`${paths.length}명 · 저장본`;}   // 저장본으로 즉시 표시
