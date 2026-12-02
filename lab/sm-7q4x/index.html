@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>샷 맵 테스트 · TED Championships 2026</title>
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#fff}
+main{max-width:480px;margin:0 auto;padding:10px 12px 30px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h1{font-size:18px;margin:0}
+#st{font-size:12px;color:#666}
+.holes{display:flex;gap:4px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:none}
+.holes button,.shotsel button{flex:none;font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;color:#111;border-radius:4px;padding:5px 0;width:38px;cursor:pointer;font-variant-numeric:tabular-nums}
+.holes button.on,.shotsel button.on{background:#111;color:#fff;border-color:#111}
+.holes .sep{flex:none;width:1px;background:#ccc;margin:2px 3px}
+#hi{font-size:13px;color:#444;margin:0 0 6px}
+.mapbox{position:relative;width:100%;aspect-ratio:351/541;background:#e9eee6;border:1px solid #111;border-radius:6px;overflow:hidden}
+#cv{display:block;width:100%;height:100%}
+#cap{position:absolute;left:8px;top:8px;background:#111;color:#fff;font-size:12px;padding:3px 8px;border-radius:4px;font-variant-numeric:tabular-nums}
+.ctl{display:flex;gap:8px;margin:10px 0 6px}
+.ctl button{font:inherit;border-radius:6px;cursor:pointer;padding:11px 0}
+#next{flex:1;background:#111;color:#fff;border:1px solid #111;font-size:16px;font-weight:700}
+#next:disabled{opacity:.35;cursor:default}
+#reset{width:96px;background:#fff;color:#111;border:1px solid #111}
+.lab{font-size:12px;color:#666;margin:8px 0 4px}
+.shotsel{display:flex;gap:4px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:12px;padding-top:10px;border-top:1px solid #ddd}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:50%;border:1.5px solid #111;display:inline-block}
+.note{font-size:11px;color:#888;margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>샷 맵 <small style="font-size:12px;font-weight:400;color:#888">테스트</small></h1><span id="st">불러오는 중…</span></div>
+  <div class="holes" id="holes"></div>
+  <div id="hi"></div>
+  <div class="mapbox"><canvas id="cv"></canvas><div id="cap"></div></div>
+  <div class="ctl"><button id="next">1번째 샷 ▶</button><button id="reset">처음부터</button></div>
+  <div class="lab">샷 순서 직접 선택</div>
+  <div class="shotsel" id="shotsel"></div>
+  <div class="legend" id="legend"></div>
+  <div class="note">남성은 블랙티, 여성은 레드티에서 시작합니다. 레드티 위치는 홀 거리 차이로 추정한 값입니다. 각 선은 샷이 멈춘 지점끼리 직선으로 이은 것이며, 같은 순서의 샷은 모든 선수가 같은 시간 동안 날아갑니다.</div>
+</main>
+<script>
+{
+const WTM=1340303;
+const B='https://fairway.golfzon.com/v1/tournament/';
+const SC='https://lobby.golfzon.com/v1/dotcom/scorecard/score/target/';
+const CI='https://lobby.golfzon.com/v1/dotcom/courses/course/';
+const IMG='https://i.gzcdn.net/images/cc';
+// 홀맵 변환값: 골프존 공략도(351×541 기준)와 대조해 계산. [a0,a1,b0,b1, 블랙티X,Y, 핀X,Y]
+const TF=[[0.118678,-1.197816,6410.551,8225.04,5913.011,5795.03,6233.512,5821.505],[0.852727,-0.11146,-4422.431,6129.013,6151.511,5850.53,6213.511,6297.504],[1.278924,-1.241206,120.812,16143.356,6151.011,6297.53,6307.012,6448.005],[-1.139962,0.131296,6365.564,-7803.659,6186.511,6532.03,6153.011,6190.504],[-0.8721,0.496004,2503.04,-8002.617,6188.011,6178.03,5995.011,5840.004],[0.803205,-0.005841,-4552.529,5160.856,5922.511,5816.03,5926.511,6293.505],[1.258678,2.230127,-21363.106,-4740.724,5900.011,6326.03,5770.01,6392.005],[-0.845314,-0.598353,8806.68,-1562.158,5681.011,6407.03,5894.511,6105.505],[-0.945012,0.434801,3127.718,-7968.663,5966.511,6168.03,5809.512,5841.005],[-0.064099,-1.260145,7658.979,7629.281,5980.511,5638.03,6283.511,5623.005],[0.949599,-0.116137,-5236.757,6425.621,6368.511,5509.03,6416.511,5907.005],[-0.965347,0.194622,5298.642,-6498.726,6499.511,5892.53,6417.512,5512.005],[-0.272703,-2.243336,14202.665,13483.489,6472.511,5468.03,6647.511,5446.504],[1.189047,0.349253,-9776.748,4560.493,6768.011,5441.03,6683.012,5743.504],[0.73508,0.040597,-4917.911,4366.211,6608.511,5686.03,6577.511,6211.005],[1.898092,-0.113258,-11920.627,13181.324,6746.511,6302.53,6766.012,6504.005],[-0.407184,0.989036,-3536.587,-8816.785,6696.011,6505.53,6359.011,6360.504],[-0.604603,0.141647,3162.258,-4296.759,6435.511,6350.53,6296.511,5751.005]];
+const CAT={fw:['#a6ea3c','페어웨이·온그린'],rough:['#1d6b2b','러프'],bunker:['#ffd400','벙커'],ob:['#ffffff','OB'],pen:['#e53935','페널티'],drop:['#8e44ad','드랍존'],etc:['#9e9e9e','기타']};
+const catOf=g=>{g=String(g||'');
+  if(/OB/i.test(g))return'ob';if(/패널티|페널티|해저드/.test(g))return'pen';if(/드롭|드랍/.test(g))return'drop';
+  if(/벙커/.test(g))return'bunker';if(/러프/.test(g))return'rough';
+  if(/페어웨이|그린|홀인|컨시드|더블파|에이프런/.test(g))return'fw';return'etc';};
+const $=id=>document.getElementById(id);
+const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+const DUR=1200;
+
+let holeInfo=null,people=[],femaleSet=new Set(),cache={},hole=1,par=4,paths=[],k=0,anim=null,mapImg=null;
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+const toPx=(h,X,Y)=>{const t=TF[h-1],x=X,y=-Y;return [t[0]*x-t[1]*y+t[2],t[0]*y+t[1]*x+t[3]];};
+const hInfo=h=>holeInfo?holeInfo[Math.floor((h-1)/9)][(h-1)%9]:null;
+
+async function loadBase(){
+  const s=(await j(B+'info/'+WTM+'/summary')).data,ts=s.ccInfo[0].tsCode,ci=s.ccInfo[0].ciCode||100000823;
+  const [rk,fem,hi]=await Promise.all([
+    j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
+    j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=F&tsCode=${ts}`).catch(()=>({data:[]})),
+    j(CI+`100000823/details/hole-info`).catch(()=>null)
+  ]);
+  holeInfo=hi&&hi.holeInfoList;
+  (fem.data||[]).forEach(p=>femaleSet.add(p.userNo));
+  people=(await Promise.all((rk.data||[]).map(async p=>{
+    try{const sc=(await j(B+`scorecard/${p.pgCode}/${p.userNo}`)).data;
+      return {name:p.userNickname,userNo:p.userNo,pg:p.pgCode,uid:sc.scorecardInfo.userId,female:femaleSet.has(p.userNo)};}catch(e){return null;}
+  }))).filter(Boolean);
+}
+async function loadHole(h){
+  if(cache[h])return cache[h];
+  const lists=await Promise.all(people.map(p=>j(SC+`${p.pg}/course/${encodeURIComponent(p.uid)}/record/${h}/list`).catch(()=>[])));
+  const t=TF[h-1],info=hInfo(h);
+  const black=[t[4],t[5]];
+  let red=black;
+  if(info&&info.backTee&&info.ladyTee){const dx=t[6]-t[4],dy=t[7]-t[5],L=Math.hypot(dx,dy),d=info.backTee-info.ladyTee;red=[t[4]+dx/L*d,t[5]+dy/L*d];}
+  const out=people.map((p,i)=>{const L=lists[i]||[];if(!L.length)return null;
+    const start=p.female?red:black;
+    return {name:p.name,pts:[{px:toPx(h,start[0],start[1]),cat:null}].concat(L.map(s=>({px:toPx(h,s.x,s.y),cat:catOf(s.ground),g:s.ground})))};}).filter(Boolean);
+  return cache[h]=out;
+}
+function loadImg(h){
+  const info=hInfo(h);const url=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_0${h<=9?1:2}_0${(h-1)%9+1}.jpg`;
+  return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=url;});
+}
+
+/* ---------- 그리기 ---------- */
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+function draw(prog){ // prog: 현재 애니메이션 중인 k번째 샷 진행률 (0~1), 없으면 완료 상태
+  const W=cv.width,H=cv.height,s=W/351;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
+  if(mapImg)ctx.drawImage(mapImg,0,0,W,H);
+  ctx.setTransform(s,0,0,s,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+  const P=(p)=>p.px;
+  // 선
+  for(const pl of paths){
+    const n=Math.min(k,pl.pts.length-1);
+    for(let i=1;i<=n;i++){
+      const a=P(pl.pts[i-1]),b=P(pl.pts[i]);let e=b;
+      if(i===k&&prog!=null){e=[a[0]+(b[0]-a[0])*prog,a[1]+(b[1]-a[1])*prog];}
+      const col=CAT[pl.pts[i].cat][0];
+      ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
+      ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
+    }
+  }
+  // 점
+  for(const pl of paths){
+    const st=P(pl.pts[0]);dot(st,'#ffffff',2.6,true);
+    const n=Math.min(k,pl.pts.length-1);
+    for(let i=1;i<=n;i++){
+      const a=P(pl.pts[i-1]),b=P(pl.pts[i]);
+      if(i===k&&prog!=null&&prog<1){dot([a[0]+(b[0]-a[0])*prog,a[1]+(b[1]-a[1])*prog],'#ffffff',2.4);continue;}
+      dot(b,CAT[pl.pts[i].cat][0],i===n?3.4:2.6);
+    }
+  }
+}
+function dot(p,col,r,square){
+  ctx.fillStyle=col;ctx.strokeStyle='#111';ctx.lineWidth=1.2;ctx.beginPath();
+  if(square)ctx.rect(p[0]-r,p[1]-r,r*2,r*2);else ctx.arc(p[0],p[1],r,0,Math.PI*2);
+  ctx.fill();ctx.stroke();
+}
+
+/* ---------- 상태 ---------- */
+const maxK=()=>Math.max(0,par*2-1);
+function caption(){
+  if(k===0){$('cap').textContent=`티샷 대기 · ${paths.length}명`;return;}
+  const moving=paths.filter(p=>p.pts.length-1>=k).length,done=paths.filter(p=>p.pts.length-1<k).length;
+  $('cap').textContent=`${k}번째 샷 · ${moving}명`+(done?` · ${done}명 홀아웃`:'');
+}
+function ui(){
+  const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
+  $('next').disabled=!!anim||nk>maxK()||!more;
+  $('next').textContent=nk>maxK()||!more?'마지막 샷까지 봤어요':`${nk}번째 샷 ▶`;
+  document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+  caption();
+}
+function setK(v){if(anim){cancelAnimationFrame(anim);anim=null;}k=v;draw();ui();}
+function playNext(){
+  if(anim)return;k++;const t0=performance.now();
+  const step=t=>{const p=Math.min(1,(t-t0)/DUR),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(e);
+    if(p<1)anim=requestAnimationFrame(step);else{anim=null;draw();ui();}};
+  ui();anim=requestAnimationFrame(step);
+}
+async function selectHole(h){
+  hole=h;document.querySelectorAll('#holes button').forEach(b=>b.classList.toggle('on',+b.dataset.h===h));
+  const info=hInfo(h);par=(info&&info.basicPar)||4;
+  $('hi').textContent=`${h<=9?'PINE':'LAKE'} ${(h-1)%9+1}번 · Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'');
+  $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}">${i===0?'티':i}</button>`).join('');
+  $('st').textContent='불러오는 중…';
+  const [ps,im]=await Promise.all([loadHole(h),loadImg(h)]);
+  if(hole!==h)return;
+  paths=ps;mapImg=im;$('st').textContent=`${paths.length}명`;
+  setK(0);
+}
+
+$('holes').innerHTML=Array.from({length:18},(_,i)=>(i===9?'<span class="sep"></span>':'')+`<button data-h="${i+1}">${i+1}</button>`).join('');
+$('legend').innerHTML=Object.values(CAT).map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#fff;border-radius:0"></i>출발 티</span>';
+$('holes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selectHole(+b.dataset.h);});
+$('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setK(+b.dataset.k);});
+$('next').addEventListener('click',playNext);
+$('reset').addEventListener('click',()=>setK(0));
+new ResizeObserver(()=>{size();draw();}).observe(cv);
+loadBase().then(()=>{size();return selectHole(1);}).catch(e=>{$('st').textContent='불러오기 실패: '+e.message;});
+}
+</script>
+</body>
+</html>
