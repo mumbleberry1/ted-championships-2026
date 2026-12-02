@@ -298,19 +298,19 @@ async function fill(){
 function renderNums(){
   const el=$('nums');if(!el||!holeInfo)return;
   const parOf=h=>holeInfo[Math.floor(h/9)][h%9].basicPar;
-  const D=[],F=[],G=[],P=[],MX=[];let full=true;
+  const D=[],DA=[],F=[],G=[],P=[],MX=[];let full=true;
   for(let h=0;h<18;h++){let ds=0,dn=0,fs=0,ps=0,pn=0,mx=0,gs=0,gn=0;
     for(const p of store.rank){const H=store.hs[p.pg];if(!H)continue;
       if(H.p[h]!=null){ps+=H.p[h];pn++;}
       if(H.g&&H.g[h]!=null){gs+=H.g[h]<=parOf(h)-2?1:0;gn++;}
       const t=H.t[h];if(t===null){full=false;continue;}if(!t)continue;ds+=t[0];dn++;fs+=t[1];mx=Math.max(mx,t[0]);}
     const drv=parOf(h)>=4;   // 비거리·FIR은 파4·파5끼리 비교
-    D[h]=drv&&dn?ds/dn:NaN;F[h]=drv&&dn?fs/dn:NaN;P[h]=pn?ps/pn:NaN;G[h]=gn?gs/gn:NaN;MX[h]=mx;}
+    D[h]=drv&&dn?ds/dn:NaN;DA[h]=dn?ds/dn:NaN;F[h]=drv&&dn?fs/dn:NaN;P[h]=pn?ps/pn:NaN;G[h]=gn?gs/gn:NaN;MX[h]=mx;}
   const tint=(v,arr,up,ok)=>{if(!ok||!isFinite(v))return'';const a=arr.filter(isFinite);if(a.length<2)return'';
     const lo=Math.min(...a),hi=Math.max(...a);if(hi===lo)return'';let e=(v-lo)/(hi-lo);if(!up)e=1-e;
     const d=e-.5,al=(Math.abs(d)*2*.55).toFixed(2);return `background:${d>0?`rgba(30,110,235,${al})`:`rgba(229,57,53,${al})`}`;};
   const i=hole-1;
-  el.innerHTML=`<div style="${tint(D[i],D,true,full)}"><b>${isFinite(D[i])?D[i].toFixed(0)+'m':'-'} <small>(${MX[i].toFixed(0)}m)</small></b>티샷 평균(최장)</div>`+
+  el.innerHTML=`<div style="${tint(D[i],D,true,full)}"><b>${isFinite(DA[i])?DA[i].toFixed(0)+'m':'-'} <small>(${MX[i].toFixed(0)}m)</small></b>티샷 평균(최장)</div>`+
     `<div style="${tint(F[i],F,true,full)}"><b>${isFinite(F[i])?Math.round(F[i]*100)+'%':'-'}</b>FIR</div>`+
     `<div style="${tint(G[i],G,true,true)}"><b>${isFinite(G[i])?Math.round(G[i]*100)+'%':'-'}</b>GIR</div>`+
     `<div style="${tint(P[i],P,false,true)}"><b>${isFinite(P[i])?P[i].toFixed(2):'-'}</b>평균 퍼트</div>`;
