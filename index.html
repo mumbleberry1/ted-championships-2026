@@ -24,7 +24,27 @@ h3{font-size:15px;margin:18px 0 6px}
 .sub{font-size:12px;color:#555;margin:14px 0 0}
 .sub+.row4{margin-top:4px}
 .nb{width:5.4em;font-variant-numeric:tabular-nums;text-align:center;padding:4px 0}
-.nm small{color:#666;font-size:11px;margin-left:6px}
+.tw{border:1px solid #111;border-radius:8px;overflow-x:auto}
+.rt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.rt>thead>tr>th{background:#111;color:#fff;font-size:12px;font-weight:600;padding:9px 6px;border:0}
+.rt>thead>tr>th small{font-size:10px;font-weight:400;opacity:.7;margin-left:2px}
+.rt>tbody>tr>td{background:#fff;padding:9px 6px;border-bottom:1px solid #e5e5e5}
+.rt>tbody>tr.z>td{background:#f6f6f6}
+.rt>tbody>tr.open>td{background:#ececec}
+.rt>tbody>tr.detail>td{background:#f5f5f5;text-align:left;white-space:normal;padding:10px;border-bottom:1px solid #111}
+.rt>tbody>tr:nth-last-child(2)>td{border-bottom:0}
+.rt .c1{position:sticky;left:0;z-index:1;width:40px;min-width:40px}
+.rt .c2{position:sticky;left:40px;z-index:1;text-align:left}
+.rkb{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#666}
+.rkb.r1{background:#111;color:#fff}
+.rkb.r2{border:1.5px solid #111;color:#111}
+.rkb.r3{border:1px solid #999;color:#444}
+.nm b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+.nm small{display:block;color:#777;font-size:11px;line-height:1.3}
+.scv{display:inline-block;font-size:16px;font-weight:700;min-width:2.2em}
+.scv.u{background:#111;color:#fff;border-radius:4px;padding:0 6px}
+.rt .nb{width:3.6em}
+@media(max-width:600px){.rt>thead>tr>th,.rt>tbody>tr>td{padding:8px 4px}}
 h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
 .meta{font-size:13px;color:#444}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -88,8 +108,8 @@ tr.p{cursor:pointer}
 <div class="podium" id="podium"></div>
 
 <h2>전체 순위</h2>
-<div class="scroll"><table>
-<thead><tr><th>순위</th><th class="l">선수</th><th class="hide">등급</th><th>최종</th><th>평균비거리</th><th>FIR</th><th>GIR</th><th>평균퍼팅</th><th>나스모</th></tr></thead>
+<div class="tw"><table class="rt">
+<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th class="hide">등급</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
 <tbody id="rank"></tbody>
 </table></div>
 
@@ -99,8 +119,8 @@ tr.p{cursor:pointer}
 
 <h3>롱기 · 니어</h3>
 <div class="two">
-<div><b id="lgT">롱기</b><div class="list" id="lg"></div></div>
-<div><b id="nrT">니어</b><div class="list" id="nr"></div></div>
+<div><b id="lgT">롱기스트</b><div class="list" id="lg"></div></div>
+<div><b id="nrT">니어리스트</b><div class="list" id="nr"></div></div>
 </div>
 
 <div class="foot" id="foot"></div>
@@ -211,8 +231,8 @@ function render(s,info,ps,R){
     const hs=(p.sc&&p.sc.scorecardHole)||[];
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'';
-    const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}개</button>`:'-';
-    return `<tr class="p" data-i="${i}"><td>${p.tieCount>1?'T':''}${p.rank}</td><td class="l nm">${esc(p.userNickname)}${day?`<small>${day}</small>`:''}</td><td class="hide">${esc(grade(p.grade))}</td><td><b>${esc(sg(p.score))}</b></td><td>${f(si&&si.avgDistance,'m',1)}</td><td>${f(si&&si.onFairway,'%',1)}</td><td>${f(si&&si.onGreen,'%',1)}</td><td>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv${p.score<0?' u':''}">${esc(sg(p.score))}</span></td><td>${f(si&&si.avgDistance,'',1)}</td><td>${f(si&&si.onFairway,'',1)}</td><td>${f(si&&si.onGreen,'',1)}</td><td>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
 
   const none='<div>기록 없음</div>';
@@ -228,8 +248,8 @@ function render(s,info,ps,R){
     $(tid).textContent=d?`${name} (${d.courseName} ${d.holeNo}H)`:name;
     $(id).innerHTML=(d&&d.ranks||[]).map(r=>`<div><span>${r.rank}위 ${esc(r.userNickname)}</span><b>${(+r.distance).toFixed(dig)}m</b></div>`).join('')||none;
   };
-  dl('lg','lgT',R.lg,'롱기',2);
-  dl('nr','nrT',R.nr,'니어',2);
+  dl('lg','lgT',R.lg,'롱기스트',2);
+  dl('nr','nrT',R.nr,'니어리스트',2);
 
   $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
 }
@@ -252,7 +272,7 @@ $('rank').addEventListener('click',e=>{
   if(btn){e.stopPropagation();openViewer(players[+btn.dataset.v]);return;}
   const tr=e.target.closest('tr.p');if(!tr)return;
   const i=+tr.dataset.i,d=$('d'+i);
-  if(d.hidden){d.firstElementChild.innerHTML=detail(players[i]);d.hidden=false;}else d.hidden=true;
+  if(d.hidden){d.firstElementChild.innerHTML=detail(players[i]);d.hidden=false;}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
 });
 
 /* ---------- 나스모 뷰어 ---------- */
