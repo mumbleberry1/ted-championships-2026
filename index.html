@@ -15,10 +15,14 @@ h1{font-size:24px;margin:0}
 .ttl{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 4px}
 #pw{border:1px solid #111;padding:2px 8px;font-size:14px;white-space:nowrap}
 h3{font-size:15px;margin:18px 0 6px}
-.cfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 0}
-.cfg div{border:1px solid #ccc;padding:6px 8px}
-.cfg span{display:block;font-size:11px;color:#666}
-.cfg b{font-size:15px}
+.cfg{margin:6px 0 0;font-size:14px;font-weight:600}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ccc;margin:10px 0 0}
+.row4 div{text-align:center;padding:10px 4px}
+.row4 div+div{border-left:1px solid #ccc}
+.row4 b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.row4 span{display:block;font-size:12px;color:#555}
+.sub{font-size:12px;color:#555;margin:14px 0 0}
+.sub+.row4{margin-top:4px}
 .nb{width:5.4em;font-variant-numeric:tabular-nums;text-align:center;padding:4px 0}
 .nm small{color:#666;font-size:11px;margin-left:6px}
 h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
@@ -57,7 +61,7 @@ tr.p{cursor:pointer}
 #vstrip{display:flex;gap:6px;overflow-x:auto;padding:0 10px 12px}
 #vstrip button{flex:none;width:96px;padding:2px;font-size:11px;text-align:center}
 #vstrip img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#222}
-@media(max-width:600px){.cfg{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.hide{display:none}table{font-size:13px}}
+@media(max-width:600px){.row4 b{font-size:17px}.row4 span{font-size:11px}.two{grid-template-columns:minmax(0,1fr)}.hide{display:none}table{font-size:13px}}
 </style>
 </head>
 <body>
@@ -66,8 +70,9 @@ tr.p{cursor:pointer}
 <div class="ttl"><h1 id="title">현황판</h1><span id="pw" hidden></span></div>
 <div class="meta" id="meta"></div>
 <div class="cfg" id="cfg"></div>
-<div class="stats" id="stats"></div>
-<div class="wide"><div>참가자 평균 드라이버 비거리<br><small>베스트 라운드 평균비거리 기준</small></div><b id="avgd">-</b></div>
+<div class="row4" id="stats"></div>
+<div class="sub">참가자 평균 · 베스트 라운드 기준</div>
+<div class="row4" id="avg"></div>
 
 <h2>현재 톱3</h2>
 <div class="podium" id="podium"></div>
@@ -174,13 +179,17 @@ function render(s,info,ps,R){
   $('meta').textContent=[status,md(s.wtmTimeStart)+' ~ '+md(s.wtmTimeEnd),ccName].join(' · ');
   const cc=(info.courseCondition&&info.courseCondition[0])||{};
   const lab=(map,v)=>v==null?'-':(map[v]??('설정 '+v));
-  $('cfg').innerHTML=[['난이도',lab(DIFF,cc.tsDifficulty)],['바람',lab(WIND,cc.tsWind)],['그린 빠르기',lab(GREEN,cc.tsGreen)],['스윙플레이트',lab(SWING,cc.tsSwingplate)]]
-    .map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  $('cfg').textContent=[lab(DIFF,cc.tsDifficulty),'그린 '+lab(GREEN,cc.tsGreen),'바람 '+lab(WIND,cc.tsWind),'스윙플레이트 '+lab(SWING,cc.tsSwingplate)].join(' · ');
   const lead=ps[0];
-  $('stats').innerHTML=[[s.joinCount+'명','참가 선수'],[s.roundCount+'라운드','누적 라운드'],[lead?sg(lead.score):'-','선두 스코어'],[s.holeinoneCount+'개','홀인원']]
-    .map(([v,k])=>`<div class="box"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
-  const ds=ps.map(p=>p.sc&&p.sc.scorecardInfo.avgDistance).filter(x=>x>0);
-  $('avgd').textContent=ds.length?(ds.reduce((a,b)=>a+b,0)/ds.length).toFixed(1)+'m':'-';
+  const cells=a=>a.map(([v,k])=>`<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+  $('stats').innerHTML=cells([[s.joinCount,'참가 선수'],[s.roundCount,'누적 라운드'],[lead?sg(lead.score):'-','선두 스코어'],[s.holeinoneCount,'홀인원']]);
+  const sis=ps.filter(p=>p.sc).map(p=>p.sc);
+  const avg=(f,d,u)=>{const v=sis.map(f).filter(x=>x!=null&&isFinite(x));return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(d)+u:'-';};
+  $('avg').innerHTML=cells([
+    [avg(c=>c.scorecardInfo.avgDistance||null,1,'m'),'드라이브 거리'],
+    [avg(c=>c.scorecardInfo.onFairway,1,'%'),'FIR'],
+    [avg(c=>c.scorecardInfo.onGreen,1,'%'),'GIR'],
+    [avg(c=>(c.scorecardHole||[]).length?c.scorecardHole.reduce((a,h)=>a+h.puttingCount,0):null,1,''),'퍼트 수 (18홀)']]);
 
   $('podium').innerHTML=[ps[0],ps[1],ps[2]].map(p=>p?`<div class="box"><span>${p.rank}위</span><div>${esc(p.userNickname)}</div><b>${esc(sg(p.score))}</b><span>${esc(grade(p.grade))} · ${p.roundCount}판</span></div>`:'<div></div>').join('');
 
