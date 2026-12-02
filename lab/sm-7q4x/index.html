@@ -11,6 +11,15 @@ body{margin:0;font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",
 main{max-width:480px;margin:0 auto;padding:10px 12px 30px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h1{font-size:18px;margin:0}
+h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
+#bd{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.92);border:1px solid #111;border-radius:6px;padding:5px 7px;min-width:104px;font-size:12px}
+#bd div{display:flex;align-items:center;gap:6px;line-height:1.9}
+#bd b{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}
+#bd u{text-decoration:none;display:inline-block;height:4px;background:#111;border-radius:2px;margin-left:4px;vertical-align:middle}
+.ch{width:12px;height:12px;border-radius:50%;border:1.5px solid #111;display:inline-block;flex:none}
+.ch.cup{background:#111;box-shadow:inset 0 0 0 2.5px #fff}
+.ch.grn{background:#a6ea3c;box-shadow:inset 0 0 0 3px #a6ea3c,inset 0 0 0 5px #111}
+.ch.tee{border-radius:0;background:#fff}
 #st{font-size:12px;color:#666;font-variant-numeric:tabular-nums}
 #hi{font-size:13px;color:#444;margin:6px 0}
 .mapbox{position:relative;width:100%;aspect-ratio:351/541;background:#e9eee6;border:1px solid #111;border-radius:6px;overflow:hidden}
@@ -52,7 +61,7 @@ h1{font-size:18px;margin:0}
 #heat{display:block;width:100%;height:100%}
 .hl{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;margin-top:5px}
 .hl i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(40,90,255,.55),#22d3ee,#a6ea3c,#ffd400,#e53935)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:12px;padding-top:10px;border-top:1px solid #ddd}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:12px;height:12px;border-radius:50%;border:1.5px solid #111;display:inline-block}
 .note{font-size:11px;color:#888;margin-top:10px;line-height:1.6}
@@ -60,15 +69,12 @@ h1{font-size:18px;margin:0}
 </head>
 <body>
 <main>
-  <div class="top"><h1>샷 맵 <small style="font-size:12px;font-weight:400;color:#888">테스트</small></h1><span id="st">불러오는 중…</span></div>
-  <div id="hi"></div>
-  <div class="mapbox"><canvas id="cv"></canvas><div id="cap"></div></div>
+  <div class="top"><h1 id="hi">PINE 1번</h1><span id="st">불러오는 중…</span></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="cap"></div><div id="bd"></div></div>
+  <div class="legend" id="legend"></div>
   <div class="ctl"><button id="next">1번째 샷 ▶</button><button id="reset">처음부터</button></div>
-  <div class="lab">샷 순서 직접 선택</div>
   <div class="shotsel" id="shotsel"></div>
   <section class="stats" id="stats" hidden></section>
-  <div class="legend" id="legend"></div>
-  <div class="note">남성은 홀맵의 검은 점(블랙티), 여성은 빨간 점(레드티)에서 출발합니다. 골프존 기록의 티 위치와 홀맵 티 위치의 차이만큼 그 선수의 모든 샷을 옮겨 그립니다. 같은 순서의 샷은 모든 선수가 같은 시간 동안 날아가고, 지난 샷은 흐리게 표시됩니다. 공의 높이와 굴러가는 모습은 보기 좋게 연출한 것으로 실제 탄도와는 다릅니다. 매 정각마다 새 기록을 확인해 바뀐 라운드만 다시 불러옵니다.</div>
 </main>
 <script>
 {
@@ -160,10 +166,10 @@ function renderStats(){
   const girMax=par-2,mx=Math.max(1,...Object.values(toG)),gir=Object.entries(toG).filter(([s])=>+s<=girMax).reduce((a,[,v])=>a+v,0);
   const hist=[1,2,3,4].map(s=>{const v=toG[s]||0;return `<div class="c"><div class="v">${v}</div><div class="b${s<=girMax?' gir':''}" style="height:${v/mx*70}%"></div><div class="l">${s===4?'4타+':s+'타'}</div></div>`;}).join('');
   const avgP=putts.reduce((a,b)=>a+b,0)/n;
-  $('stats').innerHTML=`<h2>${HOLE}번 홀 통계</h2><div class="sub">${n}명 베스트 라운드 기준</div>
+  $('stats').innerHTML=`
   <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
-  <div class="blk"><h3>티샷 낙하 지점 <small>반경 50m 안 티샷 비율 30% 이상</small></h3><div class="heat"><canvas id="heat"></canvas></div><div class="hl"><span>30%</span><i></i><span id="hmax"></span></div></div>
-  <div class="blk"><h3>그린에 올리기까지 <small>파온 ${pct(gir)}% (${girMax}타 이내)</small></h3><div class="hist">${hist}</div></div>
+  <div class="blk"><h3>티샷 낙하 지점</h3><div class="heat"><canvas id="heat"></canvas></div><div class="hl"><span>30%</span><i></i><span id="hmax"></span></div></div>
+  <div class="blk"><h3>그린에 올리기까지 <small style="color:#111">파온 ${pct(gir)}%</small></h3><div class="hist">${hist}</div></div>
   <div class="nums"><div><b>${(dsum/n).toFixed(0)}m</b>평균 티샷</div><div><b>${dmax.toFixed(0)}m</b>최장 티샷</div><div><b>${avgP.toFixed(2)}</b>평균 퍼트</div></div>`;
   $('stats').hidden=false;renderHeat();
 }
@@ -244,9 +250,21 @@ function ui(){
   $('next').disabled=nk>maxK()||!more;
   $('next').textContent=nk>maxK()||!more?'마지막 샷까지 봤어요':`${nk}번째 샷 ▶`;
   document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
-  if(k===0){$('cap').textContent=`티샷 대기 · ${paths.length}명`;return;}
-  const moving=paths.filter(p=>p.pts.length-1>=k).length,done=paths.length-moving;
-  $('cap').textContent=`${k}번째 샷 · ${moving}명`+(done?` · ${done}명 홀아웃`:'');
+  $('cap').textContent=k?`${k}번째 샷`:'티샷 대기';
+  board();
+}
+// 맵 안 현황판: k번째 샷 이후 각 선수의 공이 어디 있는지 (먼저 홀아웃한 선수는 홀컵)
+const SPOT=[['cup','홀컵',g=>/홀인|컨시드|더블파/.test(g)],['grn','그린',g=>g==='그린'],['fw','페어웨이',g=>/페어웨이|에이프런/.test(g)],['rough','러프',g=>/러프/.test(g)],['bunker','벙커',g=>/벙커/.test(g)],['drop','드랍존',g=>/드롭|드랍/.test(g)],['pen','페널티',g=>/패널티|페널티|해저드/.test(g)],['ob','OB',g=>/OB/i.test(g)]];
+function board(){
+  const n=paths.length;if(!n){$('bd').hidden=true;return;}
+  let rows;
+  if(!k)rows=[['tee','티',n]];
+  else{const cnt={};let etc=0;
+    for(const p of paths){const g=p.pts[Math.min(k,p.pts.length-1)].g;const s=SPOT.find(x=>x[2](g));s?cnt[s[0]]=(cnt[s[0]]||0)+1:etc++;}
+    rows=SPOT.filter(s=>cnt[s[0]]).map(s=>[s[0],s[1],cnt[s[0]]]);if(etc)rows.push(['etc','기타',etc]);}
+  $('bd').innerHTML=rows.map(([c,l,v])=>{const chip=c==='cup'||c==='grn'||c==='tee'?`<i class="ch ${c}"></i>`:`<i class="ch" style="background:${CAT[c][0]}"></i>`;
+    return `<div>${chip}${l}<b>${v}</b><u style="width:${Math.round(v/n*28)+2}px"></u></div>`;}).join('');
+  $('bd').hidden=false;
 }
 let raf=0,guard=0;
 function stopAnim(){cancelAnimationFrame(raf);clearTimeout(guard);anim=null;if(pending){pending=false;applyData();}}
@@ -300,11 +318,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
 
 /* ---------- 시작 ---------- */
 async function init(){
-  $('legend').innerHTML=Object.values(CAT).map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#fff;border-radius:0"></i>출발 티</span>';
+  $('legend').innerHTML='<span><i class="ch tee"></i>출발 티</span>'+['fw','rough','bunker','drop','pen','ob'].map(c=>`<span><i style="background:${CAT[c][0]}"></i>${CAT[c][1]}</span>`).join('')+'<span><i class="ch cup" style="border-radius:50%"></i>홀컵</span>';
   size();
   const hiP=j(CI+'100000823/details/hole-info').then(r=>r.holeInfoList).catch(()=>null);
   holeInfo=await hiP;const info=holeInfo&&holeInfo[0][HOLE-1];par=(info&&info.basicPar)||4;
-  $('hi').textContent=`PINE ${HOLE}번 · Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'');
+  $('hi').innerHTML=`PINE ${HOLE}번<span>Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'')+'</span>';
   $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}">${i===0?'티':i}</button>`).join('');
   const url=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_01_01.jpg`;
   mapImg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=url;});
