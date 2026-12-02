@@ -27,9 +27,11 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #shotsel{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px}
 #shotsel button{position:relative;font:inherit;font-size:13px;font-weight:700;width:30px;height:26px;padding:0;border:1px solid #111;background:rgba(255,255,255,.92);color:#111;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums}
 #shotsel button.on{background:#111;color:#fff}
-#shotsel button.g::after{content:'GIR ' attr(data-g);white-space:nowrap;position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);font-size:8px;font-weight:700;line-height:1;padding:2px 3px;border:1px solid #111;border-radius:3px;background:#a6ea3c;color:#111}
+#shotsel button.g::after{content:'GIR';position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);font-size:8px;font-weight:700;line-height:1;padding:2px 3px;border:1px solid #111;border-radius:3px;background:#a6ea3c;color:#111}
 .ctl{display:flex;gap:8px;margin:10px 0 6px}
 .ctl button{font:inherit;border-radius:6px;cursor:pointer;padding:11px 0}
+#tee0{position:absolute;right:56px;bottom:8px;width:40px;height:36px;padding:0;border:1px solid #111;border-radius:6px;background:#fff;color:#111;font-size:10px;font-weight:700;line-height:1.15;cursor:pointer}
+#tee0.on{outline:2px solid #111;outline-offset:1px}
 #play{position:absolute;right:8px;bottom:8px;width:40px;height:36px;padding:0;border:1px solid #111;border-radius:6px;background:#111;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .lab{font-size:12px;color:#666;margin:8px 0 4px}
 .stats{margin-top:16px;border-top:2px solid #111;padding-top:10px}
@@ -52,16 +54,16 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 .hist .b.gir{background:#a6ea3c}
 .hist .l{font-size:11px;color:#444;margin-top:3px}
 .nums:empty{display:none}
-.nums{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #111;border-radius:5px;overflow:hidden}
+.nums{margin-top:8px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border:1px solid #111;border-radius:5px;overflow:hidden}
 .nums div{text-align:center;padding:6px 2px;font-size:11px;color:#555}
 .nums div+div{border-left:1px solid #111}
-.nums b{display:block;font-size:16px;color:#111;font-variant-numeric:tabular-nums}
+.nums b{display:block;font-size:15px;color:#111;font-variant-numeric:tabular-nums}
 .heat{height:220px;border:1px solid #111;border-radius:5px;overflow:hidden;background:#e9eee6}
 #heat{display:block;width:100%;height:100%}
 .hl{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;margin-top:5px}
 .hl i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(40,90,255,.55),#22d3ee,#a6ea3c,#ffd400,#e53935)}
 .legend{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:.5em;font-size:min(12px,calc((100vw - 40px)*.031));margin-top:8px;white-space:nowrap}
-.nums b small{font-size:12px;font-weight:400}
+.nums b small{font-size:11px;font-weight:400}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:1em;height:1em;border-radius:50%;border:1.5px solid #111;display:inline-block}
 .note{font-size:11px;color:#888;margin-top:10px;line-height:1.6}
@@ -70,7 +72,7 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 <body>
 <main>
   <div class="top"><h1 id="hi">PINE 1번</h1><span id="st">불러오는 중…</span></div>
-  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="play" aria-label="다음 샷 재생">▶</button></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button></div>
   <div class="nums" id="nums"></div>
   <section class="stats" id="stats" hidden></section>
 </main>
@@ -165,10 +167,9 @@ function renderStats(){
   const hist=[1,2,3,4].map(s=>{const v=toG[s]||0;return `<div class="c"><div class="v">${v}</div><div class="b${s<=girMax?' gir':''}" style="height:${v/mx*70}%"></div><div class="l">${s===4?'4타+':s+'타'}</div></div>`;}).join('');
   const avgP=putts.reduce((a,b)=>a+b,0)/n;
   $('stats').innerHTML=`
-  <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
   <div class="blk"><h3>티샷 낙하 지점</h3><div class="heat"><canvas id="heat"></canvas></div></div>
+  <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
   <div class="blk"><h3>그린에 올리기까지</h3><div class="hist">${hist}</div></div>`;
-  const gb=document.querySelector('#shotsel .g');if(gb)gb.dataset.g=pct(gir)+'%';   // GIR 수치는 순서 버튼 옆 GIR 박스에
   $('stats').hidden=false;renderHeat();renderNums();
 }
 // 티샷 히트맵: 낙하 지점 주변만 확대해 홀맵 위에 밀도를 색으로 표시 (데이터가 바뀔 때만 다시 그림)
@@ -242,11 +243,11 @@ function draw(prog){
 }
 
 /* ---------- 상태 ---------- */
-const maxK=()=>Math.max(0,par*2);   // 0(티) ~ 양파
+const maxK=()=>Math.max(0,par*2-1);   // 양파 샷은 골프존에서 치지 않음
 function ui(){
   const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
   $('play').textContent=nk>maxK()||!more?'↺':'▶';   // 끝까지 보면 처음으로 버튼
-  document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+  document.querySelectorAll('#shotsel button,#tee0').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
   board();
 }
 // 맵 안 현황판: k번째 샷 이후 각 선수의 공이 어디 있는지 (먼저 홀아웃한 선수는 홀컵)
@@ -298,21 +299,23 @@ async function fill(){
 function renderNums(){
   const el=$('nums');if(!el||!holeInfo)return;
   const parOf=h=>holeInfo[Math.floor(h/9)][h%9].basicPar;
-  const D=[],F=[],P=[],MX=[];let full=true;
-  for(let h=0;h<18;h++){let ds=0,dn=0,fs=0,ps=0,pn=0,mx=0;
+  const D=[],F=[],G=[],P=[],MX=[];let full=true;
+  for(let h=0;h<18;h++){let ds=0,dn=0,fs=0,ps=0,pn=0,mx=0,gs=0,gn=0;
     for(const p of store.rank){const H=store.hs[p.pg];if(!H)continue;
       if(H.p[h]!=null){ps+=H.p[h];pn++;}
+      if(H.g&&H.g[h]!=null){gs+=H.g[h]<=parOf(h)-2?1:0;gn++;}
       const t=H.t[h];if(t===null){full=false;continue;}if(!t)continue;ds+=t[0];dn++;fs+=t[1];mx=Math.max(mx,t[0]);}
     const drv=parOf(h)>=4;   // 비거리·FIR은 파4·파5끼리 비교
-    D[h]=drv&&dn?ds/dn:NaN;F[h]=drv&&dn?fs/dn:NaN;P[h]=pn?ps/pn:NaN;MX[h]=mx;}
+    D[h]=drv&&dn?ds/dn:NaN;F[h]=drv&&dn?fs/dn:NaN;P[h]=pn?ps/pn:NaN;G[h]=gn?gs/gn:NaN;MX[h]=mx;}
   const tint=(v,arr,up,ok)=>{if(!ok||!isFinite(v))return'';const a=arr.filter(isFinite);if(a.length<2)return'';
     const lo=Math.min(...a),hi=Math.max(...a);if(hi===lo)return'';let e=(v-lo)/(hi-lo);if(!up)e=1-e;
     const d=e-.5,al=(Math.abs(d)*2*.55).toFixed(2);return `background:${d>0?`rgba(30,110,235,${al})`:`rgba(229,57,53,${al})`}`;};
   const i=HOLE-1;
   el.innerHTML=`<div style="${tint(D[i],D,true,full)}"><b>${isFinite(D[i])?D[i].toFixed(0)+'m':'-'} <small>(${MX[i].toFixed(0)}m)</small></b>티샷 평균(최장)</div>`+
     `<div style="${tint(F[i],F,true,full)}"><b>${isFinite(F[i])?Math.round(F[i]*100)+'%':'-'}</b>FIR</div>`+
+    `<div style="${tint(G[i],G,true,true)}"><b>${isFinite(G[i])?Math.round(G[i]*100)+'%':'-'}</b>GIR</div>`+
     `<div style="${tint(P[i],P,false,true)}"><b>${isFinite(P[i])?P[i].toFixed(2):'-'}</b>평균 퍼트</div>`;
-  window.__nums={D,F,P,full};
+  window.__nums={D,F,G,P,full};
 }
 function stamp(){const d=new Date();$('st').textContent=`${paths.length}명 · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 확인`;}
 
@@ -322,7 +325,7 @@ async function sync(force){
   if(syncing)return;syncing=true;
   try{
     const s=(await j(B+'info/'+WTM+'/summary')).data,sig=s.roundCount+'/'+s.joinCount;
-    if(!force&&sig===store.sum&&store.rank.length&&store.rank.every(p=>store.rounds[p.pg]&&store.hs[p.pg])){stamp();return;}   // 변화 없음 → 요약 1회 호출로 끝
+    if(!force&&sig===store.sum&&store.rank.length&&store.rank.every(p=>store.rounds[p.pg]&&store.hs[p.pg]&&store.hs[p.pg].g)){stamp();return;}   // 변화 없음 → 요약 1회 호출로 끝
     const ts=s.ccInfo[0].tsCode;
     const [rk,fem]=await Promise.all([
       j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
@@ -331,8 +334,8 @@ async function sync(force){
     // 새 참가자만 아이디 조회, 새 라운드(pgCode)만 샷 기록 조회
     await Promise.all(rank.map(async p=>{
       try{
-        if(!store.hs[p.pg]||!store.uid[p.userNo]){const sc=(await j(B+`scorecard/${p.pg}/${p.userNo}`)).data;store.uid[p.userNo]=sc.scorecardInfo.userId;
-          store.hs[p.pg]={p:sc.scorecardHole.map(x=>x.puttingCount),t:Array(18).fill(null)};}   // 스코어카드 1회로 18홀 퍼트 확보
+        if(!store.hs[p.pg]||!store.hs[p.pg].g||!store.uid[p.userNo]){const sc=(await j(B+`scorecard/${p.pg}/${p.userNo}`)).data;store.uid[p.userNo]=sc.scorecardInfo.userId;
+          const old=store.hs[p.pg];store.hs[p.pg]={p:sc.scorecardHole.map(x=>x.puttingCount),g:sc.scorecardHole.map(x=>x.basicPar+x.score-x.puttingCount),t:old?old.t:Array(18).fill(null)};}   // 스코어카드 1회로 18홀 퍼트 확보
         if(!store.rounds[p.pg])store.rounds[p.pg]=slim(await j(SC+`${p.pg}/course/${encodeURIComponent(store.uid[p.userNo])}/record/${HOLE}/list`));
         const L=store.rounds[p.pg];if(store.hs[p.pg]&&store.hs[p.pg].t[HOLE-1]===null)store.hs[p.pg].t[HOLE-1]=L.length?[L[0].d,/페어웨이/.test(L[0].g)?1:0]:false;
       }catch(e){}
@@ -352,14 +355,15 @@ async function init(){
   const hiP=j(CI+'100000823/details/hole-info').then(r=>r.holeInfoList).catch(()=>null);
   holeInfo=await hiP;const info=holeInfo&&holeInfo[0][HOLE-1];par=(info&&info.basicPar)||4;
   $('hi').innerHTML=`PINE ${HOLE}번<span>Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'')+'</span>';
-  $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}"${i===par-2?' class="g"':''}>${i}</button>`).join('');
+  $('shotsel').innerHTML=Array.from({length:maxK()},(_,j)=>{const i=j+1;return `<button data-k="${i}"${i===par-2?' class="g"':''}>${i}</button>`;}).join('');
   const url=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_01_01.jpg`;
   mapImg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=url;});
   if(store.rank.length){applyData();$('st').textContent=`${paths.length}명 · 저장본`;}   // 저장본으로 즉시 표시
   await sync(!store.rank.length);
   fill();schedule();
 }
-$('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.k;v?playTo(v):setK(0);});
+$('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.k;playTo(v);});
+$('tee0').addEventListener('click',()=>setK(0));
 $('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
 new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
 new ResizeObserver(()=>renderHeat()).observe($('stats'));
