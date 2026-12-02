@@ -254,6 +254,7 @@ function render(s,info,ps,R){
   $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
 }
 
+const loc=s=>{const m=String(s||'').match(/^\[(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?([^\]]*)\]\s*(.*)$/);return m?[m[1],m[2],m[3]].filter(Boolean).join(' '):String(s||'');};
 function detail(p){
   if(!p.sc)return '스코어카드를 불러오지 못했습니다.';
   const si=p.sc.scorecardInfo,hs=p.sc.scorecardHole||[];
@@ -263,7 +264,7 @@ function detail(p){
   const cell=(arr,f)=>arr.map(h=>`<td>${f(h)}</td>`).join('');
   const row=(lab,f,tf)=>`<tr><th>${lab}</th>${cell(O,f)}<td><b>${tf(O)}</b></td>${cell(I,f)}<td><b>${tf(I)}</b></td><td><b>${tf(hs)}</b></td></tr>`;
   const head=`<tr><th>홀</th>${O.map(h=>`<th>${h.holeNo}</th>`).join('')}<th>${esc(si.outCourse||'OUT')}</th>${I.map(h=>`<th>${h.holeNo-9}</th>`).join('')}<th>${esc(si.inCourse||'IN')}</th><th>합계</th></tr>`;
-  const info=`${esc(si.gameDate.replace('T',' ').slice(0,16))} · ${esc(si.location||'')} · 최대 ${si.maxDistance}m · 평균 ${si.avgDistance}m · 페어웨이 ${si.onFairway}% · GIR ${si.onGreen}% · 평균퍼팅 ${si.avgPutting}`;
+  const info=`${esc(si.gameDate.replace('T',' ').slice(0,16))} · ${esc(loc(si.location))} · 최대 ${si.maxDistance}m · 평균 ${si.avgDistance}m · 페어웨이 ${si.onFairway}% · GIR ${si.onGreen}% · 평균퍼팅 ${si.avgPutting}`;
   return `<div>${info}</div><div class="scroll"><table class="sc">${head}${row('Par',h=>h.basicPar,a=>sum(a,h=>h.basicPar))}${row('스코어',h=>sg(h.score),a=>sg(sum(a,h=>h.score)))}${row('퍼트',h=>h.puttingCount,a=>sum(a,h=>h.puttingCount))}</table></div>`;
 }
 
