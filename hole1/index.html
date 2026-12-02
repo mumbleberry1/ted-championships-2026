@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1번 홀 3D · TED Championships 2026</title>
+<style>
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#fff}
+#hd{padding:10px 14px;border-bottom:1px solid #111;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#hd b{font-size:17px}
+#hi{font-size:12px;color:#555;margin-left:6px}
+#st{font-size:12px;color:#666}
+#wrap{position:relative;height:62vh;min-height:340px;background:#1a1a1a}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#ctl{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+#ctl button{font:inherit;font-size:12px;border:1px solid #fff;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:5px 9px;cursor:pointer}
+#ctl button.on{background:#fff;color:#111}
+#lbl{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#lbl span{position:absolute;transform:translate(-50%,-130%);background:#111;color:#fff;font-size:11px;padding:1px 5px;border-radius:3px;white-space:nowrap}
+#lbl span.pin{background:#fff;color:#111;border:1px solid #111}
+main{max-width:960px;margin:0 auto;padding:10px 14px 30px}
+#shots{border:1px solid #111;border-radius:8px;overflow:hidden;margin:0 0 14px}
+#shots .t{background:#111;color:#fff;padding:7px 10px;font-weight:600}
+#shots .s{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-top:1px solid #e5e5e5;font-variant-numeric:tabular-nums}
+#shots .s b{font-weight:600}
+h2{font-size:15px;margin:0 0 6px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 8px;border-bottom:1px solid #e5e5e5;cursor:pointer;gap:8px}
+.row.on{background:#111;color:#fff}
+.row small{opacity:.7;font-size:12px}
+.note{font-size:11px;color:#777;margin-top:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="hd"><div><b>1번 홀</b><span id="hi"></span></div><span id="st">불러오는 중…</span></div>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <div id="lbl"></div>
+  <div id="ctl"><button data-x="1" class="on">고저 1배</button><button data-x="2">2배</button><button id="reset">시점</button></div>
+</div>
+<main>
+  <div id="shots"></div>
+  <h2>선수 선택</h2>
+  <div id="list"></div>
+  <div class="note">
+    테스트 페이지입니다. 샷이 멈춘 위치는 골프존 공략도 데이터이고, 공중 궤적의 높이는 보기 쉽게 그린 표현이며 실제 탄도가 아닙니다.<br>
+    골프존 좌표를 실제 코스 위치에 맞춘 값은 위성 사진으로 추정한 것이라 수 미터 어긋날 수 있습니다.<br>
+    위성 사진: Esri World Imagery · 지형: AWS Terrain Tiles(약 30m 간격이라 잔굴곡은 표현되지 않음)
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const HOLE=1, WTM=1340303;
+const B='https://fairway.golfzon.com/v1/tournament/';
+const SC='https://lobby.golfzon.com/v1/dotcom/scorecard/score/target/';
+// 골프존 코스 좌표(m) → 실제 위치 변환값 (위성 사진의 그린 위치에 맞춰 추정)
+const T={cx:6254.80,cy:6001.39,th:270.5*Math.PI/180,tx:32,ty:-184,lat0:38.2486,lon0:128.5425};
+const MX=111320*Math.cos(T.lat0*Math.PI/180), MY=110540;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+const sg=n=>n>0?'+'+n:String(n);
+const SCN={'-3':'알바트로스','-2':'이글','-1':'버디','0':'파','1':'보기','2':'더블보기','3':'트리플보기'};
+const gz2en=(X,Y)=>{const x=X-T.cx,y=Y-T.cy,c=Math.cos(T.th),s=Math.sin(T.th);return [c*x-s*y+T.tx,s*x+c*y+T.ty];};
+const en2ll=(e,n)=>[T.lat0+n/MY,T.lon0+e/MX];
+const ll2t=(la,lo,z)=>[(lo+180)/360*2**z,(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*2**z];
+const t2ll=(x,y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return [180/Math.PI*Math.atan(Math.sinh(n)),x/2**z*360-180];};
+const img=u=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u;});
+
+let C,S,DEM,ex=1,players=[],sel=0,scene,camera,renderer,controls,terrain,shotGroup,pinGroup,labels=[];
+
+/* ---------- 데이터 ---------- */
+async function loadPlayers(){
+  const s=(await j(B+'info/'+WTM+'/summary')).data, ts=s.ccInfo[0].tsCode;
+  const rows=(await j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`)).data||[];
+  const out=await Promise.all(rows.map(async p=>{
+    try{
+      const sc=(await j(B+`scorecard/${p.pgCode}/${p.userNo}`)).data;
+      const uid=sc.scorecardInfo.userId;
+      const list=await j(SC+`${p.pgCode}/course/${encodeURIComponent(uid)}/record/${HOLE}/list`);
+      const h=(sc.scorecardHole||[]).find(x=>x.holeNo===HOLE);
+      if(!list||!list.length)return null;
+      return {name:p.userNickname,rank:p.rank,tie:p.tieCount>1,list,score:h?h.score:null,par:h?h.basicPar:null};
+    }catch(e){return null;}
+  }));
+  return out.filter(Boolean);
+}
+
+/* ---------- 지형·위성 타일 ---------- */
+async function mosaic(z,urlOf,bb){
+  const [x0,y0]=ll2t(bb.n,bb.w,z),[x1,y1]=ll2t(bb.s,bb.e,z);
+  const X0=Math.floor(x0),Y0=Math.floor(y0),X1=Math.floor(x1),Y1=Math.floor(y1);
+  const c=document.createElement('canvas');c.width=(X1-X0+1)*256;c.height=(Y1-Y0+1)*256;
+  const g=c.getContext('2d'),jobs=[];
+  for(let X=X0;X<=X1;X++)for(let Y=Y0;Y<=Y1;Y++)jobs.push(img(urlOf(z,X,Y)).then(im=>{if(im)g.drawImage(im,(X-X0)*256,(Y-Y0)*256);}));
+  await Promise.all(jobs);
+  return {c,g,X0,Y0,X1,Y1,z};
+}
+function demSampler(m){
+  const d=m.g.getImageData(0,0,m.c.width,m.c.height).data,W=m.c.width,H=m.c.height;
+  const at=(u,v)=>{u=Math.max(0,Math.min(W-1,u));v=Math.max(0,Math.min(H-1,v));const p=(v*W+u)*4;return d[p]*256+d[p+1]+d[p+2]/256-32768;};
+  return (e,n)=>{const [la,lo]=en2ll(e,n);const [tx,ty]=ll2t(la,lo,m.z);const u=(tx-m.X0)*256-.5,v=(ty-m.Y0)*256-.5;
+    const u0=Math.floor(u),v0=Math.floor(v),fu=u-u0,fv=v-v0;
+    return at(u0,v0)*(1-fu)*(1-fv)+at(u0+1,v0)*fu*(1-fv)+at(u0,v0+1)*(1-fu)*fv+at(u0+1,v0+1)*fu*fv;};
+}
+function satTexture(m){
+  const N=2048,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');
+  g.fillStyle='#333';g.fillRect(0,0,N,N);
+  const toPx=(la,lo)=>{const e=(lo-T.lon0)*MX,n=(la-T.lat0)*MY;return [(e-(C[0]-S/2))/S*N,((C[1]+S/2)-n)/S*N];};
+  for(let X=m.X0;X<=m.X1;X++)for(let Y=m.Y0;Y<=m.Y1;Y++){
+    const [la0,lo0]=t2ll(X,Y,m.z),[la1,lo1]=t2ll(X+1,Y+1,m.z);
+    const [a,b]=toPx(la0,lo0),[c2,d]=toPx(la1,lo1);
+    g.drawImage(m.c,(X-m.X0)*256,(Y-m.Y0)*256,256,256,a,b,c2-a,d-b);
+  }
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;
+}
+
+/* ---------- 3D ---------- */
+let H0=0;
+const hAt=(e,n)=>(DEM(e,n)-H0)*ex;
+const v3=(e,n,up=0)=>new THREE.Vector3(e-C[0],hAt(e,n)+up,-(n-C[1]));
+
+function buildTerrain(tex){
+  const seg=160,geo=new THREE.PlaneGeometry(S,S,seg,seg);geo.rotateX(-Math.PI/2);
+  terrain=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex}));scene.add(terrain);updateTerrain();
+}
+function updateTerrain(){
+  const p=terrain.geometry.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,hAt(C[0]+x,C[1]-z));}
+  p.needsUpdate=true;terrain.geometry.computeBoundingSphere();
+}
+function pts(pl){
+  const L=pl.list,t=gz2en(L[0].teeX,L[0].teeY);
+  return [{en:t,g:'티'}].concat(L.map(s=>({en:gz2en(s.x,s.y),g:s.ground,d:s.distance,r:s.remain,shot:s.shot})));
+}
+function buildShots(){
+  if(shotGroup)scene.remove(shotGroup);shotGroup=new THREE.Group();labels=[];
+  players.forEach((pl,k)=>{
+    const P=pts(pl),on=k===sel;
+    const mat=new THREE.MeshBasicMaterial({color:on?0xffd400:0xffffff,transparent:!on,opacity:on?1:.45});
+    for(let i=0;i<P.length-1;i++){
+      const a=P[i],b=P[i+1],[ae,an]=a.en,[be,bn]=b.en,dist=Math.hypot(be-ae,bn-an);
+      const putt=/그린/.test(a.g);
+      const A=v3(ae,an,.4),Bv=v3(be,bn,.4);
+      const mid=v3((ae+be)/2,(an+bn)/2,putt?.4:Math.min(45,dist*.14)+.4);
+      if(!putt)mid.y=Math.max(mid.y,(A.y+Bv.y)/2+Math.min(45,dist*.14));
+      const curve=new THREE.QuadraticBezierCurve3(A,mid,Bv);
+      shotGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve,putt?8:40,on?.9:.4,6,false),mat));
+    }
+    if(on)P.slice(1).forEach((q,i)=>{
+      const m=new THREE.Mesh(new THREE.SphereGeometry(1.8,12,10),new THREE.MeshBasicMaterial({color:0xffd400}));
+      m.position.copy(v3(q.en[0],q.en[1],1.5));shotGroup.add(m);labels.push({p:m.position.clone(),t:String(i+1)});
+    });
+  });
+  scene.add(shotGroup);
+}
+function buildPin(){
+  if(pinGroup)scene.remove(pinGroup);pinGroup=new THREE.Group();
+  const L=players[0].list[0],h=gz2en(L.holeX,L.holeY),base=v3(h[0],h[1]);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,12,8),new THREE.MeshBasicMaterial({color:0xffffff}));
+  pole.position.copy(base).add(new THREE.Vector3(0,6,0));pinGroup.add(pole);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(5,3),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));
+  flag.position.copy(base).add(new THREE.Vector3(2.5,10.5,0));pinGroup.add(flag);
+  scene.add(pinGroup);labels.pin={p:base.clone().add(new THREE.Vector3(0,13,0)),t:'핀'};
+}
+function viewHome(){
+  const L=players[0].list[0],t=gz2en(L.teeX,L.teeY),h=gz2en(L.holeX,L.holeY);
+  const T3=v3(t[0],t[1]),H3=v3(h[0],h[1]),dir=H3.clone().sub(T3).setY(0).normalize();
+  const len=T3.distanceTo(H3);
+  camera.position.copy(T3).addScaledVector(dir,-len*.35).add(new THREE.Vector3(0,len*.38,0));
+  controls.target.copy(T3.clone().lerp(H3,.55));controls.update();render();
+}
+function render(){
+  renderer.render(scene,camera);
+  const box=$('lbl'),w=box.clientWidth,h=box.clientHeight,all=labels.slice();if(labels.pin)all.push({...labels.pin,pin:1});
+  box.innerHTML=all.map(l=>{const v=l.p.clone().project(camera);if(v.z>1)return '';
+    return `<span class="${l.pin?'pin':''}" style="left:${(v.x+1)/2*w}px;top:${(1-v.y)/2*h}px">${esc(l.t)}</span>`;}).join('');
+}
+function resize(){const cv=$('cv'),w=cv.clientWidth,h=cv.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();}
+
+/* ---------- 화면 ---------- */
+function showList(){
+  $('list').innerHTML=players.map((p,k)=>{
+    const nm=p.score==null?'':(p.par+p.score===1?'홀인원':(SCN[String(p.score)]||sg(p.score)));
+    return `<div class="row${k===sel?' on':''}" data-k="${k}"><span>${p.tie?'공동 ':''}${p.rank}위 ${esc(p.name)}</span><small>${esc(nm)} · ${p.list.length}타</small></div>`;}).join('');
+  const P=pts(players[sel]);
+  $('shots').innerHTML=`<div class="t">${esc(players[sel].name)}의 1번 홀</div>`+P.slice(1).map((q,i)=>
+    `<div class="s"><span><b>${i+1}타</b> ${esc(q.g)}</span><span>${(+q.d).toFixed(1)}m${q.r>0.6?` · 남은 ${(+q.r).toFixed(1)}m`:''}</span></div>`).join('');
+}
+
+async function init(){
+  players=await loadPlayers();
+  if(!players.length){$('st').textContent='샷 데이터를 불러오지 못했습니다';return;}
+  const L=players[0].list[0],t=gz2en(L.teeX,L.teeY),h=gz2en(L.holeX,L.holeY);
+  const len=Math.hypot(h[0]-t[0],h[1]-t[1]);
+  $('hi').textContent=`Par ${players[0].par??'-'} · ${Math.round(len)}m · ${players.length}명`;
+  C=[(t[0]+h[0])/2,(t[1]+h[1])/2];S=Math.max(420,len+200);
+  const [n,w]=en2ll(C[0]-S/2,C[1]+S/2),[s,e]=en2ll(C[0]+S/2,C[1]-S/2),bb={n,w,s,e};
+  $('st').textContent='지형 불러오는 중…';
+  const [dm,sm]=await Promise.all([
+    mosaic(15,(z,x,y)=>`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`,bb),
+    mosaic(18,(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,bb)
+  ]);
+  DEM=demSampler(dm);
+  let mn=1e9;for(let a=0;a<=20;a++)for(let b=0;b<=20;b++)mn=Math.min(mn,DEM(C[0]-S/2+S*a/20,C[1]-S/2+S*b/20));H0=mn;
+
+  renderer=new THREE.WebGLRenderer({canvas:$('cv'),antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1a1a);
+  camera=new THREE.PerspectiveCamera(50,1,1,5000);
+  controls=new THREE.OrbitControls(camera,$('cv'));controls.maxPolarAngle=Math.PI*.47;controls.minDistance=40;controls.maxDistance=900;
+  controls.addEventListener('change',render);
+  buildTerrain(satTexture(sm));buildShots();buildPin();showList();
+  resize();viewHome();
+  $('st').textContent='드래그로 회전 · 두 손가락으로 확대';
+}
+
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;sel=+r.dataset.k;buildShots();showList();render();});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='reset'){viewHome();return;}
+  ex=+b.dataset.x;document.querySelectorAll('#ctl button[data-x]').forEach(x=>x.classList.toggle('on',x===b));
+  updateTerrain();buildShots();buildPin();render();});
+window.addEventListener('resize',()=>renderer&&resize());
+init().catch(e=>{$('st').textContent='불러오기 실패: '+e.message;});
+}
+</script>
+</body>
+</html>
