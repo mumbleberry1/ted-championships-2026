@@ -264,8 +264,7 @@ function detail(p){
   const cell=(arr,f)=>arr.map(h=>`<td>${f(h)}</td>`).join('');
   const row=(lab,f,tf)=>`<tr><th>${lab}</th>${cell(O,f)}<td><b>${tf(O)}</b></td>${cell(I,f)}<td><b>${tf(I)}</b></td><td><b>${tf(hs)}</b></td></tr>`;
   const head=`<tr><th>홀</th>${O.map(h=>`<th>${h.holeNo}</th>`).join('')}<th>${esc(si.outCourse||'OUT')}</th>${I.map(h=>`<th>${h.holeNo-9}</th>`).join('')}<th>${esc(si.inCourse||'IN')}</th><th>합계</th></tr>`;
-  const info=`${esc(si.gameDate.replace('T',' ').slice(0,16))} · ${esc(loc(si.location))} · 최대 ${si.maxDistance}m · 평균 ${si.avgDistance}m · 페어웨이 ${si.onFairway}% · GIR ${si.onGreen}% · 평균퍼팅 ${si.avgPutting}`;
-  return `<div>${info}</div><div class="scroll"><table class="sc">${head}${row('Par',h=>h.basicPar,a=>sum(a,h=>h.basicPar))}${row('스코어',h=>sg(h.score),a=>sg(sum(a,h=>h.score)))}${row('퍼트',h=>h.puttingCount,a=>sum(a,h=>h.puttingCount))}</table></div>`;
+  return `<div class="scroll"><table class="sc">${head}${row('Par',h=>h.basicPar,a=>sum(a,h=>h.basicPar))}${row('스코어',h=>sg(h.score),a=>sg(sum(a,h=>h.score)))}${row('퍼트',h=>h.puttingCount,a=>sum(a,h=>h.puttingCount))}</table></div>`;
 }
 
 $('rank').addEventListener('click',e=>{
