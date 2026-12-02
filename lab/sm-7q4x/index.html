@@ -48,6 +48,10 @@ h1{font-size:18px;margin:0}
 .nums div{text-align:center;padding:6px 2px;font-size:11px;color:#555}
 .nums div+div{border-left:1px solid #111}
 .nums b{display:block;font-size:16px;color:#111;font-variant-numeric:tabular-nums}
+.heat{height:220px;border:1px solid #111;border-radius:5px;overflow:hidden;background:#e9eee6}
+#heat{display:block;width:100%;height:100%}
+.hl{display:flex;align-items:center;gap:6px;font-size:11px;color:#666;margin-top:5px}
+.hl i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(40,90,255,.55),#22d3ee,#a6ea3c,#ffd400,#e53935)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:12px;padding-top:10px;border-top:1px solid #ddd}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:12px;height:12px;border-radius:50%;border:1.5px solid #111;display:inline-block}
@@ -158,9 +162,34 @@ function renderStats(){
   const avgP=putts.reduce((a,b)=>a+b,0)/n;
   $('stats').innerHTML=`<h2>${HOLE}번 홀 통계</h2><div class="sub">${n}명 베스트 라운드 기준</div>
   <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
+  <div class="blk"><h3>티샷 낙하 지점 <small>많이 떨어진 곳일수록 붉게</small></h3><div class="heat"><canvas id="heat"></canvas></div><div class="hl"><span>적음</span><i></i><span>많음</span></div></div>
   <div class="blk"><h3>그린에 올리기까지 <small>파온 ${pct(gir)}% (${girMax}타 이내)</small></h3><div class="hist">${hist}</div></div>
   <div class="nums"><div><b>${(dsum/n).toFixed(0)}m</b>평균 티샷</div><div><b>${dmax.toFixed(0)}m</b>최장 티샷</div><div><b>${avgP.toFixed(2)}</b>평균 퍼트</div></div>`;
-  $('stats').hidden=false;
+  $('stats').hidden=false;renderHeat();
+}
+// 티샷 히트맵: 낙하 지점 주변만 확대해 홀맵 위에 밀도를 색으로 표시 (데이터가 바뀔 때만 다시 그림)
+const LUT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=1;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,0);
+  [[0,'rgba(40,90,255,0)'],[.15,'rgba(40,90,255,.55)'],[.4,'#22d3ee'],[.6,'#a6ea3c'],[.8,'#ffd400'],[1,'#e53935']].forEach(([o,col])=>g.addColorStop(o,col));
+  x.fillStyle=g;x.fillRect(0,0,256,1);return x.getImageData(0,0,256,1).data;})();
+function renderHeat(){
+  const hc=$('heat');if(!hc)return;const tee=paths.map(p=>p.pts[1]).filter(Boolean);if(!tee.length)return;
+  const r=hc.getBoundingClientRect();if(!r.width)return;
+  const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
+  const xs=tee.map(t=>t.px[0]),ys=tee.map(t=>t.px[1]);
+  let x0=Math.min(...xs)-28,y0=Math.min(...ys)-28,cw=Math.max(...xs)+28-x0,ch=Math.max(...ys)+28-y0;
+  const ar=W/H;if(cw/ch<ar){const n=ch*ar;x0-=(n-cw)/2;cw=n;}else{const n=cw/ar;y0-=(n-ch)/2;ch=n;}
+  const s=W/cw,c=hc.getContext('2d');
+  c.fillStyle='#e9eee6';c.fillRect(0,0,W,H);
+  if(mapImg){const f=mapImg.naturalWidth/351;c.drawImage(mapImg,x0*f,y0*f,cw*f,ch*f,0,0,W,H);}
+  c.fillStyle='rgba(255,255,255,.3)';c.fillRect(0,0,W,H);
+  const h=document.createElement('canvas');h.width=W;h.height=H;const hx=h.getContext('2d'),R=14*s;   // 반경 약 12m
+  for(const t of tee){const X=(t.px[0]-x0)*s,Y=(t.px[1]-y0)*s,g=hx.createRadialGradient(X,Y,0,X,Y,R);
+    g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=g;hx.fillRect(X-R,Y-R,R*2,R*2);}
+  const im=hx.getImageData(0,0,W,H),a=im.data;let mx=1;for(let i=3;i<a.length;i+=4)if(a[i]>mx)mx=a[i];
+  for(let i=0;i<a.length;i+=4){const v=a[i+3];if(!v)continue;const q=Math.round(v/mx*255)*4;a[i]=LUT[q];a[i+1]=LUT[q+1];a[i+2]=LUT[q+2];a[i+3]=LUT[q+3]*.85;}
+  hx.putImageData(im,0,0);c.drawImage(h,0,0);
+  c.lineWidth=d;c.strokeStyle='#111';
+  for(const t of tee){c.fillStyle=CAT[t.cat][0];c.beginPath();c.arc((t.px[0]-x0)*s,(t.px[1]-y0)*s,2.6*d,0,Math.PI*2);c.fill();c.stroke();}
 }
 
 /* ---------- 그리기 ---------- */
@@ -216,9 +245,10 @@ function ui(){
 let raf=0,guard=0;
 function stopAnim(){cancelAnimationFrame(raf);clearTimeout(guard);anim=null;if(pending){pending=false;applyData();}}
 function setK(v){anim&&(anim=null,cancelAnimationFrame(raf),clearTimeout(guard));k=v;buildStatic();draw();ui();if(pending){pending=false;applyData();}}
-function playNext(){
-  if(anim){stopAnim();draw();}
-  const nk=k+1;if(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)){ui();return;}
+// nk번째 샷 재생: 그 전 샷들은 흐리게 깔고 nk번째 샷만 날아감 (다음 버튼·순서 선택 공용)
+function playTo(nk){
+  if(anim)stopAnim();
+  if(nk<1||nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)){draw();ui();return;}
   k=nk;buildStatic();const t0=performance.now();anim=true;
   const done=()=>{stopAnim();draw();ui();};
   const step=()=>{if(!anim)return;const p=Math.min(1,(performance.now()-t0)/DUR);draw(p);
@@ -226,6 +256,7 @@ function playNext(){
   guard=setTimeout(()=>{if(anim)done();},DUR+150);
   ui();raf=requestAnimationFrame(step);
 }
+function playNext(){if(anim){stopAnim();draw();}playTo(k+1);}
 // 새 기록 반영: 보고 있던 샷 순서는 유지, 애니메이션 중이면 끝난 뒤 반영
 function applyData(){
   if(anim){pending=true;return;}
@@ -275,10 +306,11 @@ async function init(){
   await sync(!store.rank.length);
   schedule();
 }
-$('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setK(+b.dataset.k);});
+$('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.k;v?playTo(v):setK(0);});
 $('next').addEventListener('click',playNext);
 $('reset').addEventListener('click',()=>setK(0));
 new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
+new ResizeObserver(()=>renderHeat()).observe($('stats'));
 init();
 }
 </script>
