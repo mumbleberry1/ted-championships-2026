@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>골프존 연동 테스트</title>
+<style>
+body{margin:0;padding:16px;font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff;color:#111}
+h1{font-size:18px;margin:0 0 12px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eee}
+.ok{color:#0a7d32;font-weight:600}.fail{color:#c62828;font-weight:600}
+video{width:100%;max-width:480px;border-radius:8px;background:#000;margin-top:12px}
+small{color:#666}
+</style>
+</head>
+<body>
+<h1>골프존 연동 테스트</h1>
+<small>테스트 1: 순위 데이터 받기 · 테스트 2: 나스모 영상 재생</small>
+<div id="out"></div>
+<video id="v" muted playsinline loop controls preload="none"></video>
+<script>
+{
+const B='https://fairway.golfzon.com/v1/tournament/';
+const WTM=1340303;
+const out=document.getElementById('out');
+const row=(name,ok,msg)=>{const d=document.createElement('div');d.className='row';const a=document.createElement('span');a.textContent=name;const b=document.createElement('span');b.className=ok?'ok':'fail';b.textContent=(ok?'성공 ':'실패 ')+msg;d.append(a,b);out.append(d);};
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();};
+(async()=>{
+  try{
+    const s=(await get(B+'info/'+WTM+'/summary')).data;
+    row('대회 요약',true,s.wtmName+' · '+s.roundCount+'라운드');
+    const ts=s.ccInfo[0].tsCode;
+    const rank=await get(B+'rank/stroke/course/'+ts+'?page=1&rows=50&orderType=1&grade=&gender=&tsCode='+ts);
+    const top=rank.data[0];
+    row('스트로크 순위',true,rank.count+'명 · 1위 '+top.userNickname+' ('+top.score+')');
+    const list=await fetch('https://lobby.golfzon.com/v1/dotcom/nasmo/tournament/'+top.pgCode+'/'+top.userNo).then(r=>r.json());
+    const h=list.find(x=>x.nasmoSeq||x.tournamentNasmoSeq);
+    if(!h){row('나스모 목록',false,'영상 없음');return;}
+    row('나스모 목록',true,list.filter(x=>x.nasmoSeq||x.tournamentNasmoSeq).length+'개 홀');
+    const info=await fetch('https://lobby.golfzon.com/v1/dotcom/nasmo/'+(h.nasmoSeq||h.tournamentNasmoSeq)).then(r=>r.json());
+    const base='https://nasmothumbnail.golfzon.com/';
+    const v=document.getElementById('v');
+    v.poster=base+info.imagePath;
+    v.src=base+info.moviePath;
+    v.onloadeddata=()=>row('나스모 재생',true,h.holeNo+'번 홀 · '+v.videoWidth+'x'+v.videoHeight);
+    v.onerror=()=>row('나스모 재생',false,'영상을 불러오지 못함');
+    v.load();v.play().catch(()=>{});
+  }catch(e){row('데이터 요청',false,e.message);}
+})();
+}
+</script>
+</body>
+</html>
