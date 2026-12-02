@@ -27,12 +27,10 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #shotsel{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px}
 #shotsel button{position:relative;font:inherit;font-size:13px;font-weight:700;width:30px;height:26px;padding:0;border:1px solid #111;background:rgba(255,255,255,.92);color:#111;border-radius:5px;cursor:pointer;font-variant-numeric:tabular-nums}
 #shotsel button.on{background:#111;color:#fff}
-#shotsel button.g::after{content:'GIR';position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);font-size:8px;font-weight:700;line-height:1;padding:2px 3px;border:1px solid #111;border-radius:3px;background:#a6ea3c;color:#111}
+#shotsel button.g::after{content:'GIR ' attr(data-g);white-space:nowrap;position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);font-size:8px;font-weight:700;line-height:1;padding:2px 3px;border:1px solid #111;border-radius:3px;background:#a6ea3c;color:#111}
 .ctl{display:flex;gap:8px;margin:10px 0 6px}
 .ctl button{font:inherit;border-radius:6px;cursor:pointer;padding:11px 0}
-#next{flex:1;background:#111;color:#fff;border:1px solid #111;font-size:16px;font-weight:700}
-#next:disabled{opacity:.35;cursor:default}
-#reset{width:96px;background:#fff;color:#111;border:1px solid #111}
+#play{position:absolute;right:8px;bottom:8px;width:40px;height:36px;padding:0;border:1px solid #111;border-radius:6px;background:#111;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .lab{font-size:12px;color:#666;margin:8px 0 4px}
 .stats{margin-top:16px;border-top:2px solid #111;padding-top:10px}
 .stats h2{font-size:15px;margin:0 0 2px}
@@ -53,7 +51,8 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 .hist .b{width:100%;background:#d9d9d9;border:1px solid #111;border-radius:3px 3px 0 0;min-height:2px}
 .hist .b.gir{background:#a6ea3c}
 .hist .l{font-size:11px;color:#444;margin-top:3px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #111;border-radius:5px;overflow:hidden}
+.nums:empty{display:none}
+.nums{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #111;border-radius:5px;overflow:hidden}
 .nums div{text-align:center;padding:6px 2px;font-size:11px;color:#555}
 .nums div+div{border-left:1px solid #111}
 .nums b{display:block;font-size:16px;color:#111;font-variant-numeric:tabular-nums}
@@ -71,9 +70,8 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 <body>
 <main>
   <div class="top"><h1 id="hi">PINE 1번</h1><span id="st">불러오는 중…</span></div>
-  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div></div>
-  <div class="legend" id="legend"></div>
-  <div class="ctl"><button id="next">1번째 샷 ▶</button><button id="reset">처음부터</button></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="play" aria-label="다음 샷 재생">▶</button></div>
+  <div class="nums" id="nums"></div>
   <section class="stats" id="stats" hidden></section>
 </main>
 <script>
@@ -169,8 +167,8 @@ function renderStats(){
   $('stats').innerHTML=`
   <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
   <div class="blk"><h3>티샷 낙하 지점</h3><div class="heat"><canvas id="heat"></canvas></div></div>
-  <div class="blk"><h3>그린에 올리기까지 <small style="color:#111">파온 ${pct(gir)}%</small></h3><div class="hist">${hist}</div></div>
-  <div class="nums" id="nums"></div>`;
+  <div class="blk"><h3>그린에 올리기까지</h3><div class="hist">${hist}</div></div>`;
+  const gb=document.querySelector('#shotsel .g');if(gb)gb.dataset.g=pct(gir)+'%';   // GIR 수치는 순서 버튼 옆 GIR 박스에
   $('stats').hidden=false;renderHeat();renderNums();
 }
 // 티샷 히트맵: 낙하 지점 주변만 확대해 홀맵 위에 밀도를 색으로 표시 (데이터가 바뀔 때만 다시 그림)
@@ -247,8 +245,7 @@ function draw(prog){
 const maxK=()=>Math.max(0,par*2);   // 0(티) ~ 양파
 function ui(){
   const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
-  $('next').disabled=nk>maxK()||!more;
-  $('next').textContent=nk>maxK()||!more?'마지막 샷까지 봤어요':`${nk}번째 샷 ▶`;
+  $('play').textContent=nk>maxK()||!more?'↺':'▶';   // 끝까지 보면 처음으로 버튼
   document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
   board();
 }
@@ -351,7 +348,6 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
 
 /* ---------- 시작 ---------- */
 async function init(){
-  $('legend').innerHTML=['fw','rough','bunker','drop','pen','ob'].map(c=>`<span><i style="background:${CAT[c][0]}"></i>${CAT[c][1]}</span>`).join('')+'<span><i class="ch cup" style="border-radius:50%"></i>홀컵</span>';
   size();
   const hiP=j(CI+'100000823/details/hole-info').then(r=>r.holeInfoList).catch(()=>null);
   holeInfo=await hiP;const info=holeInfo&&holeInfo[0][HOLE-1];par=(info&&info.basicPar)||4;
@@ -364,8 +360,7 @@ async function init(){
   fill();schedule();
 }
 $('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.k;v?playTo(v):setK(0);});
-$('next').addEventListener('click',playNext);
-$('reset').addEventListener('click',()=>setK(0));
+$('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
 new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
 new ResizeObserver(()=>renderHeat()).observe($('stats'));
 init();
