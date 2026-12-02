@@ -239,7 +239,7 @@ async function sync(force){
   if(syncing)return;syncing=true;
   try{
     const s=(await j(B+'info/'+WTM+'/summary')).data,sig=s.roundCount+'/'+s.joinCount;
-    if(!force&&sig===store.sum&&store.rank.length){stamp();return;}   // 변화 없음 → 요약 1회 호출로 끝
+    if(!force&&sig===store.sum&&store.rank.length&&store.rank.every(p=>store.rounds[p.pg])){stamp();return;}   // 변화 없음 → 요약 1회 호출로 끝
     const ts=s.ccInfo[0].tsCode;
     const [rk,fem]=await Promise.all([
       j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
