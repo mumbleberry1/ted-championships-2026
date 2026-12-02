@@ -6,17 +6,12 @@
 <meta name="robots" content="noindex,nofollow">
 <title>1번 홀 샷 맵 테스트 · TED Championships 2026</title>
 <style>
-[hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#fff}
 main{max-width:480px;margin:0 auto;padding:10px 12px 30px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h1{font-size:18px;margin:0}
-#st{font-size:12px;color:#666}
-.holes{display:flex;gap:4px;overflow-x:auto;padding:8px 0 6px;scrollbar-width:none}
-.holes button,.shotsel button{flex:none;font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;color:#111;border-radius:4px;padding:5px 0;width:38px;cursor:pointer;font-variant-numeric:tabular-nums}
-.holes button.on,.shotsel button.on{background:#111;color:#fff;border-color:#111}
-.holes .sep{flex:none;width:1px;background:#ccc;margin:2px 3px}
+#st{font-size:12px;color:#666;font-variant-numeric:tabular-nums}
 #hi{font-size:13px;color:#444;margin:6px 0}
 .mapbox{position:relative;width:100%;aspect-ratio:351/541;background:#e9eee6;border:1px solid #111;border-radius:6px;overflow:hidden}
 #cv{display:block;width:100%;height:100%}
@@ -28,6 +23,31 @@ h1{font-size:18px;margin:0}
 #reset{width:96px;background:#fff;color:#111;border:1px solid #111}
 .lab{font-size:12px;color:#666;margin:8px 0 4px}
 .shotsel{display:flex;gap:4px;flex-wrap:wrap}
+.shotsel button{font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;color:#111;border-radius:4px;padding:5px 0;width:38px;cursor:pointer}
+.shotsel button.on{background:#111;color:#fff;border-color:#111}
+.stats{margin-top:16px;border-top:2px solid #111;padding-top:10px}
+.stats h2{font-size:15px;margin:0 0 2px}
+.stats .sub{font-size:11px;color:#888;margin-bottom:10px}
+.blk{margin-bottom:14px}
+.blk h3{font-size:13px;margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline}
+.blk h3 small{font-weight:400;color:#666;font-size:12px}
+.bar{display:flex;height:26px;border:1px solid #111;border-radius:5px;overflow:hidden}
+.bar span{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.bar span+span{border-left:1px solid #111}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
+.keys div{font-size:11px;color:#444;text-align:center;line-height:1.3}
+.keys b{display:block;font-size:15px;color:#111;font-variant-numeric:tabular-nums}
+.keys i{display:inline-block;width:9px;height:9px;border:1px solid #111;border-radius:50%;margin-right:3px;vertical-align:-1px}
+.hist{display:flex;gap:6px;align-items:flex-end;height:96px}
+.hist .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hist .v{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.hist .b{width:100%;background:#d9d9d9;border:1px solid #111;border-radius:3px 3px 0 0;min-height:2px}
+.hist .b.gir{background:#a6ea3c}
+.hist .l{font-size:11px;color:#444;margin-top:3px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #111;border-radius:5px;overflow:hidden}
+.nums div{text-align:center;padding:6px 2px;font-size:11px;color:#555}
+.nums div+div{border-left:1px solid #111}
+.nums b{display:block;font-size:16px;color:#111;font-variant-numeric:tabular-nums}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;margin-top:12px;padding-top:10px;border-top:1px solid #ddd}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:12px;height:12px;border-radius:50%;border:1.5px solid #111;display:inline-block}
@@ -37,13 +57,14 @@ h1{font-size:18px;margin:0}
 <body>
 <main>
   <div class="top"><h1>샷 맵 <small style="font-size:12px;font-weight:400;color:#888">테스트</small></h1><span id="st">불러오는 중…</span></div>
-    <div id="hi"></div>
+  <div id="hi"></div>
   <div class="mapbox"><canvas id="cv"></canvas><div id="cap"></div></div>
   <div class="ctl"><button id="next">1번째 샷 ▶</button><button id="reset">처음부터</button></div>
   <div class="lab">샷 순서 직접 선택</div>
   <div class="shotsel" id="shotsel"></div>
+  <section class="stats" id="stats" hidden></section>
   <div class="legend" id="legend"></div>
-  <div class="note">남성은 홀맵의 검은 점(블랙티), 여성은 빨간 점(레드티)에서 출발합니다. 골프존 기록의 티 위치와 홀맵 티 위치의 차이만큼 그 선수의 모든 샷을 옮겨 그립니다. 같은 순서의 샷은 모든 선수가 같은 시간 동안 날아가고, 지난 샷은 흐리게 표시됩니다.</div>
+  <div class="note">남성은 홀맵의 검은 점(블랙티), 여성은 빨간 점(레드티)에서 출발합니다. 골프존 기록의 티 위치와 홀맵 티 위치의 차이만큼 그 선수의 모든 샷을 옮겨 그립니다. 같은 순서의 샷은 모든 선수가 같은 시간 동안 날아가고, 지난 샷은 흐리게 표시됩니다. 공의 높이와 굴러가는 모습은 보기 좋게 연출한 것으로 실제 탄도와는 다릅니다. 매 정각마다 새 기록을 확인해 바뀐 라운드만 다시 불러옵니다.</div>
 </main>
 <script>
 {
@@ -52,9 +73,9 @@ const B='https://fairway.golfzon.com/v1/tournament/';
 const SC='https://lobby.golfzon.com/v1/dotcom/scorecard/score/target/';
 const CI='https://lobby.golfzon.com/v1/dotcom/courses/course/';
 const IMG='https://i.gzcdn.net/images/cc';
-// 홀맵 변환값: 골프존 공략도(351×541 기준)와 대조해 계산. [a0,a1,b0,b1, 블랙티X,Y, 핀X,Y]
-const TF=[[0.118678,-1.197816,6410.551,8225.04,5913.011,5795.03,6233.512,5821.505],[0.852727,-0.11146,-4422.431,6129.013,6151.511,5850.53,6213.511,6297.504],[1.278924,-1.241206,120.812,16143.356,6151.011,6297.53,6307.012,6448.005],[-1.139962,0.131296,6365.564,-7803.659,6186.511,6532.03,6153.011,6190.504],[-0.8721,0.496004,2503.04,-8002.617,6188.011,6178.03,5995.011,5840.004],[0.803205,-0.005841,-4552.529,5160.856,5922.511,5816.03,5926.511,6293.505],[1.258678,2.230127,-21363.106,-4740.724,5900.011,6326.03,5770.01,6392.005],[-0.845314,-0.598353,8806.68,-1562.158,5681.011,6407.03,5894.511,6105.505],[-0.945012,0.434801,3127.718,-7968.663,5966.511,6168.03,5809.512,5841.005],[-0.064099,-1.260145,7658.979,7629.281,5980.511,5638.03,6283.511,5623.005],[0.949599,-0.116137,-5236.757,6425.621,6368.511,5509.03,6416.511,5907.005],[-0.965347,0.194622,5298.642,-6498.726,6499.511,5892.53,6417.512,5512.005],[-0.272703,-2.243336,14202.665,13483.489,6472.511,5468.03,6647.511,5446.504],[1.189047,0.349253,-9776.748,4560.493,6768.011,5441.03,6683.012,5743.504],[0.73508,0.040597,-4917.911,4366.211,6608.511,5686.03,6577.511,6211.005],[1.898092,-0.113258,-11920.627,13181.324,6746.511,6302.53,6766.012,6504.005],[-0.407184,0.989036,-3536.587,-8816.785,6696.011,6505.53,6359.011,6360.504],[-0.604603,0.141647,3162.258,-4296.759,6435.511,6350.53,6296.511,5751.005]];
-// 홀맵 그림 속 티 표시 위치 (351×541 기준): 검은 점=남자 티, 빨간 점=여자 티
+// 홀맵 변환값 (351×541 기준) [a0,a1,b0,b1,...]
+const TF=[[0.118678,-1.197816,6410.551,8225.04,5913.011,5795.03,6233.512,5821.505]];
+// 홀맵 그림 속 티 표시 위치: 검은 점=남자 티, 빨간 점=여자 티
 const TEE={1:{black:[175.9,463.2],red:[221.2,375.7]}};
 const HOLE=1;
 const CAT={fw:['#a6ea3c','페어웨이·온그린'],rough:['#1d6b2b','러프'],bunker:['#ffd400','벙커'],ob:['#ffffff','OB'],pen:['#e53935','페널티'],drop:['#8e44ad','드랍존'],etc:['#9e9e9e','기타']};
@@ -62,131 +83,203 @@ const catOf=g=>{g=String(g||'');
   if(/OB/i.test(g))return'ob';if(/패널티|페널티|해저드/.test(g))return'pen';if(/드롭|드랍/.test(g))return'drop';
   if(/벙커/.test(g))return'bunker';if(/러프/.test(g))return'rough';
   if(/페어웨이|그린|홀인|컨시드|더블파|에이프런/.test(g))return'fw';return'etc';};
+const onGreen=g=>/^(그린|컨시드|홀인|더블파)$/.test(g);   // 그린 위 (칩인 포함)
 const $=id=>document.getElementById(id);
-const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
-const DUR=1200;
+const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+const DUR=1600;
 
-let holeInfo=null,people=[],femaleSet=new Set(),cache={},hole=1,par=4,paths=[],k=0,anim=null,mapImg=null;
+/* ---------- 캐시: 끝난 라운드의 샷 기록은 바뀌지 않으므로 라운드(pgCode) 단위로 저장 ---------- */
+const LS='sm-h1-v2';
+let store={ts:null,sum:null,rank:[],uid:{},rounds:{},fem:[]};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.rounds)store=Object.assign(store,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}};
+const slim=L=>L.map(s=>({g:s.ground,d:+s.distance,x:s.x,y:s.y,tx:s.teeX,ty:s.teeY}));
+
+let holeInfo=null,par=4,paths=[],k=0,anim=null,mapImg=null,pending=false;
 const cv=$('cv'),ctx=cv.getContext('2d');
-
+const bg=document.createElement('canvas'),bctx=bg.getContext('2d');   // 정적 레이어 (홀맵 + 지난 샷)
 const toPx=(h,X,Y)=>{const t=TF[h-1],x=X,y=-Y;return [t[0]*x-t[1]*y+t[2],t[0]*y+t[1]*x+t[3]];};
-const hInfo=h=>holeInfo?holeInfo[Math.floor((h-1)/9)][(h-1)%9]:null;
 
-async function loadBase(){
-  const s=(await j(B+'info/'+WTM+'/summary')).data,ts=s.ccInfo[0].tsCode,ci=s.ccInfo[0].ciCode||100000823;
-  const [rk,fem,hi]=await Promise.all([
-    j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
-    j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=F&tsCode=${ts}`).catch(()=>({data:[]})),
-    j(CI+`100000823/details/hole-info`).catch(()=>null)
-  ]);
-  holeInfo=hi&&hi.holeInfoList;
-  (fem.data||[]).forEach(p=>femaleSet.add(p.userNo));
-  people=(await Promise.all((rk.data||[]).map(async p=>{
-    try{const sc=(await j(B+`scorecard/${p.pgCode}/${p.userNo}`)).data;
-      return {name:p.userNickname,userNo:p.userNo,pg:p.pgCode,uid:sc.scorecardInfo.userId,female:femaleSet.has(p.userNo)};}catch(e){return null;}
-  }))).filter(Boolean);
+/* ---------- 샷 종류별 연출값 (정확도 아님, 보기 좋은 느낌용) ---------- */
+// apex: 화면상 거리 대비 최고 높이, carry: 날아가는 거리 비율, air: 전체 시간 중 공중 시간 비율
+const FX={
+  driver:{apex:.16,carry:.88,air:.80},
+  wood:  {apex:.18,carry:.92,air:.84},
+  iron:  {apex:.27,carry:.96,air:.90},
+  wedge: {apex:.36,carry:.98,air:.93},
+  chip:  {apex:.14,carry:.55,air:.50},
+  roll:  {apex:0,carry:0,air:0}       // 퍼트·드롭
+};
+function kindOf(i,prevG,g,d){
+  if(i===1&&par>=4)return'driver';
+  if(onGreen(prevG)||/드롭|드랍/.test(g))return'roll';
+  if(d>=170)return'wood';if(d>=70)return'iron';if(d>=25)return'wedge';return'chip';
 }
-async function loadHole(h){
-  if(cache[h])return cache[h];
-  const lists=await Promise.all(people.map(p=>j(SC+`${p.pg}/course/${encodeURIComponent(p.uid)}/record/${h}/list`).catch(()=>[])));
-  const tee=TEE[h];
-  const out=people.map((p,i)=>{const L=lists[i]||[];if(!L.length)return null;
-    const start=p.female?tee.red:tee.black;
-    const t0=toPx(h,L[0].teeX,L[0].teeY),dx=start[0]-t0[0],dy=start[1]-t0[1];   // 기록상 티 → 홀맵 티 차이만큼 이동
-    const mv=s=>{const q=toPx(h,s.x,s.y);return [q[0]+dx,q[1]+dy];};
-    return {name:p.name,pts:[{px:start,cat:null}].concat(L.map(s=>({px:mv(s),cat:catOf(s.ground),g:s.ground})))};}).filter(Boolean);
-  return cache[h]=out;
+// 진행률 t(0~1) → [지면 진행률, 높이(px)]
+function fly(seg,t){
+  const f=FX[seg.kind];
+  if(!f.air)return [1-Math.pow(1-t,2.2),0];
+  if(t<f.air){const u=t/f.air;return [f.carry*(1-Math.pow(1-u,1.35)),seg.apex*Math.sin(Math.PI*Math.pow(u,1.25))];}
+  const v=(t-f.air)/(1-f.air);return [f.carry+(1-f.carry)*(1-Math.pow(1-v,2)),0];
 }
-function loadImg(h){
-  const info=hInfo(h);const url=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_0${h<=9?1:2}_0${(h-1)%9+1}.jpg`;
-  return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=url;});
+
+/* ---------- 데이터 → 경로 (라운드 기록에서 바로 계산, 가벼움) ---------- */
+function buildPaths(){
+  const tee=TEE[HOLE],fem=new Set(store.fem);
+  paths=store.rank.map(p=>{const L=store.rounds[p.pg];if(!L||!L.length)return null;
+    const start=fem.has(p.userNo)?tee.red:tee.black;
+    const t0=toPx(HOLE,L[0].tx,L[0].ty),dx=start[0]-t0[0],dy=start[1]-t0[1];
+    const pts=[{px:start,cat:null,g:'티'}];
+    L.forEach((s,i)=>{const q=toPx(HOLE,s.x,s.y),px=[q[0]+dx,q[1]+dy],a=pts[i].px;
+      const kind=kindOf(i+1,pts[i].g,s.g,s.d),len=Math.hypot(px[0]-a[0],px[1]-a[1]);
+      pts.push({px,cat:catOf(s.g),g:s.g,d:s.d,kind,apex:Math.min(70,len*FX[kind].apex)});});
+    return {name:p.name,pts};}).filter(Boolean);
+}
+
+/* ---------- 통계 ---------- */
+function renderStats(){
+  const n=paths.length;if(!n){$('stats').hidden=true;return;}
+  const tc={fw:0,rough:0,bunker:0,bad:0};let dsum=0,dmax=0;
+  const toG={},putts=[];
+  for(const p of paths){
+    const t=p.pts[1];if(!t)continue;
+    const c=t.cat==='fw'?'fw':t.cat==='rough'?'rough':t.cat==='bunker'?'bunker':(t.cat==='pen'||t.cat==='ob')?'bad':'rough';
+    tc[c]++;dsum+=t.d;dmax=Math.max(dmax,t.d);
+    const gi=p.pts.findIndex((s,i)=>i>0&&onGreen(s.g));
+    if(gi>0){const key=Math.min(gi,4);toG[key]=(toG[key]||0)+1;}
+    putts.push(p.pts.filter((s,i)=>i>0&&onGreen(p.pts[i-1].g)).length);
+  }
+  const pct=v=>Math.round(v/n*100);
+  const seg=[['fw','페어웨이',CAT.fw[0],'#111'],['rough','러프',CAT.rough[0],'#fff'],['bunker','벙커',CAT.bunker[0],'#111'],['bad','페널티·OB',CAT.pen[0],'#fff']];
+  const bar=seg.filter(s=>tc[s[0]]).map(s=>`<span style="flex:${tc[s[0]]};background:${s[2]};color:${s[3]}">${pct(tc[s[0]])>=12?pct(tc[s[0]])+'%':''}</span>`).join('');
+  const keys=seg.map(s=>`<div><b>${pct(tc[s[0]])}%</b><i style="background:${s[2]}"></i>${s[1]} ${tc[s[0]]}</div>`).join('');
+  const girMax=par-2,mx=Math.max(1,...Object.values(toG)),gir=Object.entries(toG).filter(([s])=>+s<=girMax).reduce((a,[,v])=>a+v,0);
+  const hist=[1,2,3,4].map(s=>{const v=toG[s]||0;return `<div class="c"><div class="v">${v}</div><div class="b${s<=girMax?' gir':''}" style="height:${v/mx*70}%"></div><div class="l">${s===4?'4타+':s+'타'}</div></div>`;}).join('');
+  const avgP=putts.reduce((a,b)=>a+b,0)/n;
+  $('stats').innerHTML=`<h2>${HOLE}번 홀 통계</h2><div class="sub">${n}명 베스트 라운드 기준</div>
+  <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
+  <div class="blk"><h3>그린에 올리기까지 <small>파온 ${pct(gir)}% (${girMax}타 이내)</small></h3><div class="hist">${hist}</div></div>
+  <div class="nums"><div><b>${(dsum/n).toFixed(0)}m</b>평균 티샷</div><div><b>${dmax.toFixed(0)}m</b>최장 티샷</div><div><b>${avgP.toFixed(2)}</b>평균 퍼트</div></div>`;
+  $('stats').hidden=false;
 }
 
 /* ---------- 그리기 ---------- */
-function size(){const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
-function draw(prog){ // prog: 현재 애니메이션 중인 k번째 샷 진행률 (0~1), 없으면 완료 상태
-  const W=cv.width,H=cv.height,s=W/351;
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);
-  if(mapImg)ctx.drawImage(mapImg,0,0,W,H);
-  ctx.setTransform(s,0,0,s,0,0);ctx.lineCap='round';ctx.lineJoin='round';
-  const P=(p)=>p.px;
-  // 선
-  for(const pl of paths){
-    const n=Math.min(k,pl.pts.length-1);
-    for(let i=1;i<=n;i++){
-      const a=P(pl.pts[i-1]),b=P(pl.pts[i]);let e=b;
-      if(i===k&&prog!=null){e=[a[0]+(b[0]-a[0])*prog,a[1]+(b[1]-a[1])*prog];}
-      const col=CAT[pl.pts[i].cat][0];
-      ctx.globalAlpha=i<k?.18:1;
-      ctx.strokeStyle='rgba(0,0,0,.75)';ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
-      ctx.strokeStyle=col;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(e[0],e[1]);ctx.stroke();
-    }
-  }
-  ctx.globalAlpha=1;
-  // 점
-  for(const pl of paths){
-    const st=P(pl.pts[0]);ctx.globalAlpha=k>1?.18:1;dot(st,'#ffffff',2.6,true);
-    const n=Math.min(k,pl.pts.length-1);
-    for(let i=1;i<=n;i++){
-      const a=P(pl.pts[i-1]),b=P(pl.pts[i]);
-      ctx.globalAlpha=i===k?1:.18;   // 지금 샷만 진하게, 지난 샷(먼저 홀아웃한 선수 포함)은 흐리게
-      if(i===k&&prog!=null&&prog<1){ctx.globalAlpha=1;dot([a[0]+(b[0]-a[0])*prog,a[1]+(b[1]-a[1])*prog],'#ffffff',2.4);continue;}
-      dot(b,CAT[pl.pts[i].cat][0],i===k?3.4:2.6);
-    }
-    ctx.globalAlpha=1;
-  }
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);cv.width=bg.width=Math.round(r.width*d);cv.height=bg.height=Math.round(r.height*d);}
+function line(c,a,e,col,alpha){c.globalAlpha=alpha;
+  c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=3.6;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();
+  c.strokeStyle=col;c.lineWidth=1.8;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.globalAlpha=1;}
+function dot(c,p,col,r,square,alpha=1){c.globalAlpha=alpha;
+  c.fillStyle=col;c.strokeStyle='#111';c.lineWidth=1.2;c.beginPath();
+  if(square)c.rect(p[0]-r,p[1]-r,r*2,r*2);else c.arc(p[0],p[1],r,0,Math.PI*2);
+  c.fill();c.stroke();c.globalAlpha=1;}
+// 정적 레이어: k가 바뀌거나 데이터·크기가 바뀔 때만 다시 그림
+function buildStatic(){
+  const W=bg.width,H=bg.height,s=W/351;
+  bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,W,H);
+  if(mapImg)bctx.drawImage(mapImg,0,0,W,H);
+  bctx.setTransform(s,0,0,s,0,0);bctx.lineCap='round';
+  for(const pl of paths){const n=Math.min(k-1,pl.pts.length-1);
+    for(let i=1;i<=n;i++)line(bctx,pl.pts[i-1].px,pl.pts[i].px,CAT[pl.pts[i].cat][0],.18);}
+  for(const pl of paths){dot(bctx,pl.pts[0].px,'#fff',2.6,true,k>1?.18:1);
+    const n=Math.min(k-1,pl.pts.length-1);
+    for(let i=1;i<=n;i++)dot(bctx,pl.pts[i].px,CAT[pl.pts[i].cat][0],2.6,false,.18);}
 }
-function dot(p,col,r,square){
-  ctx.fillStyle=col;ctx.strokeStyle='#111';ctx.lineWidth=1.2;ctx.beginPath();
-  if(square)ctx.rect(p[0]-r,p[1]-r,r*2,r*2);else ctx.arc(p[0],p[1],r,0,Math.PI*2);
-  ctx.fill();ctx.stroke();
+// 매 프레임: 정적 레이어 복사 + 지금 순서(k)의 샷만 그림
+function draw(prog){
+  const W=cv.width,H=cv.height,s=W/351;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);
+  if(!k)return;
+  ctx.setTransform(s,0,0,s,0,0);ctx.lineCap='round';
+  const live=paths.filter(pl=>pl.pts.length-1>=k);
+  const pos=live.map(pl=>{const a=pl.pts[k-1].px,b=pl.pts[k];
+    if(prog==null)return {pl,a,g:b.px,h:0};
+    const [gp,h]=fly(b,prog);return {pl,a,g:[a[0]+(b.px[0]-a[0])*gp,a[1]+(b.px[1]-a[1])*gp],h};});
+  for(const o of pos)line(ctx,o.a,o.g,CAT[o.pl.pts[k].cat][0],1);
+  if(prog==null){for(const o of pos)dot(ctx,o.g,CAT[o.pl.pts[k].cat][0],3.4);return;}
+  for(const o of pos){   // 그림자 → 공 (높이만큼 위로 띄우고 크게)
+    ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(o.g[0],o.g[1],2.2,1.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+    dot(ctx,[o.g[0],o.g[1]-o.h],'#fff',2.3+o.h*.05);
+  }
 }
 
 /* ---------- 상태 ---------- */
 const maxK=()=>Math.max(0,par*2-1);
-function caption(){
-  if(k===0){$('cap').textContent=`티샷 대기 · ${paths.length}명`;return;}
-  const moving=paths.filter(p=>p.pts.length-1>=k).length,done=paths.filter(p=>p.pts.length-1<k).length;
-  $('cap').textContent=`${k}번째 샷 · ${moving}명`+(done?` · ${done}명 홀아웃`:'');
-}
 function ui(){
   const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
   $('next').disabled=nk>maxK()||!more;
   $('next').textContent=nk>maxK()||!more?'마지막 샷까지 봤어요':`${nk}번째 샷 ▶`;
   document.querySelectorAll('#shotsel button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
-  caption();
+  if(k===0){$('cap').textContent=`티샷 대기 · ${paths.length}명`;return;}
+  const moving=paths.filter(p=>p.pts.length-1>=k).length,done=paths.length-moving;
+  $('cap').textContent=`${k}번째 샷 · ${moving}명`+(done?` · ${done}명 홀아웃`:'');
 }
 let raf=0,guard=0;
-function stopAnim(){cancelAnimationFrame(raf);clearTimeout(guard);anim=null;}
-function setK(v){stopAnim();k=v;draw();ui();}
+function stopAnim(){cancelAnimationFrame(raf);clearTimeout(guard);anim=null;if(pending){pending=false;applyData();}}
+function setK(v){anim&&(anim=null,cancelAnimationFrame(raf),clearTimeout(guard));k=v;buildStatic();draw();ui();if(pending){pending=false;applyData();}}
 function playNext(){
-  if(anim){stopAnim();draw();}           // 애니메이션 중에 누르면 현재 샷을 바로 끝내고 다음으로
+  if(anim){stopAnim();draw();}
   const nk=k+1;if(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)){ui();return;}
-  k=nk;const t0=performance.now();anim=true;
+  k=nk;buildStatic();const t0=performance.now();anim=true;
   const done=()=>{stopAnim();draw();ui();};
-  const step=()=>{if(!anim)return;const p=Math.min(1,(performance.now()-t0)/DUR),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;draw(e);
+  const step=()=>{if(!anim)return;const p=Math.min(1,(performance.now()-t0)/DUR);draw(p);
     if(p<1)raf=requestAnimationFrame(step);else done();};
-  guard=setTimeout(()=>{if(anim)done();},DUR+150);   // 화면 갱신이 멈춰도 정해진 시간 뒤엔 완료
+  guard=setTimeout(()=>{if(anim)done();},DUR+150);
   ui();raf=requestAnimationFrame(step);
 }
-async function selectHole(h){
-  hole=h;
-  const info=hInfo(h);par=(info&&info.basicPar)||4;
-  $('hi').textContent=`${h<=9?'PINE':'LAKE'} ${(h-1)%9+1}번 · Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'');
-  $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}">${i===0?'티':i}</button>`).join('');
-  $('st').textContent='불러오는 중…';
-  const [ps,im]=await Promise.all([loadHole(h),loadImg(h)]);
-  if(hole!==h)return;
-  paths=ps;mapImg=im;$('st').textContent=`${paths.length}명`;
-  setK(0);
+// 새 기록 반영: 보고 있던 샷 순서는 유지, 애니메이션 중이면 끝난 뒤 반영
+function applyData(){
+  if(anim){pending=true;return;}
+  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();
 }
+function stamp(){const d=new Date();$('st').textContent=`${paths.length}명 · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 확인`;}
 
-$('legend').innerHTML=Object.values(CAT).map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#fff;border-radius:0"></i>출발 티</span>';
+/* ---------- 동기화: 바뀐 것만 불러오기 ---------- */
+let syncing=false;
+async function sync(force){
+  if(syncing)return;syncing=true;
+  try{
+    const s=(await j(B+'info/'+WTM+'/summary')).data,sig=s.roundCount+'/'+s.joinCount;
+    if(!force&&sig===store.sum&&store.rank.length){stamp();return;}   // 변화 없음 → 요약 1회 호출로 끝
+    const ts=s.ccInfo[0].tsCode;
+    const [rk,fem]=await Promise.all([
+      j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
+      j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=F&tsCode=${ts}`).catch(()=>({data:[]}))]);
+    const rank=(rk.data||[]).map(p=>({name:p.userNickname,userNo:p.userNo,pg:p.pgCode}));
+    // 새 참가자만 아이디 조회, 새 라운드(pgCode)만 샷 기록 조회
+    await Promise.all(rank.map(async p=>{
+      try{
+        if(!store.uid[p.userNo])store.uid[p.userNo]=(await j(B+`scorecard/${p.pg}/${p.userNo}`)).data.scorecardInfo.userId;
+        if(!store.rounds[p.pg])store.rounds[p.pg]=slim(await j(SC+`${p.pg}/course/${encodeURIComponent(store.uid[p.userNo])}/record/${HOLE}/list`));
+      }catch(e){}
+    }));
+    const keep=new Set(rank.map(p=>p.pg));for(const pg in store.rounds)if(!keep.has(pg))delete store.rounds[pg];
+    store.rank=rank;store.fem=(fem.data||[]).map(p=>p.userNo);store.sum=sig;store.ts=ts;save();
+    applyData();stamp();
+  }catch(e){$('st').textContent='불러오기 실패: '+e.message;}
+  finally{syncing=false;}
+}
+function schedule(){const now=new Date();setTimeout(()=>{sync();schedule();},(60-now.getSeconds())*1000-now.getMilliseconds()+200);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});
+
+/* ---------- 시작 ---------- */
+async function init(){
+  $('legend').innerHTML=Object.values(CAT).map(([c,n])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#fff;border-radius:0"></i>출발 티</span>';
+  size();
+  const hiP=j(CI+'100000823/details/hole-info').then(r=>r.holeInfoList).catch(()=>null);
+  holeInfo=await hiP;const info=holeInfo&&holeInfo[0][HOLE-1];par=(info&&info.basicPar)||4;
+  $('hi').textContent=`PINE ${HOLE}번 · Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'');
+  $('shotsel').innerHTML=Array.from({length:maxK()+1},(_,i)=>`<button data-k="${i}">${i===0?'티':i}</button>`).join('');
+  const url=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_01_01.jpg`;
+  mapImg=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=url;});
+  if(store.rank.length){applyData();$('st').textContent=`${paths.length}명 · 저장본`;}   // 저장본으로 즉시 표시
+  await sync(!store.rank.length);
+  schedule();
+}
 $('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setK(+b.dataset.k);});
 $('next').addEventListener('click',playNext);
 $('reset').addEventListener('click',()=>setK(0));
-new ResizeObserver(()=>{size();draw();}).observe(cv);
-loadBase().then(()=>{size();return selectHole(HOLE);}).catch(e=>{$('st').textContent='불러오기 실패: '+e.message;});
+new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
+init();
 }
 </script>
 </body>
