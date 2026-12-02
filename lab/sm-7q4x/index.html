@@ -269,7 +269,8 @@ function setK(v){anim&&(anim=null,cancelAnimationFrame(raf),clearTimeout(guard))
 // nk번째 샷 재생: 그 전 샷들은 흐리게 깔고 nk번째 샷만 날아감 (다음 버튼·순서 선택 공용)
 function playTo(nk){
   if(anim)stopAnim();
-  if(nk<1||nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)){draw();ui();return;}
+  if(nk<1||nk>maxK()){draw();ui();return;}
+  if(!paths.some(p=>p.pts.length-1>=nk)){setK(nk);return;}   // 아무도 그 샷까지 안 갔으면 최종 상태만 표시
   k=nk;buildStatic();const t0=performance.now();anim=true;
   const done=()=>{stopAnim();draw();ui();};
   const step=()=>{if(!anim)return;const p=Math.min(1,(performance.now()-t0)/DUR);draw(p);
