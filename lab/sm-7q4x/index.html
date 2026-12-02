@@ -252,7 +252,7 @@ async function sync(force){
         if(!store.rounds[p.pg])store.rounds[p.pg]=slim(await j(SC+`${p.pg}/course/${encodeURIComponent(store.uid[p.userNo])}/record/${HOLE}/list`));
       }catch(e){}
     }));
-    const keep=new Set(rank.map(p=>p.pg));for(const pg in store.rounds)if(!keep.has(pg))delete store.rounds[pg];
+    const keep=new Set(rank.map(p=>String(p.pg)));for(const pg in store.rounds)if(!keep.has(pg))delete store.rounds[pg];
     store.rank=rank;store.fem=(fem.data||[]).map(p=>p.userNo);store.sum=sig;store.ts=ts;save();
     applyData();stamp();
   }catch(e){$('st').textContent='불러오기 실패: '+e.message;}
