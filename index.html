@@ -33,7 +33,17 @@ h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:
 .box span{font-size:12px;color:#555}
 .wide{border:1px solid #ccc;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wide b{font-size:20px}
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.p1{background:#111;color:#fff;border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.p1 small{font-size:12px}
+.p1 .n{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.p1 .s{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.p23{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pc{border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc.r2{border:1.5px solid #111}
+.pc.r3{border:1px solid #bbb}
+.pc small{display:block;font-size:12px;color:#666}
+.pc .n{font-weight:600;overflow-wrap:anywhere}
+.pc .s{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid #ddd;padding:7px 4px;text-align:center;white-space:nowrap}
 th{font-size:12px;color:#555;font-weight:600}
@@ -191,7 +201,9 @@ function render(s,info,ps,R){
     [avg(c=>c.scorecardInfo.onGreen,1,'%'),'GIR'],
     [avg(c=>(c.scorecardHole||[]).length?c.scorecardHole.reduce((a,h)=>a+h.puttingCount,0):null,1,''),'퍼트 수 (18홀)']]);
 
-  $('podium').innerHTML=[ps[0],ps[1],ps[2]].map(p=>p?`<div class="box"><span>${p.rank}위</span><div>${esc(p.userNickname)}</div><b>${esc(sg(p.score))}</b><span>${esc(grade(p.grade))} · ${p.roundCount}판</span></div>`:'<div></div>').join('');
+  const rk=p=>(p.tieCount>1?'공동 ':'')+p.rank+'위';
+  $('podium').innerHTML=(ps[0]?`<div class="p1"><div><small>${rk(ps[0])}</small><div class="n">${esc(ps[0].userNickname)}</div></div><div class="s">${esc(sg(ps[0].score))}</div></div>`:'')
+    +`<div class="p23">${[ps[1],ps[2]].map((p,k)=>p?`<div class="pc r${k+2}"><div><small>${rk(p)}</small><div class="n">${esc(p.userNickname)}</div></div><div class="s">${esc(sg(p.score))}</div></div>`:'').join('')}</div>`;
 
   $('rank').innerHTML=ps.map((p,i)=>{
     const si=p.sc&&p.sc.scorecardInfo;
