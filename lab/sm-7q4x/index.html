@@ -162,7 +162,7 @@ function renderStats(){
   const avgP=putts.reduce((a,b)=>a+b,0)/n;
   $('stats').innerHTML=`<h2>${HOLE}번 홀 통계</h2><div class="sub">${n}명 베스트 라운드 기준</div>
   <div class="blk"><h3>티샷 결과</h3><div class="bar">${bar}</div><div class="keys">${keys}</div></div>
-  <div class="blk"><h3>티샷 낙하 지점 <small>많이 떨어진 곳일수록 붉게</small></h3><div class="heat"><canvas id="heat"></canvas></div><div class="hl"><span>적음</span><i></i><span>많음</span></div></div>
+  <div class="blk"><h3>티샷 낙하 지점 <small>반경 50m 안 티샷 비율 30% 이상</small></h3><div class="heat"><canvas id="heat"></canvas></div><div class="hl"><span>30%</span><i></i><span id="hmax"></span></div></div>
   <div class="blk"><h3>그린에 올리기까지 <small>파온 ${pct(gir)}% (${girMax}타 이내)</small></h3><div class="hist">${hist}</div></div>
   <div class="nums"><div><b>${(dsum/n).toFixed(0)}m</b>평균 티샷</div><div><b>${dmax.toFixed(0)}m</b>최장 티샷</div><div><b>${avgP.toFixed(2)}</b>평균 퍼트</div></div>`;
   $('stats').hidden=false;renderHeat();
@@ -172,24 +172,30 @@ const LUT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=1;
   [[0,'rgba(40,90,255,0)'],[.15,'rgba(40,90,255,.55)'],[.4,'#22d3ee'],[.6,'#a6ea3c'],[.8,'#ffd400'],[1,'#e53935']].forEach(([o,col])=>g.addColorStop(o,col));
   x.fillStyle=g;x.fillRect(0,0,256,1);return x.getImageData(0,0,256,1).data;})();
 function renderHeat(){
-  const hc=$('heat');if(!hc)return;const tee=paths.map(p=>p.pts[1]).filter(Boolean);if(!tee.length)return;
+  const hc=$('heat');if(!hc)return;const tee=paths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
   const r=hc.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
+  const Rm=50*Math.hypot(TF[HOLE-1][0],TF[HOLE-1][1]),R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
   const xs=tee.map(t=>t.px[0]),ys=tee.map(t=>t.px[1]);
-  let x0=Math.min(...xs)-28,y0=Math.min(...ys)-28,cw=Math.max(...xs)+28-x0,ch=Math.max(...ys)+28-y0;
-  const ar=W/H;if(cw/ch<ar){const n=ch*ar;x0-=(n-cw)/2;cw=n;}else{const n=cw/ar;y0-=(n-ch)/2;ch=n;}
+  let x0=Math.min(...xs)-Rm,y0=Math.min(...ys)-Rm,cw=Math.max(...xs)+Rm-x0,ch=Math.max(...ys)+Rm-y0;
+  const ar=W/H;if(cw/ch<ar){const m=ch*ar;x0-=(m-cw)/2;cw=m;}else{const m=cw/ar;y0-=(m-ch)/2;ch=m;}
   const s=W/cw,c=hc.getContext('2d');
   c.fillStyle='#e9eee6';c.fillRect(0,0,W,H);
   if(mapImg){const f=mapImg.naturalWidth/351;c.drawImage(mapImg,x0*f,y0*f,cw*f,ch*f,0,0,W,H);}
   c.fillStyle='rgba(255,255,255,.3)';c.fillRect(0,0,W,H);
-  const h=document.createElement('canvas');h.width=W;h.height=H;const hx=h.getContext('2d'),R=14*s;   // 반경 약 12m
-  for(const t of tee){const X=(t.px[0]-x0)*s,Y=(t.px[1]-y0)*s,g=hx.createRadialGradient(X,Y,0,X,Y,R);
-    g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=g;hx.fillRect(X-R,Y-R,R*2,R*2);}
-  const im=hx.getImageData(0,0,W,H),a=im.data;let mx=1;for(let i=3;i<a.length;i+=4)if(a[i]>mx)mx=a[i];
-  for(let i=0;i<a.length;i+=4){const v=a[i+3];if(!v)continue;const q=Math.round(v/mx*255)*4;a[i]=LUT[q];a[i+1]=LUT[q+1];a[i+2]=LUT[q+2];a[i+3]=LUT[q+3]*.85;}
-  hx.putImageData(im,0,0);c.drawImage(h,0,0);
+  // 저해상도 격자(가로 160칸)에서 칸마다 "반경 50m 안에 든 티샷 비율"을 세고, 30% 미만은 비움 → 확대해서 부드럽게
+  const GW=160,GH=Math.max(1,Math.round(GW*H/W)),g=document.createElement('canvas');g.width=GW;g.height=GH;
+  const gx=g.getContext('2d'),im=gx.createImageData(GW,GH),a=im.data,fr=new Float32Array(GW*GH);let fmax=0;
+  for(let yy=0;yy<GH;yy++)for(let xx=0;xx<GW;xx++){const mx=x0+(xx+.5)*cw/GW,my=y0+(yy+.5)*ch/GH;let cnt=0;
+    for(const t of tee){const dx=t.px[0]-mx,dy=t.px[1]-my;if(dx*dx+dy*dy<=R2)cnt++;}
+    const f=cnt/n;fr[yy*GW+xx]=f;if(f>fmax)fmax=f;}
+  const lo=.3,span=Math.max(.01,fmax-lo);
+  for(let i=0;i<fr.length;i++){const f=fr[i];if(f<lo)continue;const q=Math.round(38+(f-lo)/span*217)*4,o=i*4;
+    a[o]=LUT[q];a[o+1]=LUT[q+1];a[o+2]=LUT[q+2];a[o+3]=Math.round(LUT[q+3]*.8);}
+  gx.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(g,0,0,W,H);
   c.lineWidth=d;c.strokeStyle='#111';
   for(const t of tee){c.fillStyle=CAT[t.cat][0];c.beginPath();c.arc((t.px[0]-x0)*s,(t.px[1]-y0)*s,2.6*d,0,Math.PI*2);c.fill();c.stroke();}
+  const hm=$('hmax');if(hm)hm.textContent=Math.round(fmax*100)+'%';
 }
 
 /* ---------- 그리기 ---------- */
