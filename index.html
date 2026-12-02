@@ -87,10 +87,10 @@ tr.p{cursor:pointer}
 <h3 id="hoT">홀인원</h3>
 <div class="list" id="ho"></div>
 
-<h3>롱기스트 / 니어리스트</h3>
+<h3>롱기 · 니어</h3>
 <div class="two">
-<div><b id="lgT">롱기스트</b><div class="list" id="lg"></div></div>
-<div><b id="nrT">니어리스트</b><div class="list" id="nr"></div></div>
+<div><b id="lgT">롱기</b><div class="list" id="lg"></div></div>
+<div><b id="nrT">니어</b><div class="list" id="nr"></div></div>
 </div>
 
 <div class="foot" id="foot"></div>
@@ -216,8 +216,8 @@ function render(s,info,ps,R){
     $(tid).textContent=d?`${name} (${d.courseName} ${d.holeNo}H)`:name;
     $(id).innerHTML=(d&&d.ranks||[]).map(r=>`<div><span>${r.rank}위 ${esc(r.userNickname)}</span><b>${(+r.distance).toFixed(dig)}m</b></div>`).join('')||none;
   };
-  dl('lg','lgT',R.lg,'롱기스트',2);
-  dl('nr','nrT',R.nr,'니어리스트',2);
+  dl('lg','lgT',R.lg,'롱기',2);
+  dl('nr','nrT',R.nr,'니어',2);
 
   $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
 }
