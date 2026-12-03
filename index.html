@@ -71,7 +71,18 @@ h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:
 .box span{font-size:12px;color:#555}
 .wide{border:1px solid #ccc;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wide b{font-size:20px}
-.p1{background:#111;color:#fff;border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.p1{background:#111 radial-gradient(120% 140% at 0% 0%,rgba(242,196,64,.28),rgba(242,196,64,0) 55%);color:#fff;border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+/* 톱3: 프로필 사진 + 금·은·동 메달 */
+.pw{display:flex;align-items:center;gap:12px;min-width:0}
+.pa{position:relative;flex:none}
+.pa img{display:block;border-radius:50%;object-fit:cover;background:#ddd}
+.p1 .pa img{width:58px;height:58px;box-shadow:0 0 0 2px #111,0 0 0 4px #e8b923}
+.pc .pa img{width:42px;height:42px}
+.pc.r2 .pa img{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #a9b0b8}
+.pc.r3 .pa img{box-shadow:0 0 0 2px #fff,0 0 0 3.5px #c07a3c}
+.md{position:absolute;right:-7px;bottom:-6px;display:block}
+.p1 .md{width:28px;height:34px}
+.pc .md{width:22px;height:27px;right:-6px;bottom:-5px}
 .p1 small{font-size:12px}
 .p1 .n{font-size:20px;font-weight:700;overflow-wrap:anywhere}
 .p1 .s{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
@@ -288,9 +299,16 @@ function render(s,info,ps,R){
     [avg(c=>c.scorecardInfo.onGreen,1,'%'),'GIR'],
     [avg(c=>(c.scorecardHole||[]).length?c.scorecardHole.reduce((a,h)=>a+h.puttingCount,0):null,1,''),'퍼트 수 (18홀)']]);
 
-  const rk=p=>(p.tieCount>1?'공동 ':'')+p.rank+'위';
-  $('podium').innerHTML=(ps[0]?`<div class="p1"><div><small>${rk(ps[0])}</small><div class="n">${esc(ps[0].userNickname)}</div></div><div class="s">${esc(sg(ps[0].score))}</div></div>`:'')
-    +`<div class="p23">${[ps[1],ps[2]].map((p,k)=>p?`<div class="pc r${k+2}"><div><small>${rk(p)}</small><div class="n">${esc(p.userNickname)}</div></div><div class="s">${esc(sg(p.score))}</div></div>`:'').join('')}</div>`;
+  // 메달: 순위(동점이면 1·2·3 중 실제 순위 색), 리본 + 원 안에 숫자
+  const MC={1:['#fbe08a','#e8b923','#9a7310'],2:['#f1f3f5','#b9c0c7','#6b737b'],3:['#f2c39a','#c07a3c','#7a4718']};
+  const medal=(p,i)=>{const c=MC[Math.min(3,p.rank)]||MC[3],id='mg'+i;
+    return `<svg class="md" viewBox="0 0 28 34" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs>`+
+      `<path d="M7 0h6l3 9h-6z" fill="#d6463c"/><path d="M15 0h6l-3 9h-6z" fill="#2f5bd3"/>`+
+      `<circle cx="14" cy="21" r="11.5" fill="url(#${id})" stroke="${c[2]}" stroke-width="1.5"/><circle cx="14" cy="21" r="8" fill="none" stroke="${c[2]}" stroke-opacity=".45" stroke-width="1"/>`+
+      `<text x="14" y="25" text-anchor="middle" font-size="${p.tieCount>1?9:11}" font-weight="800" fill="${c[2]}">${p.tieCount>1?'T':''}${p.rank}</text></svg>`;};
+  const pic=(p,i,big)=>`<span class="pa"><img alt="" src="${av(p.userNo,big?'O':'N')}" onerror="this.style.visibility='hidden'">${medal(p,i)}</span>`;
+  $('podium').innerHTML=(ps[0]?`<div class="p1"><div class="pw">${pic(ps[0],0,true)}<div><div class="n">${esc(ps[0].userNickname)}</div></div></div><div class="s">${esc(sg(ps[0].score))}</div></div>`:'')
+    +`<div class="p23">${[ps[1],ps[2]].map((p,k)=>p?`<div class="pc r${k+2}"><div class="pw">${pic(p,k+1)}<div><div class="n">${esc(p.userNickname)}</div></div></div><div class="s">${esc(sg(p.score))}</div></div>`:'').join('')}</div>`;
 
   // 평균보다 좋은 기록만 파란 음영 (좋을수록 진하게, 최대도 은은하게)
   const met=ps.map(p=>{const si=p.sc&&p.sc.scorecardInfo,hs=(p.sc&&p.sc.scorecardHole)||[];
