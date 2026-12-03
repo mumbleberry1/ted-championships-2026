@@ -373,7 +373,7 @@ function openTab(t){
   ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
   if(t==='rec')loadShots();
   if(t==='shot'&&!$('shotf')){
-    const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
+    const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.scrolling='no';f.title='샷 맵';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;fitShot=()=>{const hh=Math.ceil(d.body.scrollHeight)+2+'px';if(f.style.height!==hh)f.style.height=hh;};fitShot();new d.defaultView.ResizeObserver(fitShot).observe(d.body);}catch(e){}});
     $('t-shot').appendChild(f);
   }
