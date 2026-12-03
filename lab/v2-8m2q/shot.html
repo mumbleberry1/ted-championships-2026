@@ -63,8 +63,22 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 .holes button.on{background:#111;color:#fff}
 .holes button.x{background:repeating-linear-gradient(45deg,#fff 0 4px,#ececec 4px 8px);color:#aaa;border-color:#bbb;text-decoration:line-through;cursor:not-allowed}
 .hn{font-size:11px;color:#c62828;margin-top:4px;text-align:right}
+.em,.em body{overflow:hidden}
 .em main{padding:0;max-width:none}
 .em #st{display:none}
+#pl{position:absolute;right:8px;top:8px;display:grid;grid-template-columns:repeat(2,26px);gap:4px}
+#pl button{width:26px;height:26px;padding:0;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #111;overflow:hidden;background:#ddd;cursor:pointer}
+#pl img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#pl button:disabled{opacity:.25;cursor:default}
+#pl.f button:not(.on):not(.all){opacity:.45}
+#pl button.on{box-shadow:0 0 0 2.5px #111}
+#pl .all{grid-column:span 2;width:auto;height:22px;border-radius:5px;border:1px solid #111;box-shadow:none;background:#111;color:#fff;font-size:10px;font-weight:700}
+#pl.f .all{background:#fff;color:#111}
+#bd .nm{font-weight:700;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bd div.cur{font-weight:700}
+#bd div.fut{opacity:.3}
+#bd.fx{width:auto;min-width:104px}
+#bd.fx b{margin-left:10px}
 </style>
 </head>
 <body>
@@ -72,7 +86,7 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
   <div class="top"><h1 id="hi">PINE 1번</h1><span id="st">불러오는 중…</span></div>
   <div class="holes" id="holes"></div>
   <div class="hn">7 · 15번 홀은 홀맵 오류로 수정 예정</div>
-  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><div id="pl"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button></div>
   <div class="nums" id="nums"></div>
   <section class="stats" id="stats" hidden></section>
 </main>
@@ -101,6 +115,7 @@ const catOf=g=>{g=String(g||'');
   if(/페어웨이|그린|홀인|컨시드|더블파|에이프런/.test(g))return'fw';return'etc';};
 const onGreen=g=>/^(그린|컨시드|홀인|더블파)$/.test(g);   // 그린 위 (칩인 포함)
 const $=id=>document.getElementById(id);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
 const DUR=1600;
 
@@ -111,7 +126,7 @@ try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.rounds)store=Object.ass
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}};
 const slim=L=>L.map(s=>({g:s.ground,d:+s.distance,x:s.x,y:s.y,tx:s.teeX,ty:s.teeY}));
 
-let holeInfo=null,par=4,paths=[],k=0,anim=null,mapImg=null,pending=false;
+let holeInfo=null,par=4,paths=[],allPaths=[],focus=null,k=0,anim=null,mapImg=null,pending=false;
 const cv=$('cv'),ctx=cv.getContext('2d');
 const bg=document.createElement('canvas'),bctx=bg.getContext('2d');   // 정적 레이어 (홀맵 + 지난 샷)
 const toPx=(h,X,Y)=>{const t=TF[h-1],x=X,y=-Y;return [t[0]*x-t[1]*y+t[2],t[0]*y+t[1]*x+t[3]];};
@@ -150,15 +165,18 @@ function buildPaths(){
     L.forEach((s,i)=>{const q=toPx(hole,s.x,s.y),vx=q[0]-t0[0],vy=q[1]-t0[1],px=[start[0]+cc*vx-cn*vy,start[1]+cn*vx+cc*vy],a=pts[i].px;
       const kind=kindOf(i+1,pts[i].g,s.g,s.d),len=Math.hypot(px[0]-a[0],px[1]-a[1]);
       pts.push({px,cat:catOf(s.g),g:s.g,d:s.d,kind,apex:Math.min(70,len*FX[kind].apex)});});
-    return {name:p.name,pts};}).filter(Boolean);
+    return {name:p.name,userNo:p.userNo,pts};}).filter(Boolean);
+  allPaths=paths;
+  if(focus!=null&&!paths.some(p=>p.userNo===focus))focus=null;
+  if(focus!=null)paths=paths.filter(p=>p.userNo===focus);   // 선수 선택 시 그 선수만 그림 (통계는 전체 기준)
 }
 
 /* ---------- 통계 ---------- */
 function renderStats(){
-  const n=paths.length;if(!n){$('stats').hidden=true;return;}
+  const n=allPaths.length;if(!n){$('stats').hidden=true;return;}
   const tc={fw:0,rough:0,bunker:0,bad:0};let dsum=0,dmax=0;
   const toG={},putts=[];
-  for(const p of paths){
+  for(const p of allPaths){
     const t=p.pts[1];if(!t)continue;
     const c=t.cat==='fw'?'fw':t.cat==='rough'?'rough':t.cat==='bunker'?'bunker':(t.cat==='pen'||t.cat==='ob')?'bad':'rough';
     tc[c]++;dsum+=t.d;dmax=Math.max(dmax,t.d);
@@ -184,7 +202,7 @@ const LUT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=1;
   [[0,'rgba(40,90,255,0)'],[.15,'rgba(40,90,255,.55)'],[.4,'#22d3ee'],[.6,'#a6ea3c'],[.8,'#ffd400'],[1,'#e53935']].forEach(([o,col])=>g.addColorStop(o,col));
   x.fillStyle=g;x.fillRect(0,0,256,1);return x.getImageData(0,0,256,1).data;})();
 function renderHeat(){
-  const hc=$('heat');if(!hc)return;const tee=paths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
+  const hc=$('heat');if(!hc)return;const tee=allPaths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
   const r=hc.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
   const Rm=50*Math.hypot(TF[hole-1][0],TF[hole-1][1])*(ADJ[hole][3]||1),R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
@@ -260,12 +278,30 @@ function ui(){
 const SPOT=[['tee','티박스',null],['fw','페어웨이',g=>/페어웨이|에이프런/.test(g)],['rough','러프',g=>/러프/.test(g)],['bunker','벙커',g=>/벙커/.test(g)],['pen','페널티',g=>/패널티|페널티|해저드|드롭|드랍/.test(g)],['ob','OB',g=>/OB/i.test(g)],['grn','그린',g=>g==='그린'],['cup','홀컵',g=>/홀인|컨시드|더블파/.test(g)]];
 function board(){
   const n=paths.length;if(!n){$('bd').hidden=true;return;}
+  if(focus!=null){   // 선택한 선수: 샷 순서대로 어디로 갔는지와 거리
+    const p=paths[0];
+    $('bd').innerHTML=`<div class="nm">${esc(p.name)}</div>`+p.pts.slice(1).map((s,j)=>{const i=j+1,sp=SPOT.find(x=>x[2]&&x[2](s.g))||['etc',s.g],c=sp[0];
+      const chip=c==='cup'||c==='grn'?`<i class="ch ${c}"></i>`:`<i class="ch" style="background:${(CAT[c]||CAT.etc)[0]}"></i>`;
+      return `<div class="${i===k?'cur':i>k?'fut':''}">${chip}${i} ${sp[1]}<b>${Math.round(s.d)}m</b></div>`;}).join('');
+    $('bd').classList.add('fx');$('bd').hidden=false;return;
+  }
+  $('bd').classList.remove('fx');
   const cnt={};
   if(!k)cnt.tee=n;
   else for(const p of paths){const g=p.pts[Math.min(k,p.pts.length-1)].g,s=SPOT.find(x=>x[2]&&x[2](g));if(s)cnt[s[0]]=(cnt[s[0]]||0)+1;}
   $('bd').innerHTML=SPOT.map(([c,l])=>{const v=cnt[c]||0,chip=c==='cup'||c==='grn'||c==='tee'?`<i class="ch ${c}"></i>`:`<i class="ch" style="background:${CAT[c][0]}"></i>`;
     return `<div${v?'':' class="z"'}>${chip}${l}<b>${v}</b></div>`;}).join('');
   $('bd').hidden=false;
+}
+function players(){
+  const has=new Set(allPaths.map(p=>p.userNo));
+  $('pl').className=focus!=null?'f':'';
+  $('pl').innerHTML='<button class="all" data-u="">전체</button>'+store.rank.map(p=>`<button data-u="${p.userNo}" title="${esc(p.name)}"${has.has(p.userNo)?'':' disabled'}${focus===p.userNo?' class="on"':''}><img alt="" src="https://i.gzcdn.net/nickimage/${p.userNo%100}/${p.userNo}_N.jpg"></button>`).join('');
+}
+function setFocus(u){
+  focus=u===''||u===focus?null:u;
+  if(anim){anim=null;cancelAnimationFrame(raf);clearTimeout(guard);}
+  buildPaths();k=0;buildStatic();draw();ui();players();
 }
 let raf=0,guard=0;
 function stopAnim(){cancelAnimationFrame(raf);clearTimeout(guard);anim=null;if(pending){pending=false;applyData();}}
@@ -286,7 +322,7 @@ function playNext(){if(anim){stopAnim();draw();}playTo(k+1);}
 // 새 기록 반영: 보고 있던 샷 순서는 유지, 애니메이션 중이면 끝난 뒤 반영
 function applyData(){
   if(anim){pending=true;return;}
-  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();
+  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();players();
 }
 // 홀별 샷 기록: 라운드·홀 단위로 한 번만 받아 저장 (끝난 라운드는 바뀌지 않음)
 const listUrl=(p,h)=>SC+`${p.pg}/course/${encodeURIComponent(store.uid[p.userNo])}/record/${h}/list`;
@@ -391,6 +427,7 @@ async function init(){
 $('holes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&+b.dataset.h!==hole)selectHole(+b.dataset.h);});
 $('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.k;playTo(v);});
 $('tee0').addEventListener('click',()=>setK(0));
+$('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setFocus(b.dataset.u===''?'':+b.dataset.u);});
 $('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
 new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
 new ResizeObserver(()=>renderHeat()).observe($('stats'));
