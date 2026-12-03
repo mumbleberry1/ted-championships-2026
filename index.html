@@ -85,6 +85,15 @@ tr.p{cursor:pointer}
 .dv{position:sticky;left:10px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .list div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0 12px;border:1px solid #111;border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0;padding:11px 0;font-weight:700;background:#fff;color:#111}
+.tabs button+button{border-left:1px solid #111}
+.tabs button.on{background:#111;color:#fff}
+#shotf{display:block;width:100%;max-width:480px;margin:0 auto;border:0;height:900px}
+.seg{display:flex;gap:6px;margin:6px 0 8px}
+.seg button.on{background:#111;color:#fff;border-color:#111}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foot{font-size:12px;color:#555;margin-top:28px;border-top:1px solid #ccc;padding-top:8px}
 /* 나스모 뷰어 */
 #vm{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:9}
@@ -117,14 +126,19 @@ tr.p{cursor:pointer}
 <h2>현재 톱3</h2>
 <div class="podium" id="podium"></div>
 
-<h2>전체 순위</h2>
+<div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
+
+<section id="t-rank">
 <div class="tw"><table class="rt">
 <thead><tr><th class="c1">순위</th><th class="c2">선수</th><th class="hide">등급</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
 <tbody id="rank"></tbody>
 </table></div>
+</section>
 
-<h2>기록</h2>
-<h3 id="hoT">홀인원</h3>
+<section id="t-shot" hidden></section>
+
+<section id="t-rec" hidden>
+<h3 id="hoT" style="margin-top:4px">홀인원</h3>
 <div class="list" id="ho"></div>
 
 <h3>롱기 · 니어</h3>
@@ -132,6 +146,11 @@ tr.p{cursor:pointer}
 <div><b id="lgT">롱기스트</b><div class="list" id="lg"></div></div>
 <div><b id="nrT">니어리스트</b><div class="list" id="nr"></div></div>
 </div>
+
+<h3>多기록</h3>
+<div class="seg" id="mseg"><button data-k="best" class="on">한 라운드 최다</button><button data-k="accumulation">대회 누적</button></div>
+<div class="four" id="multi"></div>
+</section>
 
 <div class="foot" id="foot"></div>
 </main>
@@ -166,7 +185,8 @@ const clubKo=c=>CLUB[c.clubType]||'기타';
 const DIFF={1:'프로',3:'G투어'},WIND={0:'약하게',1:'보통',2:'강하게',9:'홀별 설정'},GREEN={0:'약간 빠름',1:'매우 빠름',3:'빠름',4:'투어'},SWING={0:'보통',1:'어려움',2:'정지'};
 const SCN={'-3':'알바트로스','-2':'이글','-1':'버디','0':'파','1':'보기','2':'더블보기','3':'트리플보기'};
 
-let lastRounds=null,players=[],timer=null;
+let lastRounds=null,players=[],timer=null,MULTI={best:[],accumulation:[]},mkey='best';
+const MNAME=['버디','파','보기','양파'];
 const pcache=new Map();   // userNo -> {pgCode, sc, clips, first}
 const dcache=new Map();   // nasmoSeq -> Promise<detail> (영상 정보는 바뀌지 않으므로 계속 재사용)
 const detailOf=seq=>{if(!dcache.has(seq))dcache.set(seq,j(L+seq).catch(e=>{dcache.delete(seq);throw e;}));return dcache.get(seq);};
@@ -194,13 +214,16 @@ async function loadAll(){
   const s=(await j(B+'info/'+WTM+'/summary')).data;
   const ts=s.ccInfo[0].tsCode;
   const soft=u=>j(u).then(r=>r.data).catch(()=>null);
-  const [info,st,lg,nr,ho]=await Promise.all([
+  const mr=k=>Promise.all([1,2,3,4].map(t=>soft(B+`rank/multiple-record/${ts}/course/${k}?recordType=${t}&tsCode=${ts}`)));
+  const [info,st,lg,nr,ho,mb,ma]=await Promise.all([
     j(B+'info/'+WTM),
     j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
     soft(B+`rank/distance/${ts}/1?tsCode=${ts}&type=1`),
     soft(B+`rank/distance/${ts}/2?tsCode=${ts}&type=2`),
-    soft(B+`rank/holeinone/course/${ts}?tsCode=${ts}&rows=50&page=1`)
+    soft(B+`rank/holeinone/course/${ts}?tsCode=${ts}&rows=50&page=1`),
+    mr('best'),mr('accumulation')
   ]);
+  MULTI={best:mb,accumulation:ma};
   const rows=st.data||[];
   const extra=await Promise.all(rows.map(playerData));
   players=rows.map((p,i)=>Object.assign({},p,extra[i]));
@@ -262,7 +285,33 @@ function render(s,info,ps,R){
   dl('nr','nrT',R.nr,'니어리스트',2);
 
   $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
+  renderMulti();
 }
+function renderMulti(){
+  const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
+  document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===mkey));
+  $('multi').innerHTML=MNAME.map((n,k)=>{
+    const rows=(sets[k]||[]).map(r=>`<div><span>${r.tieCount>1?'T':''}${r.rank}위 ${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
+    return `<div><b>多${n}</b><div class="list">${rows}</div></div>`;
+  }).join('');
+}
+$('mseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){mkey=b.dataset.k;renderMulti();}});
+
+/* ---------- 탭: 전체 순위 / 샷 맵 / 기록 ---------- */
+// 샷 맵은 처음 탭을 열 때만 불러옴 (같은 폴더의 shot.html), 높이는 내용에 맞춰 자동 조절
+let fitShot=()=>{},fitT=0;
+function openTab(t){
+  clearInterval(fitT);
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
+  if(t==='shot'&&!$('shotf')){
+    const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
+    f.addEventListener('load',()=>{try{const d=f.contentDocument;fitShot=()=>{const hh=Math.ceil(d.body.scrollHeight)+2+'px';if(f.style.height!==hh)f.style.height=hh;};fitShot();new d.defaultView.ResizeObserver(fitShot).observe(d.body);}catch(e){}});
+    $('t-shot').appendChild(f);
+  }
+  if(t==='shot'){fitShot();fitT=setInterval(()=>fitShot(),1000);}   // 크기 감지가 안 되는 환경 대비, 샷 맵 탭이 열려 있을 때만 1초마다 높이 확인
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)openTab(b.dataset.t);});
 
 const loc=s=>{const m=String(s||'').match(/^\[(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?([^\]]*)\]\s*(.*)$/);return m?[m[1],m[2],m[3]].filter(Boolean).join(' '):String(s||'');};
 function detail(p){
