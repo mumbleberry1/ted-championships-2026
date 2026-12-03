@@ -34,7 +34,10 @@ h3{font-size:15px;margin:18px 0 6px}
 .rt>tbody>tr.detail>td{background:#f5f5f5;text-align:left;white-space:normal;padding:10px;border-bottom:1px solid #111}
 .rt>tbody>tr:nth-last-child(2)>td{border-bottom:0}
 .rt .c1{position:sticky;left:0;z-index:1;width:40px;min-width:40px}
-.rt .c2{position:sticky;left:40px;z-index:1;text-align:left}
+.rt .c2{position:sticky;left:40px;z-index:1;text-align:left;width:150px;max-width:150px}
+.rt .mt{width:76px}
+.mt small{display:block;color:#777;font-size:11px;font-weight:400;line-height:1.3}
+@media(max-width:600px){.rt .c2{width:118px;max-width:118px}.rt .mt{width:62px}}
 .rkb{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#666}
 .rkb.r1{background:#111;color:#fff}
 .rkb.r2{border:1.5px solid #111;color:#111}
@@ -143,7 +146,7 @@ tr.p{cursor:pointer}
 
 <section id="t-rank">
 <div class="tw"><table class="rt">
-<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>갱신</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
+<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>갱신</th><th>최종</th><th class="mt">비거리<small>m</small></th><th class="mt">FIR<small>%</small></th><th class="mt">GIR<small>%</small></th><th class="mt">퍼팅</th><th>나스모</th></tr></thead>
 <tbody id="rank"></tbody>
 </table></div>
 </section>
@@ -292,10 +295,13 @@ function render(s,info,ps,R){
     const si=p.sc&&p.sc.scorecardInfo;
     const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
     const hs=(p.sc&&p.sc.scorecardHole)||[];
+    // 아래 작은 숫자: 최대 비거리 / 페어웨이 지킨 홀·기회(파4·5) / 그린 적중 홀·18홀 / 총 퍼트
+    const fo=hs.filter(h=>h.basicPar>=4).length,fh=si&&si.onFairway!=null?Math.round(si.onFairway*fo/100):null,gh=si&&si.onGreen!=null?Math.round(si.onGreen*hs.length/100):null,tp=hs.reduce((a,h)=>a+h.puttingCount,0);
+    const sub=t=>`<small>${t}</small>`;
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'',tm=si&&si.gameDate?si.gameDate.slice(11,16):'';   // 베스트 라운드 날짜·시각
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td${shade(i,0)}>${f(si&&si.avgDistance,'',1)}</td><td${shade(i,1)}>${f(si&&si.onFairway,'',1)}</td><td${shade(i,2)}>${f(si&&si.onGreen,'',1)}</td><td${shade(i,3)}>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si&&si.maxDistance?sub('최대 '+si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub('총 '+tp):''}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
 
   const none='<div>기록 없음</div>';
