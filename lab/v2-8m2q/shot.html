@@ -124,7 +124,8 @@ const TF=[[0.118678,-1.197816,6410.551,8225.04,5913.011,5795.03,6233.512,5821.50
 // 홀맵 그림 속 티 표시 위치: 검은 점=남자 티(블랙), 흰 점=여자 티(이 대회 설정: 화이트), 빨간 점=레드 티
 const TEE={1:{black:[175.9,463.2],red:[221.2,375.7],white:[196.2,438.5]},2:{black:[172.5,470.3],red:[197.3,394.1],white:[186.6,447.8]},3:{black:[173.5,462.5],red:[175.6,285.4],white:[153.6,386.4]},4:{black:[171.9,469.7],red:[263.3,362.5],white:[181.2,427.4]},5:{black:[172.5,467.5],red:[192.3,339.7],white:[180.2,436.2]},6:{black:[172.5,472.4],red:[202.5,407.1],white:[190.1,442]},7:{black:[173.3,476],red:[209.1,327.8],white:[187.3,427.1]},8:{black:[173.4,474.8],red:[168.6,408.9],white:[168.3,436.5]},9:{black:[173.2,471.5],red:[151.6,359],white:[162,429.5]},10:{black:[174,467.4],red:[172,380.6],white:[182.2,437.2]},11:{black:[173.2,472.5],red:[172.3,381.9],white:[172.5,445]},12:{black:[173.3,469.1],red:[153.5,388.6],white:[164.7,447.7]},13:{black:[174,463.1],red:[192.5,315.4],white:[181.7,372.5]},14:{black:[172.5,471.6],red:[202.4,405.9],white:[187.3,447.8]},15:{black:[172.5,472.4],red:[202.1,407.6],white:[196.5,426.6]},16:{black:[173.3,475.7],red:[190.3,354.1],white:[187.3,427.1]},17:{black:[173,471.2],red:[198.6,374.5],white:[173.1,437]},18:{black:[172.7,466],red:[180.8,425.9],white:[170.2,446.9]}};
 let hole=1;
-const BAD=[7,15];   // 롱기·니어 측정 홀: 골프존 기록 방식상 샷 위치를 그릴 수 없어 막아둠
+const BAD=[];   // 라이브는 [7,15]. 테스트 페이지: 7·15번 보정 작업 중이라 열어 둠
+const DIAG=new Set([7,15]);   // 보정용 진단 보기: 모든 선수의 출발점을 블랙 티 한 곳에 고정, 회전·확대 보정 없이 랜딩 지점만 표시
 if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('em');
 // 홀별 출발점·회전·확대 보정 [x이동, y이동, 각도(도), 확대(없으면 1)]. 출발점은 홀맵 티박스(검은 점이 있는 초록 칸) 안에서만 이동
 // 유지: 1·3·5·11·13·18 / 확대: 2·4·6·8·9·10·12·14·16·17 / 보류: 7·15
@@ -183,7 +184,7 @@ function fly(seg,t){
 function buildPaths(){
   const tee=TEE[hole],fem=new Set(store.fem);
   paths=store.rank.map(p=>{const L=(store.rounds[p.k]||{})[hole];if(!L||!L.length)return null;
-    const [ox,oy,ca,cs=1]=ADJ[hole],start=fem.has(p.userNo)?tee.white:[tee.black[0]+ox,tee.black[1]+oy];
+    const dg=DIAG.has(hole),[ox,oy,ca,cs=1]=dg?[0,0,0,1]:ADJ[hole],start=dg?tee.black:fem.has(p.userNo)?tee.white:[tee.black[0]+ox,tee.black[1]+oy];
     const t0=toPx(hole,L[0].tx,L[0].ty),dx=start[0]-t0[0],dy=start[1]-t0[1];
     const pts=[{px:start,cat:null,g:'티'}];
     const cc=Math.cos(ca*Math.PI/180)*cs,cn=Math.sin(ca*Math.PI/180)*cs;
@@ -361,6 +362,7 @@ function buildStatic(){
   bctx.setTransform(1,0,0,1,0,0);bctx.clearRect(0,0,W,H);
   if(mapImg)bctx.drawImage(mapImg,0,0,W,H);
   bctx.setTransform(s,0,0,s,0,0);bctx.lineCap='round';
+  if(DIAG.has(hole)){for(const pl of paths){dot(bctx,pl.pts[0].px,'#fff',2.6,true);for(let i=1;i<pl.pts.length;i++)dot(bctx,pl.pts[i].px,CAT[pl.pts[i].cat][0],2.6);}return;}   // 진단 보기: 모든 샷의 랜딩 지점
   for(const pl of paths){const n=Math.min(k-1,pl.pts.length-1);
     for(let i=1;i<=n;i++)line(bctx,pl.pts[i-1].px,pl.pts[i].px,[lie(pl.pts[i-1],pl.pts[i]),lie(pl.pts[i])],.18);}
   for(const pl of paths){dot(bctx,pl.pts[0].px,'#fff',2.6,true,k>1?.18:1);
@@ -373,6 +375,7 @@ let hits=[];   // 나스모 표시 위치 (홀맵 좌표)
 function draw(el){
   const W=cv.width,H=cv.height,s=W/351;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);hits=[];
+  if(DIAG.has(hole))return;
   if(!k){renderNs();return;}
   ctx.setTransform(s,0,0,s,0,0);ctx.lineCap='round';
   const live=paths.filter(pl=>pl.pts.length-1>=k);
@@ -564,7 +567,7 @@ async function selectHole(h){
   if(anim){anim=null;cancelAnimationFrame(raf);clearTimeout(guard);}pending=false;
   hole=h;const info=hInfo(h);par=(info&&info.basicPar)||4;k=0;
   try{history.replaceState(null,'','#h='+h);}catch(e){}
-  $('hi').innerHTML=`${h<=9?'PINE':'LAKE'} ${(h-1)%9+1}번<span>Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'')+'</span>';
+  $('hi').innerHTML=`${h<=9?'PINE':'LAKE'} ${(h-1)%9+1}번<span>Par ${par}`+(info?` · 블랙 ${info.backTee}m / 레드 ${info.ladyTee}m`:'')+(DIAG.has(h)?' · 보정용: 출발점 고정, 랜딩 지점만':'')+'</span>';
   $('shotsel').innerHTML=Array.from({length:maxK()},(_,j)=>{const i=j+1;return `<button data-k="${i}"${i===par-2?' class="g"':''}>${i}</button>`;}).join('');
   document.querySelectorAll('#holes button').forEach(b=>b.classList.toggle('on',+b.dataset.h===h));
   const miss=store.rank.filter(p=>store.uid[p.userNo]&&!(store.rounds[p.k]||{})[h]);
