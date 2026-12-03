@@ -300,14 +300,17 @@ $('mseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]'
 
 /* ---------- 탭: 전체 순위 / 샷 맵 / 기록 ---------- */
 // 샷 맵은 처음 탭을 열 때만 불러옴 (같은 폴더의 shot.html), 높이는 내용에 맞춰 자동 조절
+let fitShot=()=>{},fitT=0;
 function openTab(t){
+  clearInterval(fitT);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
   if(t==='shot'&&!$('shotf')){
     const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
-    f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.ceil(d.body.scrollHeight)+2+'px';};fit();new d.defaultView.ResizeObserver(fit).observe(d.body);}catch(e){}});
+    f.addEventListener('load',()=>{try{const d=f.contentDocument;fitShot=()=>{const hh=Math.ceil(d.body.scrollHeight)+2+'px';if(f.style.height!==hh)f.style.height=hh;};fitShot();new d.defaultView.ResizeObserver(fitShot).observe(d.body);}catch(e){}});
     $('t-shot').appendChild(f);
   }
+  if(t==='shot'){fitShot();fitT=setInterval(()=>fitShot(),1000);}   // 크기 감지가 안 되는 환경 대비, 샷 맵 탭이 열려 있을 때만 1초마다 높이 확인
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)openTab(b.dataset.t);});
 
