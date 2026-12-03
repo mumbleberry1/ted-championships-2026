@@ -83,9 +83,10 @@ const TF=[[0.118678,-1.197816,6410.551,8225.04,5913.011,5795.03,6233.512,5821.50
 // 홀맵 그림 속 티 표시 위치: 검은 점=남자 티, 빨간 점=여자 티
 const TEE={1:{black:[175.9,463.2],red:[221.2,375.7]},2:{black:[172.5,470.3],red:[197.3,394.1]},3:{black:[173.5,462.5],red:[175.6,285.4]},4:{black:[171.9,469.7],red:[263.3,362.5]},5:{black:[172.5,467.5],red:[192.3,339.7]},6:{black:[172.5,472.4],red:[202.5,407.1]},7:{black:[173.3,476],red:[209.1,327.8]},8:{black:[173.4,474.8],red:[168.6,408.9]},9:{black:[173.2,471.5],red:[151.6,359]},10:{black:[174,467.4],red:[172,380.6]},11:{black:[173.2,472.5],red:[172.3,381.9]},12:{black:[173.3,469.1],red:[153.5,388.6]},13:{black:[174,463.1],red:[192.5,315.4]},14:{black:[172.5,471.6],red:[202.4,405.9]},15:{black:[172.5,472.4],red:[202.1,407.6]},16:{black:[173.3,475.7],red:[190.3,354.1]},17:{black:[173,471.2],red:[198.6,374.5]},18:{black:[172.7,466],red:[180.8,425.9]}};
 let hole=1;
-// 홀별 출발점·회전 보정 [x이동, y이동, 각도(도)]: 확대·축소 없음. 출발점은 홀맵 티박스(검은 점이 있는 초록 칸) 안에서만 이동
+// 홀별 출발점·회전·확대 보정 [x이동, y이동, 각도(도), 확대(없으면 1)]. 출발점은 홀맵 티박스(검은 점이 있는 초록 칸) 안에서만 이동
+// 유지: 1·3·5·11·13·18 / 확대: 2·4·6·8·9·10·12·14·16·17 / 보류: 7·15
 // 기준: OB·페널티 / 그린 / 페어웨이 / 러프 / 벙커 다섯 범주의 적중률을 똑같은 비중으로 평균해 가장 높은 값
-const ADJ={1:[3.4,0.3,-0.75],2:[-2.5,0,0.75],3:[-0.1,-4.9,0.25],4:[0.6,0.6,1.75],5:[-0.8,-6.5,0.5],6:[-6.7,0.4,2.25],7:[-0.6,2.6,4.5],8:[3.4,-1.2,-1],9:[0.2,-4.6,-0.5],10:[-3.2,-3.1,-0.25],11:[-1.5,-3.9,0.75],12:[0.9,-4.8,0],13:[1.1,-5.5,0],14:[6,0.3,2],15:[0.9,-0.2,8.5],16:[6.9,1.3,0.5],17:[2.1,-4.3,0],18:[3.2,-5.9,-0.25]};
+const ADJ={1:[3.4,0.3,-0.75],2:[-0.8,0.8,0.7,1.041],3:[-0.1,-4.9,0.25],4:[0.6,-6.2,-0.25,1.025],5:[-0.8,-6.5,0.5],6:[-1.7,2.9,0.1,1.057],7:[-0.6,2.6,4.5],8:[0.8,-4.5,-0.25,1.03],9:[-1.5,-5.5,-0.25,1.036],10:[-3.2,-1.4,-0.25,1.005],11:[-1.5,-3.9,0.75],12:[1.8,-2.2,-0.4,1.026],13:[1.1,-5.5,0],14:[0,2,-1,1.055],15:[0.9,-0.2,8.5],16:[-4.1,4.7,0,1.05],17:[-2.2,-4.3,1,1.015],18:[3.2,-5.9,-0.25]};
 const CAT={fw:['#a6ea3c','페어웨이·온그린'],rough:['#1d6b2b','러프'],bunker:['#ffd400','벙커'],ob:['#ffffff','OB'],pen:['#e53935','페널티'],drop:['#8e44ad','드랍존'],etc:['#9e9e9e','기타']};
 const catOf=g=>{g=String(g||'');
   if(/OB/i.test(g))return'ob';if(/패널티|페널티|해저드/.test(g))return'pen';if(/드롭|드랍/.test(g))return'drop';
@@ -135,10 +136,10 @@ function fly(seg,t){
 function buildPaths(){
   const tee=TEE[hole],fem=new Set(store.fem);
   paths=store.rank.map(p=>{const L=(store.rounds[p.pg]||{})[hole];if(!L||!L.length)return null;
-    const [ox,oy,ca]=ADJ[hole],start=fem.has(p.userNo)?tee.red:[tee.black[0]+ox,tee.black[1]+oy];
+    const [ox,oy,ca,cs=1]=ADJ[hole],start=fem.has(p.userNo)?tee.red:[tee.black[0]+ox,tee.black[1]+oy];
     const t0=toPx(hole,L[0].tx,L[0].ty),dx=start[0]-t0[0],dy=start[1]-t0[1];
     const pts=[{px:start,cat:null,g:'티'}];
-    const cc=Math.cos(ca*Math.PI/180),cn=Math.sin(ca*Math.PI/180);
+    const cc=Math.cos(ca*Math.PI/180)*cs,cn=Math.sin(ca*Math.PI/180)*cs;
     L.forEach((s,i)=>{const q=toPx(hole,s.x,s.y),vx=q[0]-t0[0],vy=q[1]-t0[1],px=[start[0]+cc*vx-cn*vy,start[1]+cn*vx+cc*vy],a=pts[i].px;
       const kind=kindOf(i+1,pts[i].g,s.g,s.d),len=Math.hypot(px[0]-a[0],px[1]-a[1]);
       pts.push({px,cat:catOf(s.g),g:s.g,d:s.d,kind,apex:Math.min(70,len*FX[kind].apex)});});
@@ -179,7 +180,7 @@ function renderHeat(){
   const hc=$('heat');if(!hc)return;const tee=paths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
   const r=hc.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
-  const Rm=50*Math.hypot(TF[hole-1][0],TF[hole-1][1]),R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
+  const Rm=50*Math.hypot(TF[hole-1][0],TF[hole-1][1])*(ADJ[hole][3]||1),R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
   const xs=tee.map(t=>t.px[0]),ys=tee.map(t=>t.px[1]);
   let x0=Math.min(...xs)-Rm,y0=Math.min(...ys)-Rm,cw=Math.max(...xs)+Rm-x0,ch=Math.max(...ys)+Rm-y0;
   const ar=W/H;if(cw/ch<ar){const m=ch*ar;x0-=(m-cw)/2;cw=m;}else{const m=cw/ar;y0-=(m-ch)/2;ch=m;}
