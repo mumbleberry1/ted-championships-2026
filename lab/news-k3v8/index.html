@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>테드스포츠 특별판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#cfc8b8;padding:20px 0}
+#paper{width:540px;margin:0 auto;background:#f6f1e4;color:#141414;font:14px/1.62 "Noto Sans KR",sans-serif;padding:20px 22px 18px;position:relative}
+.red{color:#d0181f}
+/* 제호 */
+.mast{border-bottom:4px double #141414;padding-bottom:8px;text-align:center}
+.mast .top{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.02em;color:#444;border-bottom:1px solid #141414;padding-bottom:5px;margin-bottom:6px}
+.mast h1{margin:0;font:400 64px/1 "Black Han Sans",sans-serif;letter-spacing:-.02em}
+.mast h1 i{font-style:normal;color:#d0181f}
+.mast .sub{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11px;font-weight:700}
+.mast .sub span:nth-child(2){background:#d0181f;color:#fff;padding:1px 8px;border-radius:2px}
+/* 1면 */
+.kick{display:inline-block;background:#141414;color:#ffd84a;font:700 12px/1 "Noto Sans KR";padding:5px 8px;margin:14px 0 6px}
+.head{font:400 46px/1.08 "Black Han Sans",sans-serif;margin:0;letter-spacing:-.02em}
+.head em{font-style:normal;color:#d0181f}
+.dek{font:700 17px/1.4 "Noto Serif KR",serif;margin:8px 0 12px;color:#222}
+.lead{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+.lead figure{margin:0}
+.lead img{width:200px;height:200px;object-fit:cover;display:block;border:3px solid #141414;filter:contrast(1.05)}
+.lead figcaption{font-size:10.5px;color:#555;margin-top:4px;line-height:1.4}
+.lead p{margin:0;font:500 14px/1.7 "Noto Serif KR",serif;text-align:justify}
+.lead p::first-letter{font:900 34px/1 "Noto Serif KR";float:left;margin:3px 6px 0 0;color:#d0181f}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);margin:14px 0 4px;border:2px solid #141414;background:#fff}
+.facts div{text-align:center;padding:7px 2px 6px}
+.facts div+div{border-left:1px solid #141414}
+.facts b{display:block;font:400 22px/1.1 "Black Han Sans";color:#d0181f}
+.facts span{font-size:10.5px;font-weight:700}
+/* 섹션 제목 */
+.sec{display:flex;align-items:center;gap:8px;margin:20px 0 10px}
+.sec h2{margin:0;font:400 24px/1 "Black Han Sans";white-space:nowrap}
+.sec::after{content:'';flex:1;border-top:3px solid #141414}
+.sec .tag{background:#d0181f;color:#fff;font:700 11px/1 "Noto Sans KR";padding:4px 6px;white-space:nowrap}
+/* 톱3 */
+.podium{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:#fff;border:2px solid #141414;padding:10px;display:grid;grid-template-columns:56px 1fr;gap:9px;align-items:start}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #141414;background:#e3ddcf;display:flex;align-items:center;justify-content:center;font:900 16px/1 "Noto Sans KR";letter-spacing:-.04em}
+.pc .rk{font:400 13px/1 "Black Han Sans";color:#d0181f}
+.pc .nm{font:900 15px/1.25 "Noto Sans KR";margin:2px 0 1px}
+.pc .nm small{font:400 16px "Black Han Sans";margin-left:4px}
+.pc h3{margin:3px 0 4px;font:900 14px/1.3 "Noto Serif KR",serif;color:#d0181f}
+.pc p{margin:0;font-size:12px;line-height:1.55;color:#222}
+/* 코스 고발 */
+.holes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hc{border:2px solid #141414;background:#fff;display:grid;grid-template-columns:74px 1fr;min-height:150px}
+.hc img{width:74px;height:100%;object-fit:cover;object-position:center top;border-right:2px solid #141414;display:block;background:#2b5e2b}
+.hc .bd{padding:8px 9px}
+.hc .tg{font:700 10.5px/1 "Noto Sans KR";background:#141414;color:#fff;display:inline-block;padding:3px 5px}
+.hc .tg.good{background:#1f6fd1}
+.hc h3{margin:6px 0 4px;font:400 17px/1.15 "Black Han Sans"}
+.hc .big{font:400 26px/1 "Black Han Sans";color:#d0181f}
+.hc .big.good{color:#1f6fd1}
+.hc p{margin:4px 0 0;font-size:11.5px;line-height:1.5;color:#222}
+.note{font:500 12px/1.55 "Noto Serif KR",serif;margin:9px 0 0;padding:7px 10px;border-left:4px solid #d0181f;background:#efe8d6}
+/* 선수 고로시 */
+.roast{border-top:2px solid #141414}
+.rr{display:grid;grid-template-columns:56px 1fr;gap:11px;padding:11px 0;border-bottom:1px dashed #8a8270}
+.rr .who{font:900 13px/1 "Noto Sans KR";color:#555}
+.rr .who b{color:#141414;font-size:14px}
+.rr h3{margin:4px 0 3px;font:400 21px/1.15 "Black Han Sans"}
+.rr h3 em{font-style:normal;color:#d0181f}
+.rr p{margin:0;font:500 12.5px/1.6 "Noto Serif KR",serif;color:#222}
+.duo{display:flex}
+.duo .av{width:44px;height:44px}
+.duo .av+.av{margin-left:-16px;margin-top:14px}
+/* 기록실 */
+.recs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #141414;background:#fff}
+.recs div{padding:9px 6px 8px;text-align:center;border-right:1px solid #141414;border-bottom:1px solid #141414}
+.recs div:nth-child(3n){border-right:0}
+.recs div:nth-child(n+4){border-bottom:0}
+.recs span{display:block;font-size:10.5px;font-weight:700;color:#555}
+.recs b{display:block;font:400 25px/1.15 "Black Han Sans";color:#d0181f;margin:2px 0}
+.recs i{font-style:normal;font-size:11.5px;font-weight:700}
+/* 광고 */
+.ads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.ad{border:2px dashed #141414;padding:9px 10px;text-align:center;background:#fffbe6}
+.ad small{display:block;font-size:9.5px;color:#666;letter-spacing:.1em}
+.ad b{display:block;font:400 19px/1.2 "Black Han Sans";margin:3px 0}
+.ad.blue{background:#eaf2ff}
+.ad p{margin:0;font-size:11px;line-height:1.45}
+.foot{margin-top:14px;border-top:3px double #141414;padding-top:6px;font-size:10px;color:#555;display:flex;justify-content:space-between;gap:10px}
+</style></head>
+<body>
+<div id="paper">
+  <header class="mast">
+    <div class="top"><span>2026년 12월 3일 목요일</span><span>제12회 테드챔피언쉽 특별판</span><span>파인리즈 CC</span></div>
+    <h1>테드<i>스포츠</i></h1>
+    <div class="sub"><span>TED SPORTS DAILY</span><span>대회 3일차 중간 결산</span><span>참가 26명 · 41라운드</span></div>
+  </header>
+
+  <div class="kick">1면 · 단독 선두</div>
+  <h2 class="head">얼로이개츠비,<br><em>나 홀로 언더파</em></h2>
+  <p class="dek">-2 단독 선두에 롱기·니어·多버디까지… '상 싹쓸이' 현실로</p>
+  <div class="lead">
+    <figure><img src="https://i.gzcdn.net/nickimage/83/1964683_O.jpg" alt=""><figcaption>▲ 버디 6개를 쓸어 담고도 3퍼트는 하나도 없었던 얼로이개츠비</figcaption></figure>
+    <p>대회 사흘째, 26명이 41라운드를 돌았지만 언더파는 단 한 명뿐이다. 얼로이개츠비는 버디 6개를 잡는 동안 더블보기도, 3퍼트도 하나 없었다. 그린 적중률은 83.3%. 그린을 놓치는 법을 잊은 듯하다. 롱기스트(271.37m)와 니어리스트(0.93m)까지 챙기면서, 나머지 25명은 사실상 2위 싸움에 들어갔다.</p>
+  </div>
+  <div class="facts">
+    <div><b>-2</b><span>스코어</span></div>
+    <div><b>6</b><span>버디</span></div>
+    <div><b>83.3%</b><span>그린 적중</span></div>
+    <div><b>271m</b><span>롱기스트</span></div>
+    <div><b>0.93m</b><span>니어리스트</span></div>
+  </div>
+
+  <div class="sec"><h2>추격자들</h2><span class="tag">2위 · 3위</span></div>
+  <div class="podium">
+    <div class="pc"><img class="av" src="https://i.gzcdn.net/nickimage/2/5362702_O.jpg" alt="">
+      <div><div class="rk">2위</div><div class="nm">상현프<small>E</small></div><h3>사고 제로 모범생</h3><p>더블보기 0, 페널티 0, 퍼트 27개. 화려하진 않아도 무너지지 않는다. 선두와 2타 차, 유일한 대항마.</p></div></div>
+    <div class="pc"><img class="av" src="https://i.gzcdn.net/nickimage/84/2961284_O.jpg" alt="">
+      <div><div class="rk">3위</div><div class="nm">탱크맨입니다<small>+1</small></div><h3>칩인도 장인, OB도 장인</h3><p>버디 4개 중 2개가 그린 밖에서 들어갔다(러프 13m, 에이프런 16m). 퍼트 26개로 대회 최소. 그런데 15·16번 두 홀에서 5타를 반납했다.</p></div></div>
+  </div>
+
+  <div class="sec"><h2>코스 고발</h2><span class="tag">LAKE 코스의 만행</span></div>
+  <div class="holes">
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_07.jpg" alt="">
+      <div class="bd"><span class="tg">16번 · LAKE 7 · 파3 · 201m</span><h3>연못이 8명을 삼켰다</h3><div class="big">31%</div><p>티샷 입수율. 그린에 올린 사람(7명)보다 물에 빠진 사람(8명)이 더 많다.</p></div></div>
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_06.jpg" alt="">
+      <div class="bd"><span class="tg">15번 · LAKE 6 · 파5 · 546m</span><h3>대회 최악의 홀</h3><div class="big">+1.42</div><p>평균 타수. 더블보기 이상 12명, 3퍼트 9명, 티샷 OB 3개. 롱기스트 측정 홀이라 다들 힘이 너무 들어갔다.</p></div></div>
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_09.jpg" alt="">
+      <div class="bd"><span class="tg">18번 · LAKE 9 · 파5 · 629m</span><h3>버디 0명, 끝까지 잔인</h3><div class="big">8%</div><p>그린 적중률. 629m 괴물 앞에서 규정 타수 안에 그린을 밟은 사람은 2명. 벙커 방문 8회.</p></div></div>
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_01.jpg" alt="">
+      <div class="bd"><span class="tg good">10번 · LAKE 1 · 파4 · 306m</span><h3>유일한 자비, 기부 홀</h3><div class="big good">+0.19</div><p>평균 타수. 그린 적중 77%, 버디 6개. LAKE 코스가 주는 처음이자 마지막 선물.</p></div></div>
+  </div>
+  <p class="note">PINE 코스도 결백하지 않다. 9번 홀(파4·384m)은 티샷 7개를 페널티 구역으로 보내며 평균 +1.00타를 기록했다.</p>
+
+  <div class="sec"><h2>선수 고로시</h2><span class="tag">기록은 거짓말을 안 한다</span></div>
+  <div class="roast">
+    <div class="rr"><div class="av">바바</div>
+      <div><div class="who"><b>바바부이~</b> · T20 · +20</div><h3>비거리 1위, <em>입수도 1위</em></h3><p>평균 드라이브 270m로 선두보다 9m 더 멀리 친다. 문제는 방향. 페널티 10회로 압도적 1위다. 278m, 267m, 294m를 날아간 티샷이 전부 페널티 구역에 떨어졌다. 멀리 가긴 갔다, 물속까지.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/17/727317_O.jpg" alt="">
+      <div><div class="who"><b>흰수염고래짱</b> · 24위 · +22</div><h3>이름값 하는 <em>고래</em></h3><p>고래답게 물을 사랑한다. 페널티 6회(2위)에 트리플보기 3개로 갈매기상 공동 1위. 그런데 대회 최악의 15번 홀에선 버디를 잡았다. 어려운 홀만 잘 치는 반전 매력.</p></div></div>
+    <div class="rr"><div class="duo"><img class="av" src="https://i.gzcdn.net/nickimage/57/2935757_O.jpg" alt=""><img class="av" src="https://i.gzcdn.net/nickimage/40/3783440_O.jpg" alt=""></div>
+      <div><div class="who"><b>안산핀하이 · 엄뚱현</b> · 12위 · T6</div><h3>그린까지는 프로, <em>그린부터는 아마</em></h3><p>그린 적중률 2위(77.8%)와 3위(72.2%)지만 퍼트는 38개와 37개. 3퍼트만 합쳐서 11번이다. 올리면서 아낀 타수를 그린 위에서 전부 기부했다.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/82/4680982_O.jpg" alt="">
+      <div><div class="who"><b>임채0</b> · 25위 · +23</div><h3><em>3퍼트</em>의 지배자</h3><p>3퍼트 7회로 대회 최다. 15번 홀에선 페널티 구역을 두 번이나 다녀왔다.</p></div></div>
+    <div class="rr"><div class="av">우리</div>
+      <div><div class="who"><b>우리이프로1</b> · 26위 · +24</div><h3>그린이 <em>어디 있었더라</em></h3><p>18홀 중 규정 타수 안에 그린을 밟은 건 단 한 번(그린 적중률 5.6%). 15번 파5에선 10타를 쳤다.</p></div></div>
+    <div class="rr"><div class="av">등골</div>
+      <div><div class="who"><b>[등골]</b> · 18위 · +14</div><h3>12번 홀의 <em>악몽</em></h3><p>파4 12번 홀에서 페널티 구역을 다녀온 뒤 더블파(8타). +14 가운데 4타가 이 한 홀에서 나왔다.</p></div></div>
+  </div>
+
+  <div class="sec"><h2>기록실</h2><span class="tag">12월 3일 기준</span></div>
+  <div class="recs">
+    <div><span>최장 평균 드라이브</span><b>270m</b><i>바바부이~</i></div>
+    <div><span>최고 페어웨이 적중</span><b>85.7%</b><i>당진외다리 · 알밤막걸리</i></div>
+    <div><span>최고 그린 적중</span><b>83.3%</b><i>얼로이개츠비</i></div>
+    <div><span>최소 퍼트</span><b>26개</b><i>탱크맨입니다</i></div>
+    <div><span>최다 라운드 (노력상)</span><b>5라운드</b><i>우주파피</i></div>
+    <div><span>홀인원</span><b>0</b><i>아직 아무도</i></div>
+  </div>
+
+  <div class="ads">
+    <div class="ad"><small>광 고</small><b>로스트볼 특가</b><p>LAKE 7번 연못 직송<br>이번 주에만 8개 입고</p></div>
+    <div class="ad blue"><small>광 고</small><b>퍼팅 교정반 모집</b><p>온그린은 잘하는데 마무리가 아쉬운 분<br>정원 선착순 4명</p></div>
+  </div>
+  <div class="foot"><span>자료: 골프존 대회 기록 (12월 3일 오후 7시 45분 기준)</span><span>이 기사는 대회 기록으로 만든 유머 기사입니다</span></div>
+</div>
+</body></html>
