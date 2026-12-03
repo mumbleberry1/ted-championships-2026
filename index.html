@@ -84,7 +84,9 @@ tr.p{cursor:pointer}
 .sct{font-size:13px;text-align:right;padding:2px 2px 0}
 .dv{position:sticky;left:10px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.list div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee}
+.list div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #eee}
+.list span{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.list .rkb{flex:none;letter-spacing:-.3px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0 12px;border:1px solid #111;border-radius:8px;overflow:hidden}
 .tabs button{border:0;border-radius:0;padding:11px 0;font-weight:700;background:#fff;color:#111}
 .tabs button+button{border-left:1px solid #111}
@@ -177,6 +179,8 @@ const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r
 const ANI={E:'독수리',F:'매',M:'까치'},LV={1:'골드',2:'실버',3:'브론즈'};
 const grade=g=>{if(!g)return'-';const a=ANI[g[1]];if(!a)return g;return a+' '+(g[0]==='D'?'휴면':(LV[g[3]]||''));};
 const sg=n=>n>0?'+'+n:String(n);
+// 순위 표시: 전체 순위와 같은 동그라미 (동순위는 T, 1~3위 강조)
+const rkTag=r=>`<span class="rkb${r.rank<=3?' r'+r.rank:''}">${r.tieCount>1?'T':''}${r.rank}</span>`;
 const md=s=>s.slice(5,10).replace('-','.');
 const CATS=['드라이버','우드/유틸','아이언','웨지','퍼터'];
 const CLUB={DRIVER:'드라이버',WOOD:'우드/유틸',UTILITY:'우드/유틸',IRON:'아이언',WEDGE:'웨지',PUTTER:'퍼터'};
@@ -279,7 +283,7 @@ function render(s,info,ps,R){
 
   const dl=(id,tid,d,name,dig)=>{
     $(tid).textContent=d?`${name} (${d.courseName} ${d.holeNo}H)`:name;
-    $(id).innerHTML=(d&&d.ranks||[]).map(r=>`<div><span>${r.rank}위 ${esc(r.userNickname)}</span><b>${(+r.distance).toFixed(dig)}m</b></div>`).join('')||none;
+    $(id).innerHTML=(d&&d.ranks||[]).map(r=>`<div><span>${rkTag(r)}${esc(r.userNickname)}</span><b>${(+r.distance).toFixed(dig)}m</b></div>`).join('')||none;
   };
   dl('lg','lgT',R.lg,'롱기스트',2);
   dl('nr','nrT',R.nr,'니어리스트',2);
@@ -291,7 +295,7 @@ function renderMulti(){
   const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
   document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===mkey));
   $('multi').innerHTML=MNAME.map((n,k)=>{
-    const rows=(sets[k]||[]).map(r=>`<div><span>${r.tieCount>1?'T':''}${r.rank}위 ${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
+    const rows=(sets[k]||[]).map(r=>`<div><span>${rkTag(r)}${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
     return `<div><b>多${n}</b><div class="list">${rows}</div></div>`;
   }).join('');
 }
