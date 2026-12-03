@@ -26,6 +26,15 @@ h3{font-size:15px;margin:18px 0 6px}
 .sub+.row4{margin-top:4px}
 .nb{width:5.4em;font-variant-numeric:tabular-nums;text-align:center;padding:4px 0}
 .tw{border:1px solid #111;border-radius:8px;overflow-x:auto}
+/* 표가 옆으로 더 있을 때: 오른쪽 끝 그림자 + 화살표, 밀고 나면 고정 칸 경계에 그림자 */
+.twrap{position:relative}
+.twrap::after{content:'';position:absolute;top:1px;right:1px;bottom:1px;width:34px;border-radius:0 7px 7px 0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(0,0,0,.13));pointer-events:none;opacity:0;transition:opacity .2s}
+.twrap.r::after{opacity:1}
+.tw-more{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.twrap.r .tw-more{opacity:.85;animation:nudge 1.4s ease-in-out infinite}
+.twrap.used .tw-more{opacity:0;animation:none}
+@keyframes nudge{0%,100%{transform:translate(0,-50%)}50%{transform:translate(4px,-50%)}}
+.twrap.l .rt .c2{box-shadow:6px 0 6px -4px rgba(0,0,0,.28)}
 .rt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .rt>thead>tr>th{background:#111;color:#fff;font-size:12px;font-weight:600;padding:9px 6px;border:0}
 .rt>thead>tr>th small{font-size:10px;font-weight:400;opacity:.7;margin-left:2px}
@@ -145,10 +154,10 @@ tr.p{cursor:pointer}
 <div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
 
 <section id="t-rank">
-<div class="tw"><table class="rt">
+<div class="twrap" id="twrap"><div class="tw" id="tw"><table class="rt">
 <thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>갱신</th><th>최종</th><th class="mt">비거리<small>m</small></th><th class="mt">FIR<small>%</small></th><th class="mt">GIR<small>%</small></th><th class="mt">퍼팅</th><th>나스모</th></tr></thead>
 <tbody id="rank"></tbody>
-</table></div>
+</table></div><span class="tw-more" aria-hidden="true">›</span></div>
 </section>
 
 <section id="t-shot" hidden></section>
@@ -303,6 +312,7 @@ function render(s,info,ps,R){
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
     return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si&&si.maxDistance?sub('최대 '+si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub('총 '+tp):''}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
+  twEdge();
 
   const none='<div>기록 없음</div>';
   const ho=R.ho||[];
@@ -372,6 +382,7 @@ function openTab(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
   if(t==='rec')loadShots();
+  if(t==='rank')twEdge();
   if(t==='shot'&&!$('shotf')){
     const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.scrolling='no';f.title='샷 맵';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;fitShot=()=>{const hh=Math.ceil(d.body.scrollHeight)+2+'px';if(f.style.height!==hh)f.style.height=hh;};fitShot();new d.defaultView.ResizeObserver(fitShot).observe(d.body);}catch(e){}});
@@ -403,6 +414,22 @@ $('rank').addEventListener('click',e=>{
   const i=+tr.dataset.i,d=$('d'+i);
   if(d.hidden){d.firstElementChild.innerHTML='<div class="dv">'+detail(players[i])+'</div>';d.hidden=false;const tw=document.querySelector('.tw');d.querySelector('.dv').style.width=(tw.clientWidth-22)+'px';}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
 });
+
+/* ---------- 표 좌우 스크롤 안내 ---------- */
+// 오른쪽에 더 있으면 그림자·화살표, 밀기 시작하면 화살표는 사라지고 고정 칸 경계에 그림자
+// 폰에서 처음 볼 때 한 번만 표를 살짝 밀었다 되돌려서 옆으로 움직인다는 걸 보여줌
+let twPeeked=false;
+function twEdge(){
+  const t=$('tw'),w=$('twrap');if(!t||!w)return;
+  const max=t.scrollWidth-t.clientWidth;
+  w.classList.toggle('r',max>2&&t.scrollLeft<max-2);
+  w.classList.toggle('l',t.scrollLeft>2);
+  if(max>2&&!twPeeked&&!$('t-rank').hidden){twPeeked=true;
+    setTimeout(()=>{if(t.scrollLeft>2)return;t.scrollTo({left:Math.min(60,max),behavior:'smooth'});setTimeout(()=>{if(!w.classList.contains('used'))t.scrollTo({left:0,behavior:'smooth'});},700);},600);}
+}
+$('tw').addEventListener('scroll',()=>{twEdge();},{passive:true});
+['touchstart','pointerdown','wheel'].forEach(ev=>$('tw').addEventListener(ev,()=>$('twrap').classList.add('used'),{passive:true,once:true}));
+window.addEventListener('resize',twEdge);
 
 /* ---------- 프로필 사진 확대 ---------- */
 // 작은 사진을 먼저 크게 보여주고, 원본을 다 받으면 바꿔 끼움 (원본은 누를 때만 받음)
