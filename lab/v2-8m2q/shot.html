@@ -352,7 +352,9 @@ function dot(c,p,col,r,square,alpha=1){c.globalAlpha=alpha;
   c.fillStyle=col;c.strokeStyle='#111';c.lineWidth=1.2;c.beginPath();
   if(square)c.rect(p[0]-r,p[1]-r,r*2,r*2);else c.arc(p[0],p[1],r,0,Math.PI*2);
   c.fill();c.stroke();c.globalAlpha=1;}
-const lie=(p,q)=>CAT[(p.cat||q.cat)][0];   // 지형색 (티샷은 출발도 도착 지형색으로)
+// 선 그라데이션용 지형색: 그린 위는 페어웨이와 구분되게 더 밝은 연두, 티샷은 출발도 도착 지형색으로
+const lieC=p=>onGreen(p.g)?'#f4ffd6':CAT[p.cat][0];
+const lie=(p,q)=>lieC(p.cat?p:q);
 // 정적 레이어: k가 바뀌거나 데이터·크기가 바뀔 때만 다시 그림
 function buildStatic(){
   const W=bg.width,H=bg.height,s=W/351;
