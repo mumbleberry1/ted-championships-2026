@@ -201,11 +201,52 @@ function renderStats(){
 const LUT=(()=>{const c=document.createElement('canvas');c.width=256;c.height=1;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,0);
   [[0,'rgba(40,90,255,0)'],[.15,'rgba(40,90,255,.55)'],[.4,'#22d3ee'],[.6,'#a6ea3c'],[.8,'#ffd400'],[1,'#e53935']].forEach(([o,col])=>g.addColorStop(o,col));
   x.fillStyle=g;x.fillRect(0,0,256,1);return x.getImageData(0,0,256,1).data;})();
+// 테두리용 마스크: 홀맵을 CORS로 한 번 더 읽어 밝은 잔디(페어웨이·그린)만 골라 덩어리로 나눔 (홀마다 1번만 계산)
+const masks={};
+function getMask(h){
+  if(masks[h])return masks[h];
+  return masks[h]=new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>{try{const w=im.naturalWidth,ht=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=ht;
+      const x=c.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,w,ht).data,N=w*ht,L=new Uint8Array(N);
+      for(let i=0;i<N;i++){const r=D[i*4],g=D[i*4+1],b=D[i*4+2];L[i]=(g>=145&&r>=80&&b>=60&&b<=170&&g-r>40)?1:0;}
+      // 줄무늬 틈 메우기: 9×9 안에 30% 이상이면 채움
+      const I=new Int32Array((w+1)*(ht+1));for(let y=0;y<ht;y++){let row=0;for(let xx=0;xx<w;xx++){row+=L[y*w+xx];I[(y+1)*(w+1)+xx+1]=I[y*(w+1)+xx+1]+row;}}
+      const M=new Uint8Array(N),R=4;
+      for(let y=0;y<ht;y++)for(let xx=0;xx<w;xx++){const a=Math.max(0,xx-R),b=Math.max(0,y-R),c2=Math.min(w,xx+R+1),d=Math.min(ht,y+R+1);
+        const s=I[d*(w+1)+c2]-I[b*(w+1)+c2]-I[d*(w+1)+a]+I[b*(w+1)+a];M[y*w+xx]=s*10>(c2-a)*(d-b)*3?1:0;}
+      // 덩어리 번호 매기기
+      const lab=new Int32Array(N),st=new Int32Array(N);let n=0;
+      for(let i=0;i<N;i++){if(!M[i]||lab[i])continue;n++;let sp=0;st[sp++]=i;lab[i]=n;
+        while(sp){const p=st[--sp],px=p%w;
+          if(px>0&&M[p-1]&&!lab[p-1]){lab[p-1]=n;st[sp++]=p-1;}if(px<w-1&&M[p+1]&&!lab[p+1]){lab[p+1]=n;st[sp++]=p+1;}
+          if(p>=w&&M[p-w]&&!lab[p-w]){lab[p-w]=n;st[sp++]=p-w;}if(p<N-w&&M[p+w]&&!lab[p+w]){lab[p+w]=n;st[sp++]=p+w;}}}
+      res({w,ht,lab,n,f:w/351,cv:{}});}catch(e){res(null);}};
+    im.onerror=()=>res(null);
+    const info=hInfo(h);im.src=(info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_0${h<=9?1:2}_0${(h-1)%9+1}.jpg`)+'?c=1';});
+}
+// 파3은 그린(그린 위 샷이 가장 많이 든 덩어리), 파4 이상은 페어웨이(페어웨이 티샷이 가장 많이 든 덩어리)
+function outlineCanvas(mk,h){
+  const key=par>=4?'fw':'gr';if(mk.cv[key]!==undefined)return mk.cv[key];
+  const pts=[];for(const p of allPaths){if(par>=4){const t=p.pts[1];if(t&&t.g==='페어웨이')pts.push(t.px);}else p.pts.slice(1).forEach(q=>{if(onGreen(q.g))pts.push(q.px);});}
+  const cnt=new Map();for(const q of pts){const X=Math.round(q[0]*mk.f),Y=Math.round(q[1]*mk.f);if(X<0||Y<0||X>=mk.w||Y>=mk.ht)continue;const l=mk.lab[Y*mk.w+X];if(l)cnt.set(l,(cnt.get(l)||0)+1);}
+  let best=0,bn=0;cnt.forEach((v,l)=>{if(v>bn){bn=v;best=l;}});
+  if(!best)return mk.cv[key]=null;
+  // 덩어리 안쪽 구멍(글자·표시)까지 채운 모양
+  const {w,ht,lab}=mk,N=w*ht,out=new Uint8Array(N),st=new Int32Array(N);let sp=0;
+  const push=p=>{if(!out[p]&&lab[p]!==best){out[p]=1;st[sp++]=p;}};
+  for(let x=0;x<w;x++){push(x);push(N-w+x);}for(let y=0;y<ht;y++){push(y*w);push(y*w+w-1);}
+  while(sp){const p=st[--sp],px=p%w;if(px>0)push(p-1);if(px<w-1)push(p+1);if(p>=w)push(p-w);if(p<N-w)push(p+w);}
+  const c=document.createElement('canvas');c.width=w;c.height=ht;const x=c.getContext('2d'),im=x.createImageData(w,ht);
+  for(let i=0;i<N;i++)if(!out[i])im.data[i*4+3]=255;
+  x.putImageData(im,0,0);return mk.cv[key]=c;
+}
 function renderHeat(){
   const hc=$('heat');if(!hc)return;const tee=allPaths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
   const r=hc.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
-  const Rm=50*Math.hypot(TF[hole-1][0],TF[hole-1][1])*(ADJ[hole][3]||1),R2=Rm*Rm;   // 반경 50m를 홀맵 좌표로
+  // 반경 = 이 홀 티샷 평균거리의 1/7 (홀맵 좌표로 환산)
+  const ds=tee.map(t=>t.d).filter(v=>v>0),avgD=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:200;
+  const Rm=avgD/7*Math.hypot(TF[hole-1][0],TF[hole-1][1])*(ADJ[hole][3]||1),R2=Rm*Rm;
   const xs=tee.map(t=>t.px[0]),ys=tee.map(t=>t.px[1]);
   let x0=Math.min(...xs)-Rm,y0=Math.min(...ys)-Rm,cw=Math.max(...xs)+Rm-x0,ch=Math.max(...ys)+Rm-y0;
   const ar=W/H;if(cw/ch<ar){const m=ch*ar;x0-=(m-cw)/2;cw=m;}else{const m=cw/ar;y0-=(m-ch)/2;ch=m;}
@@ -213,7 +254,7 @@ function renderHeat(){
   c.fillStyle='#e9eee6';c.fillRect(0,0,W,H);
   if(mapImg){const f=mapImg.naturalWidth/351;c.drawImage(mapImg,x0*f,y0*f,cw*f,ch*f,0,0,W,H);}
   c.fillStyle='rgba(255,255,255,.3)';c.fillRect(0,0,W,H);
-  // 저해상도 격자(가로 160칸)에서 칸마다 "반경 50m 안에 든 티샷 비율"을 세고, 30% 미만은 비움 → 확대해서 부드럽게
+  // 저해상도 격자(가로 160칸)에서 칸마다 "반경 안에 든 티샷 비율"을 세고, 30% 미만은 비움 → 확대해서 부드럽게
   const GW=160,GH=Math.max(1,Math.round(GW*H/W)),g=document.createElement('canvas');g.width=GW;g.height=GH;
   const gx=g.getContext('2d'),im=gx.createImageData(GW,GH),a=im.data,fr=new Float32Array(GW*GH);let fmax=0;
   for(let yy=0;yy<GH;yy++)for(let xx=0;xx<GW;xx++){const mx=x0+(xx+.5)*cw/GW,my=y0+(yy+.5)*ch/GH;let cnt=0;
@@ -223,6 +264,19 @@ function renderHeat(){
   for(let i=0;i<fr.length;i++){const f=fr[i];if(f<lo)continue;const q=Math.round(38+(f-lo)/span*217)*4,o=i*4;
     a[o]=LUT[q];a[o+1]=LUT[q+1];a[o+2]=LUT[q+2];a[o+3]=Math.round(LUT[q+3]*.8);}
   gx.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(g,0,0,W,H);
+  // 페어웨이(파3은 그린) 경계를 검은 실선으로: 모양을 이 화면 크기로 늘린 뒤 경계 픽셀만 칠함
+  const h=hole;getMask(h).then(mk=>{
+    if(h!==hole||!mk||hc.width!==W||hc.height!==H)return;const oc=outlineCanvas(mk,h);if(!oc)return;
+    const t=document.createElement('canvas');t.width=W;t.height=H;const tx=t.getContext('2d');tx.imageSmoothingEnabled=true;
+    tx.drawImage(oc,x0*mk.f,y0*mk.f,cw*mk.f,ch*mk.f,0,0,W,H);
+    const A=tx.getImageData(0,0,W,H),P=A.data,o=tx.createImageData(W,H),Q=o.data,k=Math.max(1,Math.round(1.1*d));
+    const ins=(x,y)=>x<0||y<0||x>=W||y>=H||P[(y*W+x)*4+3]>127;   // 화면 밖은 안쪽으로 봐서 가장자리엔 선을 안 그림
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!ins(x,y))continue;
+      if(!ins(x-k,y)||!ins(x+k,y)||!ins(x,y-k)||!ins(x,y+k)){const i=(y*W+x)*4;Q[i]=Q[i+1]=Q[i+2]=17;Q[i+3]=255;}}
+    tx.putImageData(o,0,0);c.drawImage(t,0,0);
+    c.lineWidth=d;c.strokeStyle='#111';
+    for(const p of tee){c.fillStyle=CAT[p.cat][0];c.beginPath();c.arc((p.px[0]-x0)*s,(p.px[1]-y0)*s,2.6*d,0,Math.PI*2);c.fill();c.stroke();}
+  });
   c.lineWidth=d;c.strokeStyle='#111';
   for(const t of tee){c.fillStyle=CAT[t.cat][0];c.beginPath();c.arc((t.px[0]-x0)*s,(t.px[1]-y0)*s,2.6*d,0,Math.PI*2);c.fill();c.stroke();}
 }
