@@ -292,7 +292,7 @@ function renderMulti(){
   const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
   document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===mkey));
   $('multi').innerHTML=MNAME.map((n,k)=>{
-    const rows=(sets[k]||[]).map(r=>`<div><span>${r.tieCount>1?'공동 ':''}${r.rank}위 ${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
+    const rows=(sets[k]||[]).map(r=>`<div><span>${r.tieCount>1?'T':''}${r.rank}위 ${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
     return `<div><b>多${n}</b><div class="list">${rows}</div></div>`;
   }).join('');
 }
