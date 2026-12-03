@@ -42,11 +42,11 @@ h3{font-size:15px;margin:18px 0 6px}
 .rt>tbody>tr.open>td{background:#ececec}
 .rt>tbody>tr.detail>td{background:#f5f5f5;text-align:left;white-space:normal;padding:10px;border-bottom:1px solid #111}
 .rt>tbody>tr:nth-last-child(2)>td{border-bottom:0}
-.rt .c1{position:sticky;left:0;z-index:1;width:40px;min-width:40px}
-.rt .c2{position:sticky;left:40px;z-index:1;text-align:left;width:150px;max-width:150px}
+.rt .c1{position:sticky;left:0;z-index:1;box-sizing:border-box;width:40px;min-width:40px;max-width:40px;padding-left:4px;padding-right:4px}
+.rt .c2{position:sticky;left:40px;z-index:1;box-sizing:border-box;text-align:left;width:162px;min-width:162px;max-width:162px}
 .rt .mt{width:72px;min-width:72px;max-width:72px}
 .mt small{display:block;color:#777;font-size:11px;font-weight:400;line-height:1.3}
-@media(max-width:600px){.rt .c2{width:118px;max-width:118px}.rt .mt{width:60px;min-width:60px;max-width:60px}}
+@media(max-width:600px){.rt .c2{width:130px;min-width:130px;max-width:130px}.rt .mt{width:60px;min-width:60px;max-width:60px}}
 .rkb{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#666}
 .rkb.r1{background:#111;color:#fff}
 .rkb.r2{border:1.5px solid #111;color:#111}
@@ -166,7 +166,7 @@ tr.p{cursor:pointer}
 
 <section id="t-rank">
 <div class="twrap" id="twrap"><div class="tw" id="tw"><table class="rt">
-<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>갱신</th><th>최종</th><th class="mt">비거리<small>m</small></th><th class="mt">FIR<small>%</small></th><th class="mt">GIR<small>%</small></th><th class="mt">퍼팅</th><th>나스모</th></tr></thead>
+<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>나스모</th><th>최종</th><th class="mt">비거리<small>m</small></th><th class="mt">FIR<small>%</small></th><th class="mt">GIR<small>%</small></th><th class="mt">퍼팅</th><th>갱신</th></tr></thead>
 <tbody id="rank"></tbody>
 </table></div><span class="tw-more" aria-hidden="true">›</span></div>
 </section>
@@ -322,15 +322,15 @@ function render(s,info,ps,R){
     const si=p.sc&&p.sc.scorecardInfo;
     const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
     const hs=(p.sc&&p.sc.scorecardHole)||[];
-    // 아래 작은 숫자: 최대 비거리 / 페어웨이 지킨 홀·기회(파4·5) / 그린 적중 홀·18홀 / 총 퍼트
+    // 아래 작은 숫자: 드라이버 표준편차·가장 긴 티샷 / 페어웨이 지킨 홀·기회(파4·5) / 그린 적중 홀·18홀 / 퍼트 합계
     const fo=hs.filter(h=>h.basicPar>=4).length,fh=si&&si.onFairway!=null?Math.round(si.onFairway*fo/100):null,gh=si&&si.onGreen!=null?Math.round(si.onGreen*hs.length/100):null,tp=hs.reduce((a,h)=>a+h.puttingCount,0);
     const sub=t=>`<small>${t}</small>`;
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'',tm=si&&si.gameDate?si.gameDate.slice(11,16):'';   // 베스트 라운드 날짜·시각
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si&&si.maxDistance?sub('최대 '+si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub('총 '+tp):''}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td>${nm}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si?`<small class="sd" data-i="${i}">${sdTxt(p)}</small>`:''}${si&&si.maxDistance?sub(si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub(tp):''}</td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
-  twEdge();
+  twEdge();loadShots();
 
   const none='<div>기록 없음</div>';
   const ho=R.ho||[];
@@ -350,7 +350,7 @@ function render(s,info,ps,R){
 
   $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
   renderMulti();
-  if(!$('t-rec').hidden)loadShots();else renderEvt();
+  renderEvt();
 }
 function renderMulti(){
   const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
@@ -367,8 +367,15 @@ const SL='https://lobby.golfzon.com/v1/dotcom/scorecard/score/target/';
 const EVT=[['오리상','더블보기',p=>cntScore(p,2)],['갈매기상','트리플보기',p=>cntScore(p,3)],['多페널티상','페널티',p=>cntShot(p,/패널티|페널티|해저드/)],['多OB상','OB',p=>cntShot(p,/OB/i)]];
 const cntScore=(p,v)=>((p.sc&&p.sc.scorecardHole)||[]).filter(h=>h.score===v).length;
 let shotStore=null,shotLoading=false;
-const readStore=()=>{try{const s=JSON.parse(localStorage.getItem('sm-v3'));return s&&s.rounds?s:{rounds:{},uid:{}};}catch(e){return {rounds:{},uid:{}};}};
-const cntShot=(p,re)=>{const R=shotStore&&shotStore.rounds[p.pgCode];if(!R)return null;let n=0;for(let h=1;h<=18;h++){if(!R[h])return null;n+=R[h].filter(s=>re.test(s.g)).length;}return n;};
+const rk=p=>p.pgCode+'_'+p.userNo;   // 같은 판(pgCode)에서 친 선수가 여럿이라 선수 번호까지 붙여 저장
+const readStore=()=>{try{const s=JSON.parse(localStorage.getItem('sm-v4'));return s&&s.rounds?s:{rounds:{},uid:{}};}catch(e){return {rounds:{},uid:{}};}};
+const cntShot=(p,re)=>{const R=shotStore&&shotStore.rounds[rk(p)];if(!R)return null;let n=0;for(let h=1;h<=18;h++){if(!R[h])return null;n+=R[h].filter(s=>re.test(s.g)).length;}return n;};
+// 드라이버 티샷 표준편차: 파4·5 홀 첫 샷만 (파3 제외). 2m 미만은 공 정리 중 인식된 기록이라 뺌
+const sdOf=p=>{const R=shotStore&&shotStore.rounds[rk(p)],hs=(p.sc&&p.sc.scorecardHole)||[];if(!R||!hs.length)return null;
+  const v=[];for(const h of hs){if(h.basicPar<4)continue;const L=R[h.holeNo];if(!L)return null;if(L[0]&&L[0].d>=2)v.push(L[0].d);}
+  if(v.length<2)return null;const m=v.reduce((a,b)=>a+b,0)/v.length;return Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(v.length-1));};
+const sdTxt=p=>{const v=sdOf(p);return v==null?'±…':'±'+v.toFixed(1);};
+const updSD=()=>document.querySelectorAll('#rank .sd').forEach(e=>{const p=players[+e.dataset.i];if(p)e.textContent=sdTxt(p);});
 function renderEvt(){
   if(!$('evt'))return;
   $('evt').innerHTML=EVT.map(([name,what,f])=>{
@@ -383,12 +390,12 @@ function renderEvt(){
 async function loadShots(){
   if(shotLoading)return;shotLoading=true;
   shotStore=readStore();renderEvt();
-  const q=[];for(const p of players){const uid=p.sc&&p.sc.scorecardInfo&&p.sc.scorecardInfo.userId;if(!uid)continue;const R=shotStore.rounds[p.pgCode]||(shotStore.rounds[p.pgCode]={});for(let h=1;h<=18;h++)if(!R[h])q.push([p,uid,h]);}
+  const q=[];for(const p of players){const uid=p.sc&&p.sc.scorecardInfo&&p.sc.scorecardInfo.userId;if(!uid)continue;const R=shotStore.rounds[rk(p)]||(shotStore.rounds[rk(p)]={});for(let h=1;h<=18;h++)if(!R[h])q.push([p,uid,h]);}
   const slim=L=>L.map(s=>({g:s.ground,d:+s.distance,x:s.x,y:s.y,tx:s.teeX,ty:s.teeY}));
-  const worker=async()=>{while(q.length){const [p,uid,h]=q.shift();try{shotStore.rounds[p.pgCode][h]=slim(await j(SL+`${p.pgCode}/course/${encodeURIComponent(uid)}/record/${h}/list`));}catch(e){}}};
+  const worker=async()=>{while(q.length){const [p,uid,h]=q.shift();try{shotStore.rounds[rk(p)][h]=slim(await j(SL+`${p.pgCode}/course/${encodeURIComponent(uid)}/record/${h}/list`));}catch(e){}}};
   if(q.length){await Promise.all(Array.from({length:6},worker));
-    try{const cur=readStore();for(const pg in shotStore.rounds){cur.rounds[pg]=Object.assign(cur.rounds[pg]||{},shotStore.rounds[pg]);}localStorage.setItem('sm-v3',JSON.stringify(cur));shotStore=cur;}catch(e){}}
-  shotLoading=false;renderEvt();
+    try{const cur=readStore();for(const pg in shotStore.rounds){cur.rounds[pg]=Object.assign(cur.rounds[pg]||{},shotStore.rounds[pg]);}localStorage.setItem('sm-v4',JSON.stringify(cur));shotStore=cur;}catch(e){}}
+  shotLoading=false;renderEvt();updSD();
 }
 $('mseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){mkey=b.dataset.k;renderMulti();}});
 
