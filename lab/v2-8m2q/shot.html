@@ -125,8 +125,8 @@ const onGreen=g=>/^(그린|컨시드|홀인|더블파)$/.test(g);   // 그린 �
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
-// 샷 종류별 재생 시간(ms): 드라이버 4.5초, 우드·유틸·아이언 2.5초, 웨지·칩 1.5초, 퍼트 2초
-const TIME={driver:4500,wood:2500,iron:2500,wedge:1500,chip:1500,roll:2000};
+// 샷 종류별 재생 시간(ms): 드라이버 2초, 우드·유틸·아이언 1.2초, 웨지·칩 0.9초, 퍼트 0.6초
+const TIME={driver:2000,wood:1200,iron:1200,wedge:900,chip:900,roll:600};
 const NL='https://lobby.golfzon.com/v1/dotcom/nasmo/',NM='https://nasmothumbnail.golfzon.com/';
 
 /* ---------- 캐시: 끝난 라운드의 샷 기록은 바뀌지 않으므로 라운드(pgCode) 단위로 저장 ---------- */
