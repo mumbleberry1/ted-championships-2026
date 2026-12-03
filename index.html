@@ -29,7 +29,6 @@ h3{font-size:15px;margin:18px 0 6px}
 .rt>thead>tr>th{background:#111;color:#fff;font-size:12px;font-weight:600;padding:9px 6px;border:0}
 .rt>thead>tr>th small{font-size:10px;font-weight:400;opacity:.7;margin-left:2px}
 .rt>tbody>tr>td{background:#fff;padding:9px 6px;border-bottom:1px solid #e5e5e5}
-.rt>tbody>tr.z>td{background:#f6f6f6}
 .rt>tbody>tr.open>td{background:#ececec}
 .rt>tbody>tr.detail>td{background:#f5f5f5;text-align:left;white-space:normal;padding:10px;border-bottom:1px solid #111}
 .rt>tbody>tr:nth-last-child(2)>td{border-bottom:0}
@@ -42,8 +41,13 @@ h3{font-size:15px;margin:18px 0 6px}
 .nm b{display:block;font-weight:600;font-size:14px;line-height:1.3}
 .nm small{display:block;color:#777;font-size:11px;line-height:1.3}
 .scv{display:inline-block;font-size:16px;font-weight:700;min-width:2.2em}
-.scv.u{background:#111;color:#fff;border-radius:4px;padding:0 6px}
 .rt .nb{width:3.6em}
+.nmw{display:flex;align-items:center;gap:8px}
+.av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in;background:#eee;border:1px solid #ddd}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;color:#fff;cursor:zoom-out}
+#zoom.on{display:flex}
+#zoom img{width:min(80vw,420px);aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222}
+#zoom b{font-size:17px}
 @media(max-width:600px){.rt>thead>tr>th,.rt>tbody>tr>td{padding:8px 4px}}
 h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
 .meta{font-size:13px;color:#444}
@@ -94,8 +98,12 @@ tr.p{cursor:pointer}
 #shotf{display:block;width:100%;max-width:480px;margin:0 auto;border:0;height:900px}
 .seg{display:flex;gap:6px;margin:6px 0 8px}
 .seg button.on{background:#111;color:#fff;border-color:#111}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-@media(max-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 20px}
+.g3>div>b{display:block;margin-bottom:4px}
+.g3 .list div{padding:5px 0}
+.list div.more{color:#777;font-size:13px;justify-content:flex-end;border-bottom:0}
+@media(max-width:720px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.g3{grid-template-columns:minmax(0,1fr)}}
 .foot{font-size:12px;color:#555;margin-top:28px;border-top:1px solid #ccc;padding-top:8px}
 /* 나스모 뷰어 */
 #vm{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:9}
@@ -151,7 +159,10 @@ tr.p{cursor:pointer}
 
 <h3>多기록</h3>
 <div class="seg" id="mseg"><button data-k="best" class="on">한 라운드 최다</button><button data-k="accumulation">대회 누적</button></div>
-<div class="four" id="multi"></div>
+<div class="g3" id="multi"></div>
+
+<h3>이벤트 상 <small style="font-weight:400;color:#666">베스트 라운드 기준</small></h3>
+<div class="g3" id="evt"></div>
 </section>
 
 <div class="foot" id="foot"></div>
@@ -166,6 +177,7 @@ tr.p{cursor:pointer}
   <div id="vstrip"></div>
 </div>
 <video id="pre" preload="auto" muted playsinline hidden></video>
+<div id="zoom"><img id="zimg" alt=""><b id="zname"></b></div>
 
 <script>
 {
@@ -181,7 +193,11 @@ const grade=g=>{if(!g)return'-';const a=ANI[g[1]];if(!a)return g;return a+' '+(g
 const sg=n=>n>0?'+'+n:String(n);
 // 순위 표시: 전체 순위와 같은 동그라미 (동순위는 T, 1~3위 강조)
 const rkTag=r=>`<span class="rkb${r.rank<=3?' r'+r.rank:''}">${r.tieCount>1?'T':''}${r.rank}</span>`;
+// 기록 목록: 5위 이내만, 동점자가 많아도 최대 5줄 + '외 n명'
+const cap=(arr,row)=>{const top=arr.filter(x=>x.rank<=5);return top.slice(0,5).map(row).join('')+(top.length>5?`<div class="more">외 ${top.length-5}명</div>`:'');};
 const md=s=>s.slice(5,10).replace('-','.');
+// 골프존 프로필 사진: _N 작은 썸네일(45px), _O 원본
+const av=(n,sz)=>`https://i.gzcdn.net/nickimage/${n%100}/${n}_${sz||'N'}.jpg`;
 const CATS=['드라이버','우드/유틸','아이언','웨지','퍼터'];
 const CLUB={DRIVER:'드라이버',WOOD:'우드/유틸',UTILITY:'우드/유틸',IRON:'아이언',WEDGE:'웨지',PUTTER:'퍼터'};
 const clubKo=c=>CLUB[c.clubType]||'기타';
@@ -262,6 +278,13 @@ function render(s,info,ps,R){
   $('podium').innerHTML=(ps[0]?`<div class="p1"><div><small>${rk(ps[0])}</small><div class="n">${esc(ps[0].userNickname)}</div></div><div class="s">${esc(sg(ps[0].score))}</div></div>`:'')
     +`<div class="p23">${[ps[1],ps[2]].map((p,k)=>p?`<div class="pc r${k+2}"><div><small>${rk(p)}</small><div class="n">${esc(p.userNickname)}</div></div><div class="s">${esc(sg(p.score))}</div></div>`:'').join('')}</div>`;
 
+  // 평균보다 좋은 기록만 파란 음영 (좋을수록 진하게, 최대도 은은하게)
+  const met=ps.map(p=>{const si=p.sc&&p.sc.scorecardInfo,hs=(p.sc&&p.sc.scorecardHole)||[];
+    return [si&&si.avgDistance,si&&si.onFairway,si&&si.onGreen,hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting)];});
+  const UP=[true,true,true,false],ref=UP.map((up,k)=>{const v=met.map(m=>m[k]).filter(x=>x!=null&&isFinite(x)).map(Number);if(v.length<2)return null;
+    return {avg:v.reduce((a,b)=>a+b,0)/v.length,best:up?Math.max(...v):Math.min(...v)};});
+  const shade=(i,k)=>{const r=ref[k],v=met[i][k];if(!r||v==null||!isFinite(v)||r.best===r.avg)return'';const t=(v-r.avg)/(r.best-r.avg);
+    return t>0?` style="background:rgba(30,110,235,${(.06+.22*Math.min(1,t)).toFixed(3)})"`:'';};
   $('rank').innerHTML=ps.map((p,i)=>{
     const si=p.sc&&p.sc.scorecardInfo;
     const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
@@ -269,7 +292,7 @@ function render(s,info,ps,R){
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'';
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv${p.score<0?' u':''}">${esc(sg(p.score))}</span></td><td>${f(si&&si.avgDistance,'',1)}</td><td>${f(si&&si.onFairway,'',1)}</td><td>${f(si&&si.onGreen,'',1)}</td><td>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</div></div></td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td${shade(i,0)}>${f(si&&si.avgDistance,'',1)}</td><td${shade(i,1)}>${f(si&&si.onFairway,'',1)}</td><td${shade(i,2)}>${f(si&&si.onGreen,'',1)}</td><td${shade(i,3)}>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
 
   const none='<div>기록 없음</div>';
@@ -290,14 +313,45 @@ function render(s,info,ps,R){
 
   $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
   renderMulti();
+  if(!$('t-rec').hidden)loadShots();else renderEvt();
 }
 function renderMulti(){
   const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
   document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===mkey));
   $('multi').innerHTML=MNAME.map((n,k)=>{
-    const rows=(sets[k]||[]).map(r=>`<div><span>${rkTag(r)}${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
+    const rows=cap(sets[k]||[],r=>`<div><span>${rkTag(r)}${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`)||'<div>기록 없음</div>';
     return `<div><b>多${n}</b><div class="list">${rows}</div></div>`;
   }).join('');
+}
+/* ---------- 이벤트 상 (베스트 라운드 기준) ---------- */
+// 오리상(더블보기)·갈매기상(트리플보기)은 스코어카드로 바로, 多페널티·多OB는 홀별 샷 기록으로 계산
+// 샷 기록은 샷 맵과 같은 저장소(sm-v3)를 함께 써서 한 번 받은 라운드는 다시 받지 않음
+const SL='https://lobby.golfzon.com/v1/dotcom/scorecard/score/target/';
+const EVT=[['오리상','더블보기',p=>cntScore(p,2)],['갈매기상','트리플보기',p=>cntScore(p,3)],['多페널티상','페널티',p=>cntShot(p,/패널티|페널티|해저드/)],['多OB상','OB',p=>cntShot(p,/OB/i)]];
+const cntScore=(p,v)=>((p.sc&&p.sc.scorecardHole)||[]).filter(h=>h.score===v).length;
+let shotStore=null,shotLoading=false;
+const readStore=()=>{try{const s=JSON.parse(localStorage.getItem('sm-v3'));return s&&s.rounds?s:{rounds:{},uid:{}};}catch(e){return {rounds:{},uid:{}};}};
+const cntShot=(p,re)=>{const R=shotStore&&shotStore.rounds[p.pgCode];if(!R)return null;let n=0;for(let h=1;h<=18;h++){if(!R[h])return null;n+=R[h].filter(s=>re.test(s.g)).length;}return n;};
+function renderEvt(){
+  if(!$('evt'))return;
+  $('evt').innerHTML=EVT.map(([name,what,f])=>{
+    const v=players.map(p=>({p,n:f(p)}));
+    if(v.some(x=>x.n==null))return `<div><b>${name} <small style="font-weight:400;color:#666">${what}</small></b><div class="list"><div>불러오는 중…</div></div></div>`;
+    const arr=v.filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
+    arr.forEach(x=>{x.rank=1+arr.filter(y=>y.n>x.n).length;x.tieCount=arr.filter(y=>y.n===x.n).length;});
+    const rows=cap(arr,x=>`<div><span>${rkTag(x)}${esc(x.p.userNickname)}</span><b>${x.n}개</b></div>`)||'<div>해당자 없음</div>';
+    return `<div><b>${name} <small style="font-weight:400;color:#666">${what}</small></b><div class="list">${rows}</div></div>`;
+  }).join('');
+}
+async function loadShots(){
+  if(shotLoading)return;shotLoading=true;
+  shotStore=readStore();renderEvt();
+  const q=[];for(const p of players){const uid=p.sc&&p.sc.scorecardInfo&&p.sc.scorecardInfo.userId;if(!uid)continue;const R=shotStore.rounds[p.pgCode]||(shotStore.rounds[p.pgCode]={});for(let h=1;h<=18;h++)if(!R[h])q.push([p,uid,h]);}
+  const slim=L=>L.map(s=>({g:s.ground,d:+s.distance,x:s.x,y:s.y,tx:s.teeX,ty:s.teeY}));
+  const worker=async()=>{while(q.length){const [p,uid,h]=q.shift();try{shotStore.rounds[p.pgCode][h]=slim(await j(SL+`${p.pgCode}/course/${encodeURIComponent(uid)}/record/${h}/list`));}catch(e){}}};
+  if(q.length){await Promise.all(Array.from({length:6},worker));
+    try{const cur=readStore();for(const pg in shotStore.rounds){cur.rounds[pg]=Object.assign(cur.rounds[pg]||{},shotStore.rounds[pg]);}localStorage.setItem('sm-v3',JSON.stringify(cur));shotStore=cur;}catch(e){}}
+  shotLoading=false;renderEvt();
 }
 $('mseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){mkey=b.dataset.k;renderMulti();}});
 
@@ -308,6 +362,7 @@ function openTab(t){
   clearInterval(fitT);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
+  if(t==='rec')loadShots();
   if(t==='shot'&&!$('shotf')){
     const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;fitShot=()=>{const hh=Math.ceil(d.body.scrollHeight)+2+'px';if(f.style.height!==hh)f.style.height=hh;};fitShot();new d.defaultView.ResizeObserver(fitShot).observe(d.body);}catch(e){}});
@@ -331,12 +386,28 @@ function detail(p){
   return half(1,9,si.outCourse||'OUT')+half(10,18,si.inCourse||'IN')+`<div class="sct">합계 <b>${sg(sum(hs,h=>h.score))}</b> · 퍼트 ${sum(hs,h=>h.puttingCount)}</div>`;
 }
 $('rank').addEventListener('click',e=>{
+  const im=e.target.closest('img[data-z]');
+  if(im){e.stopPropagation();openZoom(players[+im.dataset.z]);return;}
   const btn=e.target.closest('button[data-v]');
   if(btn){e.stopPropagation();openViewer(players[+btn.dataset.v]);return;}
   const tr=e.target.closest('tr.p');if(!tr)return;
   const i=+tr.dataset.i,d=$('d'+i);
   if(d.hidden){d.firstElementChild.innerHTML='<div class="dv">'+detail(players[i])+'</div>';d.hidden=false;const tw=document.querySelector('.tw');d.querySelector('.dv').style.width=(tw.clientWidth-22)+'px';}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
 });
+
+/* ---------- 프로필 사진 확대 ---------- */
+// 작은 사진을 먼저 크게 보여주고, 원본을 다 받으면 바꿔 끼움 (원본은 누를 때만 받음)
+function openZoom(p){
+  const z=$('zoom'),im=$('zimg');im.src=av(p.userNo);$('zname').textContent=p.userNickname;
+  const big=new Image();big.onload=()=>{if(z.classList.contains('on')&&$('zname').textContent===p.userNickname)im.src=big.src;};big.src=av(p.userNo,'O');
+  if(!z.classList.contains('on')){try{history.pushState({zoom:1},'');}catch(e){}}
+  z.classList.add('on');
+}
+function closeZoom(fromBack){const z=$('zoom');if(!z.classList.contains('on'))return;z.classList.remove('on');
+  if(!fromBack&&history.state&&history.state.zoom){try{history.back();}catch(e){}}}
+$('zoom').addEventListener('click',()=>closeZoom());
+window.addEventListener('popstate',()=>closeZoom(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom();});
 
 /* ---------- 나스모 뷰어 ---------- */
 const vid=$('vid'),vm=$('vm'),pre=$('pre');
