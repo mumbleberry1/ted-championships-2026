@@ -102,6 +102,7 @@ tr.p{cursor:pointer}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 20px}
 .g3>div>b{display:block;margin-bottom:4px}
 .g3 .list div{padding:5px 0}
+.list div.more{color:#777;font-size:13px;justify-content:flex-end;border-bottom:0}
 @media(max-width:720px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.g3{grid-template-columns:minmax(0,1fr)}}
 .foot{font-size:12px;color:#555;margin-top:28px;border-top:1px solid #ccc;padding-top:8px}
@@ -193,6 +194,8 @@ const grade=g=>{if(!g)return'-';const a=ANI[g[1]];if(!a)return g;return a+' '+(g
 const sg=n=>n>0?'+'+n:String(n);
 // 순위 표시: 전체 순위와 같은 동그라미 (동순위는 T, 1~3위 강조)
 const rkTag=r=>`<span class="rkb${r.rank<=3?' r'+r.rank:''}">${r.tieCount>1?'T':''}${r.rank}</span>`;
+// 기록 목록: 5위 이내만, 동점자가 많아도 최대 5줄 + '외 n명'
+const cap=(arr,row)=>{const top=arr.filter(x=>x.rank<=5);return top.slice(0,5).map(row).join('')+(top.length>5?`<div class="more">외 ${top.length-5}명</div>`:'');};
 const md=s=>s.slice(5,10).replace('-','.');
 // 골프존 프로필 사진: _N 작은 썸네일(45px), _O 원본
 const av=(n,sz)=>`https://i.gzcdn.net/nickimage/${n%100}/${n}_${sz||'N'}.jpg`;
@@ -317,7 +320,7 @@ function renderMulti(){
   const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
   document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===mkey));
   $('multi').innerHTML=MNAME.map((n,k)=>{
-    const rows=(sets[k]||[]).filter(r=>r.rank<=5).map(r=>`<div><span>${rkTag(r)}${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
+    const rows=cap(sets[k]||[],r=>`<div><span>${rkTag(r)}${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`)||'<div>기록 없음</div>';
     return `<div><b>多${n}</b><div class="list">${rows}</div></div>`;
   }).join('');
 }
@@ -337,7 +340,7 @@ function renderEvt(){
     if(v.some(x=>x.n==null))return `<div><b>${name} <small style="font-weight:400;color:#666">${what}</small></b><div class="list"><div>불러오는 중…</div></div></div>`;
     const arr=v.filter(x=>x.n>0).sort((a,b)=>b.n-a.n);
     arr.forEach(x=>{x.rank=1+arr.filter(y=>y.n>x.n).length;x.tieCount=arr.filter(y=>y.n===x.n).length;});
-    const rows=arr.filter(x=>x.rank<=5).map(x=>`<div><span>${rkTag(x)}${esc(x.p.userNickname)}</span><b>${x.n}개</b></div>`).join('')||'<div>해당자 없음</div>';
+    const rows=cap(arr,x=>`<div><span>${rkTag(x)}${esc(x.p.userNickname)}</span><b>${x.n}개</b></div>`)||'<div>해당자 없음</div>';
     return `<div><b>${name} <small style="font-weight:400;color:#666">${what}</small></b><div class="list">${rows}</div></div>`;
   }).join('');
 }
