@@ -305,7 +305,7 @@ function openTab(t){
   ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
   if(t==='shot'&&!$('shotf')){
     const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
-    f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=d.documentElement.scrollHeight+'px';};fit();new ResizeObserver(fit).observe(d.body);}catch(e){}});
+    f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=Math.ceil(d.body.scrollHeight)+2+'px';};fit();new d.defaultView.ResizeObserver(fit).observe(d.body);}catch(e){}});
     $('t-shot').appendChild(f);
   }
 }
