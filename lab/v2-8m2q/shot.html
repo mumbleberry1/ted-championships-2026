@@ -410,7 +410,7 @@ const maxK=()=>Math.max(0,par*2-1);   // 양파 샷은 골프존에서 치지 �
 function ui(){
   const nk=k+1,more=paths.some(p=>p.pts.length-1>=nk);
   $('play').textContent=nk>maxK()||!more?'↺':'▶';   // 끝까지 보면 처음으로 버튼
-  const end=k>0&&!anim&&(nk>maxK()||!more);$('nexth').hidden=!end;if(end)$('nexth').textContent=nextHole()+'번 홀 ›';
+  const end=k>0&&(nk>maxK()||!more);   // 마지막 순서 샷이 시작되는 순간부터 보임$('nexth').hidden=!end;if(end)$('nexth').textContent=nextHole()+'번 홀 ›';
   document.querySelectorAll('#shotsel button,#tee0').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
   board();
 }
