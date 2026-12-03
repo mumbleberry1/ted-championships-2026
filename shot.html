@@ -79,6 +79,13 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #bd div.fut{opacity:.3}
 #bd.fx{width:auto;min-width:104px}
 #bd.fx b{margin-left:10px}
+#bd .nv{border:0;background:#111;color:#fff;border-radius:50%;width:16px;height:16px;padding:0;font-size:8px;line-height:16px;margin-left:5px;cursor:pointer;flex:none}
+#nv{position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column}
+#nv[hidden]{display:none}
+#nv .nh{display:flex;align-items:center;gap:8px;padding:8px 10px;color:#fff;font-size:13px}
+#nv .nh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nv .nh button{border:1px solid #fff;background:none;color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;flex:none}
+#nv video{flex:1;min-height:0;width:100%;background:#000;object-fit:contain}
 </style>
 </head>
 <body>
@@ -87,7 +94,7 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
   <div class="holes" id="holes"></div>
   <div class="hn">7 · 15번 롱기·니어 홀은 표시 불가</div>
   <div id="pl"></div>
-  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button><div id="nv" hidden><div class="nh"><b id="nvt"></b><button id="nvx" aria-label="닫기">×</button></div><video id="nvv" playsinline controls></video></div></div>
   <div class="nums" id="nums"></div>
   <section class="stats" id="stats" hidden></section>
 </main>
@@ -118,12 +125,15 @@ const onGreen=g=>/^(그린|컨시드|홀인|더블파)$/.test(g);   // 그린 �
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
-const DUR=1600;
+// 샷 종류별 재생 시간(ms): 드라이버 2초, 우드·유틸·아이언 1.2초, 웨지·칩 0.9초, 퍼트 0.6초
+const TIME={driver:2000,wood:1200,iron:1200,wedge:900,chip:900,roll:600};
+const NL='https://lobby.golfzon.com/v1/dotcom/nasmo/',NM='https://nasmothumbnail.golfzon.com/';
 
 /* ---------- 캐시: 끝난 라운드의 샷 기록은 바뀌지 않으므로 라운드(pgCode) 단위로 저장 ---------- */
 const LS='sm-v3';
-let store={ts:null,sum:null,rank:[],uid:{},rounds:{},fem:[],hs:{}};   // rounds: {라운드: {홀: 샷기록}}, hs: 라운드별 18홀 요약 {p:퍼트, g:온 타수, t:[티샷거리, 페어웨이1/0]}
+let store={ts:null,sum:null,rank:[],uid:{},rounds:{},fem:[],hs:{},nas:{},nd:{}};   // rounds: {라운드: {홀: 샷기록}}, hs: 라운드별 18홀 요약 {p:퍼트, g:온 타수, t:[티샷거리, 페어웨이1/0]}
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.rounds)store=Object.assign(store,s);}catch(e){}
+store.nas=store.nas||{};store.nd=store.nd||{};   // nas: {라운드: {홀: [나스모 번호]}}, nd: {나스모 번호: [클럽, 캐리, 썸네일, 영상]}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store));}catch(e){}};
 const slim=L=>L.map(s=>({g:s.ground,d:+s.distance,x:s.x,y:s.y,tx:s.teeX,ty:s.teeY}));
 
@@ -167,9 +177,45 @@ function buildPaths(){
       const kind=kindOf(i+1,pts[i].g,s.g,s.d),len=Math.hypot(px[0]-a[0],px[1]-a[1]);
       pts.push({px,cat:catOf(s.g),g:s.g,d:s.d,kind,apex:Math.min(70,len*FX[kind].apex)});});
     return {name:p.name,userNo:p.userNo,pts};}).filter(Boolean);
-  allPaths=paths;
+  allPaths=paths;attachNas();
   if(focus.size)paths=paths.filter(p=>focus.has(p.userNo));   // 고른 선수들만 그림 (통계는 전체 기준)
 }
+
+/* ---------- 나스모: 선수별 목록은 라운드당 1번, 영상 정보는 지금 보는 홀만 받아서 저장 ---------- */
+// 한 홀에 나스모가 최대 2개 → 캐리 거리가 가장 가까운 샷에 붙임
+function attachNas(){
+  const pgOf={};store.rank.forEach(p=>pgOf[p.userNo]=p.pg);
+  for(const pl of allPaths){const seqs=((store.nas[pgOf[pl.userNo]]||{})[hole])||[],used=new Set();
+    pl.pts.forEach(q=>{delete q.nas;});
+    const ds=seqs.map(sq=>store.nd[sq]&&{sq,c:store.nd[sq]}).filter(Boolean).sort((a,b)=>b.c[1]-a.c[1]);
+    for(const o of ds){let bi=-1,bd=1e9;
+      pl.pts.forEach((q,i)=>{if(!i||used.has(i))return;const df=Math.abs(q.d-o.c[1]);if(df<bd){bd=df;bi=i;}});
+      if(bi>0&&bd<=Math.max(3,o.c[1]*.06)){used.add(bi);pl.pts[bi].nas={club:o.c[0],carry:o.c[1],img:o.c[2],mov:o.c[3],name:pl.name,shot:bi};}}}
+}
+let nasBusy=false;
+async function loadNas(){
+  if(nasBusy||!store.rank.length)return;nasBusy=true;const h=hole;
+  try{
+    const keep=new Set(store.rank.map(p=>String(p.pg)));for(const pg in store.nas)if(!keep.has(pg))delete store.nas[pg];
+    const need=store.rank.filter(p=>!store.nas[p.pg]);let changed=false;
+    await Promise.all(need.map(async p=>{try{const L=await j(NL+`tournament/${p.pg}/${p.userNo}`),m={};
+      for(const x of L||[])for(const sq of [x.nasmoSeq,x.tournamentNasmoSeq])if(sq)(m[x.holeNo]=m[x.holeNo]||[]).push(sq);
+      store.nas[p.pg]=m;changed=true;}catch(e){}}));
+    const miss=[];for(const p of store.rank)for(const sq of ((store.nas[p.pg]||{})[h])||[])if(!store.nd[sq])miss.push(sq);
+    await Promise.all(miss.map(async sq=>{try{const d=await j(NL+sq);store.nd[sq]=[d.clubType,+d.carry||0,d.imagePath,d.moviePath];changed=true;}catch(e){}}));
+    if(changed){const live=new Set();for(const pg in store.nas)for(const hh in store.nas[pg])store.nas[pg][hh].forEach(x=>live.add(String(x)));
+      for(const sq in store.nd)if(!live.has(sq))delete store.nd[sq];save();}
+  }finally{nasBusy=false;}
+  if(h!==hole){loadNas();return;}
+  attachNas();if(!anim){draw();board();}
+}
+const CLK={DRIVER:'드라이버',WOOD:'우드',UTILITY:'유틸',IRON:'아이언',WEDGE:'웨지',PUTTER:'퍼터'};
+function openNas(n){
+  if(!n)return;if(anim){stopAnim();draw();ui();}
+  $('nvt').textContent=`${n.name} · ${n.shot}번째 샷 · ${CLK[n.club]||'샷'} ${Math.round(n.carry)}m`;
+  const v=$('nvv');v.poster=NM+n.img;v.src=NM+n.mov;$('nv').hidden=false;v.play().catch(()=>{});
+}
+function closeNas(){const v=$('nvv');v.pause();v.removeAttribute('src');v.load();$('nv').hidden=true;}
 
 /* ---------- 통계 ---------- */
 function renderStats(){
@@ -303,21 +349,31 @@ function buildStatic(){
     for(let i=1;i<=n;i++)dot(bctx,pl.pts[i].px,CAT[pl.pts[i].cat][0],2.6,false,.18);}
 }
 // 매 프레임: 정적 레이어 복사 + 지금 순서(k)의 샷만 그림
-function draw(prog){
+// el: 재생 시작 후 지난 시간(ms), 없으면 최종 상태. 샷마다 종류별 시간이 달라 먼저 끝난 공은 먼저 멈춤
+let hits=[];   // 나스모 표시 위치 (홀맵 좌표)
+function draw(el){
   const W=cv.width,H=cv.height,s=W/351;
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0);hits=[];
   if(!k)return;
   ctx.setTransform(s,0,0,s,0,0);ctx.lineCap='round';
   const live=paths.filter(pl=>pl.pts.length-1>=k);
-  const pos=live.map(pl=>{const a=pl.pts[k-1].px,b=pl.pts[k];
-    if(prog==null)return {pl,a,g:b.px,h:0};
-    const [gp,h]=fly(b,prog);return {pl,a,g:[a[0]+(b.px[0]-a[0])*gp,a[1]+(b.px[1]-a[1])*gp],h};});
+  const pos=live.map(pl=>{const a=pl.pts[k-1].px,b=pl.pts[k],t=el==null?1:Math.min(1,el/TIME[b.kind]);
+    if(t>=1)return {pl,a,g:b.px,h:0,end:true};
+    const [gp,h]=fly(b,t);return {pl,a,g:[a[0]+(b.px[0]-a[0])*gp,a[1]+(b.px[1]-a[1])*gp],h};});
   for(const o of pos)line(ctx,o.a,o.g,CAT[o.pl.pts[k].cat][0],1);
-  if(prog==null){for(const o of pos)dot(ctx,o.g,CAT[o.pl.pts[k].cat][0],3.4);return;}
-  for(const o of pos){   // 그림자 → 공 (높이만큼 위로 띄우고 크게)
+  for(const o of pos){
+    if(o.end){dot(ctx,o.g,CAT[o.pl.pts[k].cat][0],3.4);continue;}
+    // 그림자 → 공 (높이만큼 위로 띄우고 크게)
     ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(o.g[0],o.g[1],2.2,1.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     dot(ctx,[o.g[0],o.g[1]-o.h],'#fff',2.3+o.h*.05);
   }
+  if(el!=null)return;
+  // 나스모가 있는 샷: 떨어진 자리 오른쪽 위에 검은 재생 표시 (누르면 맵 안에서 영상 재생)
+  for(const o of pos){const n=o.pl.pts[k].nas;if(!n)continue;const x=o.g[0]+6,y=o.g[1]-6;
+    ctx.lineWidth=1;ctx.strokeStyle='#111';ctx.beginPath();ctx.moveTo(o.g[0]+2,o.g[1]-2);ctx.lineTo(x,y);ctx.stroke();
+    ctx.fillStyle='#111';ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,4.6,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-1.4,y-2.3);ctx.lineTo(x+2.4,y);ctx.lineTo(x-1.4,y+2.3);ctx.closePath();ctx.fill();
+    hits.push({x,y,n});}
 }
 
 /* ---------- 상태 ---------- */
@@ -336,7 +392,7 @@ function board(){
     const p=paths[0];
     $('bd').innerHTML=`<div class="nm">${esc(p.name)}</div>`+p.pts.slice(1).map((s,j)=>{const i=j+1,sp=SPOT.find(x=>x[2]&&x[2](s.g))||['etc',s.g],c=sp[0];
       const chip=c==='cup'||c==='grn'?`<i class="ch ${c}"></i>`:`<i class="ch" style="background:${(CAT[c]||CAT.etc)[0]}"></i>`;
-      return `<div class="${i===k?'cur':i>k?'fut':''}">${chip}${i} ${sp[1]}<b>${Math.round(s.d)}m</b></div>`;}).join('');
+      return `<div class="${i===k?'cur':i>k?'fut':''}">${chip}${i} ${sp[1]}<b>${Math.round(s.d)}m</b>${s.nas?`<button class="nv" data-s="${i}" aria-label="나스모">▶</button>`:''}</div>`;}).join('');
     $('bd').classList.add('fx');$('bd').hidden=false;return;
   }
   $('bd').classList.remove('fx');
@@ -378,17 +434,18 @@ function playTo(nk){
   if(nk<1||nk>maxK()){draw();ui();return;}
   if(!paths.some(p=>p.pts.length-1>=nk)){setK(nk);return;}   // 아무도 그 샷까지 안 갔으면 최종 상태만 표시
   k=nk;buildStatic();const t0=performance.now();anim=true;
+  const dur=Math.max(...paths.filter(p=>p.pts.length-1>=nk).map(p=>TIME[p.pts[nk].kind]));   // 가장 오래 걸리는 샷 기준
   const done=()=>{stopAnim();draw();ui();};
-  const step=()=>{if(!anim)return;const p=Math.min(1,(performance.now()-t0)/DUR);draw(p);
-    if(p<1)raf=requestAnimationFrame(step);else done();};
-  guard=setTimeout(()=>{if(anim)done();},DUR+150);
+  const step=()=>{if(!anim)return;const e=performance.now()-t0;draw(Math.min(e,dur));
+    if(e<dur)raf=requestAnimationFrame(step);else done();};
+  guard=setTimeout(()=>{if(anim)done();},dur+150);
   ui();raf=requestAnimationFrame(step);
 }
 function playNext(){if(anim){stopAnim();draw();}playTo(k+1);}
 // 새 기록 반영: 보고 있던 샷 순서는 유지, 애니메이션 중이면 끝난 뒤 반영
 function applyData(){
   if(anim){pending=true;return;}
-  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();players();
+  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();players();loadNas();
 }
 // 홀별 샷 기록: 라운드·홀 단위로 한 번만 받아 저장 (끝난 라운드는 바뀌지 않음)
 const listUrl=(p,h)=>SC+`${p.pg}/course/${encodeURIComponent(store.uid[p.userNo])}/record/${h}/list`;
@@ -468,7 +525,7 @@ const loadImg=h=>imgs[h]||(imgs[h]=new Promise(r=>{const info=hInfo(h),im=new Im
   im.src=info&&info.mapUrl?IMG+info.mapUrl:`${IMG}/yardage/entire/yardage_entire_900_0${h<=9?1:2}_0${(h-1)%9+1}.jpg`;}));
 let selTok=0;
 async function selectHole(h){
-  const tok=++selTok;
+  const tok=++selTok;if(!$('nv').hidden)closeNas();
   if(anim){anim=null;cancelAnimationFrame(raf);clearTimeout(guard);}pending=false;
   hole=h;const info=hInfo(h);par=(info&&info.basicPar)||4;k=0;
   try{history.replaceState(null,'','#h='+h);}catch(e){}
@@ -493,6 +550,10 @@ async function init(){
 $('holes').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled&&+b.dataset.h!==hole)selectHole(+b.dataset.h);});
 $('shotsel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.k;playTo(v);});
 $('tee0').addEventListener('click',()=>setK(0));
+cv.addEventListener('click',e=>{if(!hits.length)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*351/r.width,y=(e.clientY-r.top)*351/r.width;
+  let b=null,bd=12*12;for(const h of hits){const d=(h.x-x)**2+(h.y-y)**2;if(d<bd){bd=d;b=h;}}if(b)openNas(b.n);});
+$('bd').addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b||!paths[0])return;openNas(paths[0].pts[+b.dataset.s].nas);});
+$('nvx').addEventListener('click',closeNas);
 $('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setFocus(b.dataset.u===''?'':+b.dataset.u);});
 $('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
 new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
