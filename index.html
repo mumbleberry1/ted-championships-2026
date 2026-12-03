@@ -25,6 +25,15 @@ h3{font-size:15px;margin:18px 0 6px}
 .sub+.row4{margin-top:4px}
 .nb{width:5.4em;font-variant-numeric:tabular-nums;text-align:center;padding:4px 0}
 .tw{border:1px solid #111;border-radius:8px;overflow-x:auto}
+/* 표가 옆으로 더 있을 때: 오른쪽 끝 그림자 + 화살표, 밀고 나면 고정 칸 경계에 그림자 */
+.twrap{position:relative}
+.twrap::after{content:'';position:absolute;top:1px;right:1px;bottom:1px;width:34px;border-radius:0 7px 7px 0;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(0,0,0,.13));pointer-events:none;opacity:0;transition:opacity .2s}
+.twrap.r::after{opacity:1}
+.tw-more{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;line-height:1;pointer-events:none;opacity:0;transition:opacity .2s;z-index:3}
+.twrap.r .tw-more{opacity:.85;animation:nudge 1.4s ease-in-out infinite}
+.twrap.used .tw-more{opacity:0;animation:none}
+@keyframes nudge{0%,100%{transform:translate(0,-50%)}50%{transform:translate(4px,-50%)}}
+.twrap.l .rt .c2{box-shadow:6px 0 6px -4px rgba(0,0,0,.28)}
 .rt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
 .rt>thead>tr>th{background:#111;color:#fff;font-size:12px;font-weight:600;padding:9px 6px;border:0}
 .rt>thead>tr>th small{font-size:10px;font-weight:400;opacity:.7;margin-left:2px}
@@ -33,7 +42,10 @@ h3{font-size:15px;margin:18px 0 6px}
 .rt>tbody>tr.detail>td{background:#f5f5f5;text-align:left;white-space:normal;padding:10px;border-bottom:1px solid #111}
 .rt>tbody>tr:nth-last-child(2)>td{border-bottom:0}
 .rt .c1{position:sticky;left:0;z-index:1;width:40px;min-width:40px}
-.rt .c2{position:sticky;left:40px;z-index:1;text-align:left}
+.rt .c2{position:sticky;left:40px;z-index:1;text-align:left;width:150px;max-width:150px}
+.rt .mt{width:72px;min-width:72px;max-width:72px}
+.mt small{display:block;color:#777;font-size:11px;font-weight:400;line-height:1.3}
+@media(max-width:600px){.rt .c2{width:118px;max-width:118px}.rt .mt{width:60px;min-width:60px;max-width:60px}}
 .rkb{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#666}
 .rkb.r1{background:#111;color:#fff}
 .rkb.r2{border:1.5px solid #111;color:#111}
@@ -43,6 +55,8 @@ h3{font-size:15px;margin:18px 0 6px}
 .scv{display:inline-block;font-size:16px;font-weight:700;min-width:2.2em}
 .rt .nb{width:3.6em}
 .nmw{display:flex;align-items:center;gap:8px}
+.up{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.up small{display:block;color:#777;font-size:11px}
 .av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in;background:#eee;border:1px solid #ddd}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;color:#fff;cursor:zoom-out}
 #zoom.on{display:flex}
@@ -139,10 +153,10 @@ tr.p{cursor:pointer}
 <div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
 
 <section id="t-rank">
-<div class="tw"><table class="rt">
-<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th class="hide">등급</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
+<div class="twrap" id="twrap"><div class="tw" id="tw"><table class="rt">
+<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>갱신</th><th>최종</th><th class="mt">비거리<small>m</small></th><th class="mt">FIR<small>%</small></th><th class="mt">GIR<small>%</small></th><th class="mt">퍼팅</th><th>나스모</th></tr></thead>
 <tbody id="rank"></tbody>
-</table></div>
+</table></div><span class="tw-more" aria-hidden="true">›</span></div>
 </section>
 
 <section id="t-shot" hidden></section>
@@ -289,11 +303,15 @@ function render(s,info,ps,R){
     const si=p.sc&&p.sc.scorecardInfo;
     const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
     const hs=(p.sc&&p.sc.scorecardHole)||[];
+    // 아래 작은 숫자: 최대 비거리 / 페어웨이 지킨 홀·기회(파4·5) / 그린 적중 홀·18홀 / 총 퍼트
+    const fo=hs.filter(h=>h.basicPar>=4).length,fh=si&&si.onFairway!=null?Math.round(si.onFairway*fo/100):null,gh=si&&si.onGreen!=null?Math.round(si.onGreen*hs.length/100):null,tp=hs.reduce((a,h)=>a+h.puttingCount,0);
+    const sub=t=>`<small>${t}</small>`;
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
-    const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'';
+    const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'',tm=si&&si.gameDate?si.gameDate.slice(11,16):'';   // 베스트 라운드 날짜·시각
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</div></div></td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td${shade(i,0)}>${f(si&&si.avgDistance,'',1)}</td><td${shade(i,1)}>${f(si&&si.onFairway,'',1)}</td><td${shade(i,2)}>${f(si&&si.onGreen,'',1)}</td><td${shade(i,3)}>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si&&si.maxDistance?sub('최대 '+si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub('총 '+tp):''}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
+  twEdge();
 
   const none='<div>기록 없음</div>';
   const ho=R.ho||[];
@@ -363,8 +381,9 @@ function openTab(t){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
   if(t==='rec')loadShots();
+  if(t==='rank')twEdge();
   if(t==='shot'&&!$('shotf')){
-    const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
+    const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.scrolling='no';f.title='샷 맵';
     f.addEventListener('load',()=>{try{const d=f.contentDocument;fitShot=()=>{const hh=Math.ceil(d.body.scrollHeight)+2+'px';if(f.style.height!==hh)f.style.height=hh;};fitShot();new d.defaultView.ResizeObserver(fitShot).observe(d.body);}catch(e){}});
     $('t-shot').appendChild(f);
   }
@@ -394,6 +413,22 @@ $('rank').addEventListener('click',e=>{
   const i=+tr.dataset.i,d=$('d'+i);
   if(d.hidden){d.firstElementChild.innerHTML='<div class="dv">'+detail(players[i])+'</div>';d.hidden=false;const tw=document.querySelector('.tw');d.querySelector('.dv').style.width=(tw.clientWidth-22)+'px';}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
 });
+
+/* ---------- 표 좌우 스크롤 안내 ---------- */
+// 오른쪽에 더 있으면 그림자·화살표, 밀기 시작하면 화살표는 사라지고 고정 칸 경계에 그림자
+// 폰에서 처음 볼 때 한 번만 표를 살짝 밀었다 되돌려서 옆으로 움직인다는 걸 보여줌
+let twPeeked=false;
+function twEdge(){
+  const t=$('tw'),w=$('twrap');if(!t||!w)return;
+  const max=t.scrollWidth-t.clientWidth;
+  w.classList.toggle('r',max>2&&t.scrollLeft<max-2);
+  w.classList.toggle('l',t.scrollLeft>2);
+  if(max>2&&!twPeeked&&!$('t-rank').hidden){twPeeked=true;
+    setTimeout(()=>{if(t.scrollLeft>2)return;t.scrollTo({left:Math.min(60,max),behavior:'smooth'});setTimeout(()=>{if(!w.classList.contains('used'))t.scrollTo({left:0,behavior:'smooth'});},700);},600);}
+}
+$('tw').addEventListener('scroll',()=>{twEdge();},{passive:true});
+['touchstart','pointerdown','wheel'].forEach(ev=>$('tw').addEventListener(ev,()=>$('twrap').classList.add('used'),{passive:true,once:true}));
+window.addEventListener('resize',twEdge);
 
 /* ---------- 프로필 사진 확대 ---------- */
 // 작은 사진을 먼저 크게 보여주고, 원본을 다 받으면 바꿔 끼움 (원본은 누를 때만 받음)
