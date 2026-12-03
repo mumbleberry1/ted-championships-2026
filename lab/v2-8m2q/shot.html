@@ -343,13 +343,16 @@ function renderHeat(){
 
 /* ---------- 그리기 ---------- */
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);cv.width=bg.width=Math.round(r.width*d);cv.height=bg.height=Math.round(r.height*d);}
-function line(c,a,e,col,alpha){c.globalAlpha=alpha;
-  c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=3.6;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();
-  c.strokeStyle=col;c.lineWidth=1.8;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.globalAlpha=1;}
+// col: [출발 지형색, 도착 지형색] → 선 위에 그라데이션 (ge: 그라데이션 끝점, 날아가는 중엔 실제 도착점)
+function line(c,a,e,col,alpha,ge){c.globalAlpha=alpha;
+  c.strokeStyle='rgba(0,0,0,.75)';c.lineWidth=4.4;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();
+  const z=ge||e,gr=c.createLinearGradient(a[0],a[1],z[0],z[1]);gr.addColorStop(0,col[0]);gr.addColorStop(.12,col[0]);gr.addColorStop(.88,col[1]);gr.addColorStop(1,col[1]);
+  c.strokeStyle=gr;c.lineWidth=2.6;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.globalAlpha=1;}
 function dot(c,p,col,r,square,alpha=1){c.globalAlpha=alpha;
   c.fillStyle=col;c.strokeStyle='#111';c.lineWidth=1.2;c.beginPath();
   if(square)c.rect(p[0]-r,p[1]-r,r*2,r*2);else c.arc(p[0],p[1],r,0,Math.PI*2);
   c.fill();c.stroke();c.globalAlpha=1;}
+const lie=p=>p.cat?CAT[p.cat][0]:'#ffffff';   // 지형색 (티는 흰색)
 // 정적 레이어: k가 바뀌거나 데이터·크기가 바뀔 때만 다시 그림
 function buildStatic(){
   const W=bg.width,H=bg.height,s=W/351;
@@ -357,7 +360,7 @@ function buildStatic(){
   if(mapImg)bctx.drawImage(mapImg,0,0,W,H);
   bctx.setTransform(s,0,0,s,0,0);bctx.lineCap='round';
   for(const pl of paths){const n=Math.min(k-1,pl.pts.length-1);
-    for(let i=1;i<=n;i++)line(bctx,pl.pts[i-1].px,pl.pts[i].px,CAT[pl.pts[i].cat][0],.18);}
+    for(let i=1;i<=n;i++)line(bctx,pl.pts[i-1].px,pl.pts[i].px,[lie(pl.pts[i-1]),lie(pl.pts[i])],.18);}
   for(const pl of paths){dot(bctx,pl.pts[0].px,'#fff',2.6,true,k>1?.18:1);
     const n=Math.min(k-1,pl.pts.length-1);
     for(let i=1;i<=n;i++)dot(bctx,pl.pts[i].px,CAT[pl.pts[i].cat][0],2.6,false,.18);}
@@ -374,7 +377,7 @@ function draw(el){
   const pos=live.map(pl=>{const a=pl.pts[k-1].px,b=pl.pts[k],t=el==null?1:Math.min(1,el/TIME[b.kind]);
     if(t>=1)return {pl,a,g:b.px,h:0,end:true};
     const [gp,h]=fly(b,t);return {pl,a,g:[a[0]+(b.px[0]-a[0])*gp,a[1]+(b.px[1]-a[1])*gp],h};});
-  for(const o of pos)line(ctx,o.a,o.g,CAT[o.pl.pts[k].cat][0],1);
+  for(const o of pos)line(ctx,o.a,o.g,[lie(o.pl.pts[k-1]),lie(o.pl.pts[k])],1,o.pl.pts[k].px);
   for(const o of pos){
     if(o.end){dot(ctx,o.g,CAT[o.pl.pts[k].cat][0],3.4);continue;}
     // 그림자 → 공 (높이만큼 위로 띄우고 크게)
