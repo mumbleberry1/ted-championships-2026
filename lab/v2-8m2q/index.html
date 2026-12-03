@@ -43,8 +43,13 @@ h3{font-size:15px;margin:18px 0 6px}
 .nm b{display:block;font-weight:600;font-size:14px;line-height:1.3}
 .nm small{display:block;color:#777;font-size:11px;line-height:1.3}
 .scv{display:inline-block;font-size:16px;font-weight:700;min-width:2.2em}
-.scv.u{background:#111;color:#fff;border-radius:4px;padding:0 6px}
 .rt .nb{width:3.6em}
+.nmw{display:flex;align-items:center;gap:8px}
+.av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in;background:#eee;border:1px solid #ddd}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;color:#fff;cursor:zoom-out}
+#zoom.on{display:flex}
+#zoom img{width:min(80vw,420px);aspect-ratio:1;object-fit:cover;border-radius:12px;background:#222}
+#zoom b{font-size:17px}
 @media(max-width:600px){.rt>thead>tr>th,.rt>tbody>tr>td{padding:8px 4px}}
 h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
 .meta{font-size:13px;color:#444}
@@ -167,6 +172,7 @@ tr.p{cursor:pointer}
   <div id="vstrip"></div>
 </div>
 <video id="pre" preload="auto" muted playsinline hidden></video>
+<div id="zoom"><img id="zimg" alt=""><b id="zname"></b></div>
 
 <script>
 {
@@ -183,6 +189,8 @@ const sg=n=>n>0?'+'+n:String(n);
 // 순위 표시: 전체 순위와 같은 동그라미 (동순위는 T, 1~3위 강조)
 const rkTag=r=>`<span class="rkb${r.rank<=3?' r'+r.rank:''}">${r.tieCount>1?'T':''}${r.rank}</span>`;
 const md=s=>s.slice(5,10).replace('-','.');
+// 골프존 프로필 사진: _N 작은 썸네일(45px), _O 원본
+const av=(n,sz)=>`https://i.gzcdn.net/nickimage/${n%100}/${n}_${sz||'N'}.jpg`;
 const CATS=['드라이버','우드/유틸','아이언','웨지','퍼터'];
 const CLUB={DRIVER:'드라이버',WOOD:'우드/유틸',UTILITY:'우드/유틸',IRON:'아이언',WEDGE:'웨지',PUTTER:'퍼터'};
 const clubKo=c=>CLUB[c.clubType]||'기타';
@@ -263,6 +271,13 @@ function render(s,info,ps,R){
   $('podium').innerHTML=(ps[0]?`<div class="p1"><div><small>${rk(ps[0])}</small><div class="n">${esc(ps[0].userNickname)}</div></div><div class="s">${esc(sg(ps[0].score))}</div></div>`:'')
     +`<div class="p23">${[ps[1],ps[2]].map((p,k)=>p?`<div class="pc r${k+2}"><div><small>${rk(p)}</small><div class="n">${esc(p.userNickname)}</div></div><div class="s">${esc(sg(p.score))}</div></div>`:'').join('')}</div>`;
 
+  // 평균보다 좋은 기록만 파란 음영 (좋을수록 진하게, 최대도 은은하게)
+  const met=ps.map(p=>{const si=p.sc&&p.sc.scorecardInfo,hs=(p.sc&&p.sc.scorecardHole)||[];
+    return [si&&si.avgDistance,si&&si.onFairway,si&&si.onGreen,hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting)];});
+  const UP=[true,true,true,false],ref=UP.map((up,k)=>{const v=met.map(m=>m[k]).filter(x=>x!=null&&isFinite(x)).map(Number);if(v.length<2)return null;
+    return {avg:v.reduce((a,b)=>a+b,0)/v.length,best:up?Math.max(...v):Math.min(...v)};});
+  const shade=(i,k)=>{const r=ref[k],v=met[i][k];if(!r||v==null||!isFinite(v)||r.best===r.avg)return'';const t=(v-r.avg)/(r.best-r.avg);
+    return t>0?` style="background:rgba(30,110,235,${(.06+.22*Math.min(1,t)).toFixed(3)})"`:'';};
   $('rank').innerHTML=ps.map((p,i)=>{
     const si=p.sc&&p.sc.scorecardInfo;
     const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
@@ -270,7 +285,7 @@ function render(s,info,ps,R){
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'';
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv${p.score<0?' u':''}">${esc(sg(p.score))}</span></td><td>${f(si&&si.avgDistance,'',1)}</td><td>${f(si&&si.onFairway,'',1)}</td><td>${f(si&&si.onGreen,'',1)}</td><td>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" loading="lazy" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</div></div></td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td${shade(i,0)}>${f(si&&si.avgDistance,'',1)}</td><td${shade(i,1)}>${f(si&&si.onFairway,'',1)}</td><td${shade(i,2)}>${f(si&&si.onGreen,'',1)}</td><td${shade(i,3)}>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
 
   const none='<div>기록 없음</div>';
@@ -332,12 +347,28 @@ function detail(p){
   return half(1,9,si.outCourse||'OUT')+half(10,18,si.inCourse||'IN')+`<div class="sct">합계 <b>${sg(sum(hs,h=>h.score))}</b> · 퍼트 ${sum(hs,h=>h.puttingCount)}</div>`;
 }
 $('rank').addEventListener('click',e=>{
+  const im=e.target.closest('img[data-z]');
+  if(im){e.stopPropagation();openZoom(players[+im.dataset.z]);return;}
   const btn=e.target.closest('button[data-v]');
   if(btn){e.stopPropagation();openViewer(players[+btn.dataset.v]);return;}
   const tr=e.target.closest('tr.p');if(!tr)return;
   const i=+tr.dataset.i,d=$('d'+i);
   if(d.hidden){d.firstElementChild.innerHTML='<div class="dv">'+detail(players[i])+'</div>';d.hidden=false;const tw=document.querySelector('.tw');d.querySelector('.dv').style.width=(tw.clientWidth-22)+'px';}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
 });
+
+/* ---------- 프로필 사진 확대 ---------- */
+// 작은 사진을 먼저 크게 보여주고, 원본을 다 받으면 바꿔 끼움 (원본은 누를 때만 받음)
+function openZoom(p){
+  const z=$('zoom'),im=$('zimg');im.src=av(p.userNo);$('zname').textContent=p.userNickname;
+  const big=new Image();big.onload=()=>{if(z.classList.contains('on')&&$('zname').textContent===p.userNickname)im.src=big.src;};big.src=av(p.userNo,'O');
+  if(!z.classList.contains('on')){try{history.pushState({zoom:1},'');}catch(e){}}
+  z.classList.add('on');
+}
+function closeZoom(fromBack){const z=$('zoom');if(!z.classList.contains('on'))return;z.classList.remove('on');
+  if(!fromBack&&history.state&&history.state.zoom){try{history.back();}catch(e){}}}
+$('zoom').addEventListener('click',()=>closeZoom());
+window.addEventListener('popstate',()=>closeZoom(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom();});
 
 /* ---------- 나스모 뷰어 ---------- */
 const vid=$('vid'),vm=$('vm'),pre=$('pre');
