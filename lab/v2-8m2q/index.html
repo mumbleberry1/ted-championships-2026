@@ -44,6 +44,8 @@ h3{font-size:15px;margin:18px 0 6px}
 .scv{display:inline-block;font-size:16px;font-weight:700;min-width:2.2em}
 .rt .nb{width:3.6em}
 .nmw{display:flex;align-items:center;gap:8px}
+.up{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
+.up small{display:block;color:#777;font-size:11px}
 .av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in;background:#eee;border:1px solid #ddd}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;color:#fff;cursor:zoom-out}
 #zoom.on{display:flex}
@@ -141,7 +143,7 @@ tr.p{cursor:pointer}
 
 <section id="t-rank">
 <div class="tw"><table class="rt">
-<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th class="hide">등급</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
+<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th>갱신</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
 <tbody id="rank"></tbody>
 </table></div>
 </section>
@@ -291,9 +293,9 @@ function render(s,info,ps,R){
     const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
     const hs=(p.sc&&p.sc.scorecardHole)||[];
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
-    const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'';
+    const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'',tm=si&&si.gameDate?si.gameDate.slice(11,16):'';   // 베스트 라운드 날짜·시각
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</div></div></td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td${shade(i,0)}>${f(si&&si.avgDistance,'',1)}</td><td${shade(i,1)}>${f(si&&si.onFairway,'',1)}</td><td${shade(i,2)}>${f(si&&si.onGreen,'',1)}</td><td${shade(i,3)}>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td${shade(i,0)}>${f(si&&si.avgDistance,'',1)}</td><td${shade(i,1)}>${f(si&&si.onFairway,'',1)}</td><td${shade(i,2)}>${f(si&&si.onGreen,'',1)}</td><td${shade(i,3)}>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
 
   const none='<div>기록 없음</div>';
