@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>TED Championships 2026</title>
+<style>
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#fff}
+main{max-width:960px;margin:0 auto;padding:12px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#666}
+button{font:inherit;border:1px solid #999;background:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;color:#111}
+button:disabled{opacity:.4;cursor:default}
+h1{font-size:24px;margin:0}
+.ttl{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 4px}
+#pw{border:1px solid #111;padding:2px 8px;font-size:14px;white-space:nowrap}
+h3{font-size:15px;margin:18px 0 6px}
+.cfg{margin:6px 0 0;font-size:14px;font-weight:600}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ccc;margin:10px 0 0}
+.row4 div{text-align:center;padding:10px 4px}
+.row4 div+div{border-left:1px solid #ccc}
+.row4 b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.row4 span{display:block;font-size:12px;color:#555}
+.sub{font-size:12px;color:#555;margin:14px 0 0}
+.sub+.row4{margin-top:4px}
+.nb{width:5.4em;font-variant-numeric:tabular-nums;text-align:center;padding:4px 0}
+.tw{border:1px solid #111;border-radius:8px;overflow-x:auto}
+.rt{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.rt>thead>tr>th{background:#111;color:#fff;font-size:12px;font-weight:600;padding:9px 6px;border:0}
+.rt>thead>tr>th small{font-size:10px;font-weight:400;opacity:.7;margin-left:2px}
+.rt>tbody>tr>td{background:#fff;padding:9px 6px;border-bottom:1px solid #e5e5e5}
+.rt>tbody>tr.z>td{background:#f6f6f6}
+.rt>tbody>tr.open>td{background:#ececec}
+.rt>tbody>tr.detail>td{background:#f5f5f5;text-align:left;white-space:normal;padding:10px;border-bottom:1px solid #111}
+.rt>tbody>tr:nth-last-child(2)>td{border-bottom:0}
+.rt .c1{position:sticky;left:0;z-index:1;width:40px;min-width:40px}
+.rt .c2{position:sticky;left:40px;z-index:1;text-align:left}
+.rkb{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#666}
+.rkb.r1{background:#111;color:#fff}
+.rkb.r2{border:1.5px solid #111;color:#111}
+.rkb.r3{border:1px solid #999;color:#444}
+.nm b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+.nm small{display:block;color:#777;font-size:11px;line-height:1.3}
+.scv{display:inline-block;font-size:16px;font-weight:700;min-width:2.2em}
+.scv.u{background:#111;color:#fff;border-radius:4px;padding:0 6px}
+.rt .nb{width:3.6em}
+@media(max-width:600px){.rt>thead>tr>th,.rt>tbody>tr>td{padding:8px 4px}}
+h2{font-size:17px;margin:28px 0 8px;border-bottom:1px solid #ccc;padding-bottom:4px}
+.meta{font-size:13px;color:#444}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.box{border:1px solid #ccc;padding:10px;text-align:center}
+.box b{display:block;font-size:20px}
+.box span{font-size:12px;color:#555}
+.wide{border:1px solid #ccc;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wide b{font-size:20px}
+.p1{background:#111;color:#fff;border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.p1 small{font-size:12px}
+.p1 .n{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.p1 .s{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.p23{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pc{border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc.r2{border:1.5px solid #111}
+.pc.r3{border:1px solid #bbb}
+.pc small{display:block;font-size:12px;color:#666}
+.pc .n{font-weight:600;overflow-wrap:anywhere}
+.pc .s{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid #ddd;padding:7px 4px;text-align:center;white-space:nowrap}
+th{font-size:12px;color:#555;font-weight:600}
+td.l,th.l{text-align:left}
+tr.p{cursor:pointer}
+.scroll{overflow-x:auto}
+.detail>td{background:#f5f5f5;padding:8px;text-align:left;white-space:normal}
+.sc{width:100%;table-layout:fixed;font-size:12px;margin:0 0 8px;background:#fff;border-collapse:collapse}
+.sc th,.sc td{padding:4px 0;border:1px solid #ddd;text-align:center;white-space:nowrap}
+.sc th{background:#f0f0f0;color:#333;font-weight:600}
+.sc tr>*:first-child{width:3.4em;font-size:11px}
+.sc tr>*:last-child{width:2.6em;font-weight:700}
+.sk{display:inline-flex;min-width:20px;height:20px;align-items:center;justify-content:center;font-weight:600;box-sizing:border-box}
+.sk.b{border:1px solid #111;border-radius:50%}
+.sk.e{background:#111;color:#fff;border-radius:50%}
+.sk.o{border:1px solid #111}
+.sk.d{background:#111;color:#fff}
+.sct{font-size:13px;text-align:right;padding:2px 2px 0}
+.dv{position:sticky;left:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.list div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0 12px;border:1px solid #111;border-radius:8px;overflow:hidden}
+.tabs button{border:0;border-radius:0;padding:11px 0;font-weight:700;background:#fff;color:#111}
+.tabs button+button{border-left:1px solid #111}
+.tabs button.on{background:#111;color:#fff}
+#shotf{display:block;width:100%;max-width:480px;margin:0 auto;border:0;height:900px}
+.seg{display:flex;gap:6px;margin:6px 0 8px}
+.seg button.on{background:#111;color:#fff;border-color:#111}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot{font-size:12px;color:#555;margin-top:28px;border-top:1px solid #ccc;padding-top:8px}
+/* 나스모 뷰어 */
+#vm{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:9}
+#vm.on{display:flex}
+#vm button{background:#000;color:#fff;border-color:#666}
+#vm button.on{background:#fff;color:#000}
+.vh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;gap:8px}
+.vt,#vclubs{display:flex;gap:6px;padding:0 10px 6px;overflow-x:auto}
+#vclubs button{flex:none}
+.vbox{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#vid{width:100%;max-height:100%;background:#000}
+#vinfo{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.6);padding:4px 8px;font-size:14px;border-radius:4px}
+.vnav{display:flex;justify-content:space-between;align-items:center;padding:6px 10px}
+#vstrip{display:flex;gap:6px;overflow-x:auto;padding:0 10px 12px}
+#vstrip button{flex:none;width:96px;padding:2px;font-size:11px;text-align:center}
+#vstrip img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#222}
+@media(max-width:600px){.row4 b{font-size:17px}.row4 span{font-size:11px}.two{grid-template-columns:minmax(0,1fr)}.hide{display:none}table{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span id="upd">불러오는 중…</span><button id="rf">새로고침</button></div>
+<div class="ttl"><h1 id="title">현황판</h1><span id="pw" hidden></span></div>
+<div class="meta" id="meta"></div>
+<div class="cfg" id="cfg"></div>
+<div class="row4" id="stats"></div>
+<div class="sub">참가자 평균 · 베스트 라운드 기준</div>
+<div class="row4" id="avg"></div>
+
+<h2>현재 톱3</h2>
+<div class="podium" id="podium"></div>
+
+<div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
+
+<section id="t-rank">
+<div class="tw"><table class="rt">
+<thead><tr><th class="c1">순위</th><th class="c2">선수</th><th class="hide">등급</th><th>최종</th><th>비거리<small>m</small></th><th>FIR<small>%</small></th><th>GIR<small>%</small></th><th>퍼팅</th><th>나스모</th></tr></thead>
+<tbody id="rank"></tbody>
+</table></div>
+</section>
+
+<section id="t-shot" hidden></section>
+
+<section id="t-rec" hidden>
+<h3 id="hoT" style="margin-top:4px">홀인원</h3>
+<div class="list" id="ho"></div>
+
+<h3>롱기 · 니어</h3>
+<div class="two">
+<div><b id="lgT">롱기스트</b><div class="list" id="lg"></div></div>
+<div><b id="nrT">니어리스트</b><div class="list" id="nr"></div></div>
+</div>
+
+<h3>多기록</h3>
+<div class="seg" id="mseg"><button data-k="best" class="on">한 라운드 최다</button><button data-k="accumulation">대회 누적</button></div>
+<div class="four" id="multi"></div>
+</section>
+
+<div class="foot" id="foot"></div>
+</main>
+
+<div id="vm">
+  <div class="vh"><b id="vname"></b><button id="vclose">닫기</button></div>
+  <div class="vt"><button data-m="hole" class="on">홀별</button><button data-m="club">클럽별</button></div>
+  <div id="vclubs" hidden></div>
+  <div class="vbox" id="vbox"><video id="vid" playsinline controls></video><div id="vinfo"></div></div>
+  <div class="vnav"><button id="vprev">◀ 이전</button><span id="vpos"></span><button id="vnext">다음 ▶</button></div>
+  <div id="vstrip"></div>
+</div>
+<video id="pre" preload="auto" muted playsinline hidden></video>
+
+<script>
+{
+const WTM=1340303;
+const B='https://fairway.golfzon.com/v1/tournament/';
+const L='https://lobby.golfzon.com/v1/dotcom/nasmo/';
+const M='https://nasmothumbnail.golfzon.com/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+const ANI={E:'독수리',F:'매',M:'까치'},LV={1:'골드',2:'실버',3:'브론즈'};
+const grade=g=>{if(!g)return'-';const a=ANI[g[1]];if(!a)return g;return a+' '+(g[0]==='D'?'휴면':(LV[g[3]]||''));};
+const sg=n=>n>0?'+'+n:String(n);
+const md=s=>s.slice(5,10).replace('-','.');
+const CATS=['드라이버','우드/유틸','아이언','웨지','퍼터'];
+const CLUB={DRIVER:'드라이버',WOOD:'우드/유틸',UTILITY:'우드/유틸',IRON:'아이언',WEDGE:'웨지',PUTTER:'퍼터'};
+const clubKo=c=>CLUB[c.clubType]||'기타';
+// 골프존 대회 페이지 표시값과 대조해 확인한 설정 이름 (확인 안 된 값은 '설정 n'으로 표시)
+const DIFF={1:'프로',3:'G투어'},WIND={0:'약하게',1:'보통',2:'강하게',9:'홀별 설정'},GREEN={0:'약간 빠름',1:'매우 빠름',3:'빠름',4:'투어'},SWING={0:'보통',1:'어려움',2:'정지'};
+const SCN={'-3':'알바트로스','-2':'이글','-1':'버디','0':'파','1':'보기','2':'더블보기','3':'트리플보기'};
+
+let lastRounds=null,players=[],timer=null,MULTI={best:[],accumulation:[]},mkey='best';
+const MNAME=['버디','파','보기','양파'];
+const pcache=new Map();   // userNo -> {pgCode, sc, clips, first}
+const dcache=new Map();   // nasmoSeq -> Promise<detail> (영상 정보는 바뀌지 않으므로 계속 재사용)
+const detailOf=seq=>{if(!dcache.has(seq))dcache.set(seq,j(L+seq).catch(e=>{dcache.delete(seq);throw e;}));return dcache.get(seq);};
+
+async function playerData(p){
+  const c=pcache.get(p.userNo);
+  if(c&&c.pgCode===p.pgCode)return c;            // 최고 라운드가 그대로면 다시 받지 않음
+  const [sc,nl]=await Promise.all([
+    j(B+`scorecard/${p.pgCode}/${p.userNo}`).then(r=>r.data).catch(()=>null),
+    j(L+`tournament/${p.pgCode}/${p.userNo}`).catch(()=>[])
+  ]);
+  const seen=new Set(),clips=[];
+  for(const h of nl||[])for(const s of [h.nasmoSeq,h.tournamentNasmoSeq]){
+    if(s&&!seen.has(s)){seen.add(s);clips.push({seq:s,holeNo:h.holeNo});}
+  }
+  clips.sort((a,b)=>a.holeNo-b.holeNo||a.seq-b.seq);
+  let first=null;
+  if(clips.length){try{first=await detailOf(clips[0].seq);}catch(e){}}
+  const d={pgCode:p.pgCode,sc,clips,first};
+  pcache.set(p.userNo,d);
+  return d;
+}
+
+async function loadAll(){
+  const s=(await j(B+'info/'+WTM+'/summary')).data;
+  const ts=s.ccInfo[0].tsCode;
+  const soft=u=>j(u).then(r=>r.data).catch(()=>null);
+  const mr=k=>Promise.all([1,2,3,4].map(t=>soft(B+`rank/multiple-record/${ts}/course/${k}?recordType=${t}&tsCode=${ts}`)));
+  const [info,st,lg,nr,ho,mb,ma]=await Promise.all([
+    j(B+'info/'+WTM),
+    j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
+    soft(B+`rank/distance/${ts}/1?tsCode=${ts}&type=1`),
+    soft(B+`rank/distance/${ts}/2?tsCode=${ts}&type=2`),
+    soft(B+`rank/holeinone/course/${ts}?tsCode=${ts}&rows=50&page=1`),
+    mr('best'),mr('accumulation')
+  ]);
+  MULTI={best:mb,accumulation:ma};
+  const rows=st.data||[];
+  const extra=await Promise.all(rows.map(playerData));
+  players=rows.map((p,i)=>Object.assign({},p,extra[i]));
+  lastRounds=s.roundCount;
+  render(s,info.data,players,{lg,nr,ho});
+  $('upd').textContent='마지막 갱신 '+new Date().toTimeString().slice(0,8);
+}
+
+function render(s,info,ps,R){
+  const now=Date.now(),st=new Date(s.wtmTimeStart).getTime(),en=new Date(s.wtmTimeEnd).getTime();
+  const status=now<st?'예정':now>en?'종료':'진행중';
+  const ccName=(info.ccInfo&&info.ccInfo[0]&&info.ccInfo[0].ccName)||'';
+  $('title').textContent=s.wtmName;
+  const pw=String(info.wtmGuidance||'').match(/비밀번호\s*[:：]?\s*(\S+)/);
+  $('pw').hidden=!pw;if(pw)$('pw').textContent='참가 비밀번호 '+pw[1];
+  $('meta').textContent=[status,md(s.wtmTimeStart)+' ~ '+md(s.wtmTimeEnd),ccName].join(' · ');
+  const cc=(info.courseCondition&&info.courseCondition[0])||{};
+  const lab=(map,v)=>v==null?'-':(map[v]??('설정 '+v));
+  $('cfg').textContent=[lab(DIFF,cc.tsDifficulty),'그린 '+lab(GREEN,cc.tsGreen),'바람 '+lab(WIND,cc.tsWind),'스윙플레이트 '+lab(SWING,cc.tsSwingplate)].join(' · ');
+  const lead=ps[0];
+  const cells=a=>a.map(([v,k])=>`<div><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+  $('stats').innerHTML=cells([[s.joinCount,'참가 선수'],[s.roundCount,'누적 라운드'],[lead?sg(lead.score):'-','선두 스코어'],[s.holeinoneCount,'홀인원']]);
+  const sis=ps.filter(p=>p.sc).map(p=>p.sc);
+  const avg=(f,d,u)=>{const v=sis.map(f).filter(x=>x!=null&&isFinite(x));return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(d)+u:'-';};
+  $('avg').innerHTML=cells([
+    [avg(c=>c.scorecardInfo.avgDistance||null,1,'m'),'드라이브 거리'],
+    [avg(c=>c.scorecardInfo.onFairway,1,'%'),'FIR'],
+    [avg(c=>c.scorecardInfo.onGreen,1,'%'),'GIR'],
+    [avg(c=>(c.scorecardHole||[]).length?c.scorecardHole.reduce((a,h)=>a+h.puttingCount,0):null,1,''),'퍼트 수 (18홀)']]);
+
+  const rk=p=>(p.tieCount>1?'공동 ':'')+p.rank+'위';
+  $('podium').innerHTML=(ps[0]?`<div class="p1"><div><small>${rk(ps[0])}</small><div class="n">${esc(ps[0].userNickname)}</div></div><div class="s">${esc(sg(ps[0].score))}</div></div>`:'')
+    +`<div class="p23">${[ps[1],ps[2]].map((p,k)=>p?`<div class="pc r${k+2}"><div><small>${rk(p)}</small><div class="n">${esc(p.userNickname)}</div></div><div class="s">${esc(sg(p.score))}</div></div>`:'').join('')}</div>`;
+
+  $('rank').innerHTML=ps.map((p,i)=>{
+    const si=p.sc&&p.sc.scorecardInfo;
+    const f=(v,u,d)=>si&&v!=null?(+v).toFixed(d)+u:'-';
+    const hs=(p.sc&&p.sc.scorecardHole)||[];
+    const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
+    const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'';
+    const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><b>${esc(p.userNickname)}</b>${day?`<small>${day}</small>`:''}</td><td class="hide">${esc(grade(p.grade))}</td><td><span class="scv${p.score<0?' u':''}">${esc(sg(p.score))}</span></td><td>${f(si&&si.avgDistance,'',1)}</td><td>${f(si&&si.onFairway,'',1)}</td><td>${f(si&&si.onGreen,'',1)}</td><td>${f(putt,'',2)}</td><td>${nm}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+  }).join('');
+
+  const none='<div>기록 없음</div>';
+  const ho=R.ho||[];
+  $('hoT').textContent=`홀인원 ${s.holeinoneCount}회`;
+  $('ho').innerHTML=ho.map(r=>{
+    const when=String(r.holeinoneDate||r.recordDate||r.gameDate||r.regDate||'').replace('T',' ').slice(0,16);
+    const where=[r.courseName,r.holeNo!=null?r.holeNo+'H':'',r.shopName].filter(Boolean).join(' · ');
+    return `<div><span>${esc(r.userNickname||'')}${where?' · '+esc(where):''}</span><span>${esc(when)}</span></div>`;
+  }).join('')||'<div>아직 홀인원이 없습니다.</div>';
+
+  const dl=(id,tid,d,name,dig)=>{
+    $(tid).textContent=d?`${name} (${d.courseName} ${d.holeNo}H)`:name;
+    $(id).innerHTML=(d&&d.ranks||[]).map(r=>`<div><span>${r.rank}위 ${esc(r.userNickname)}</span><b>${(+r.distance).toFixed(dig)}m</b></div>`).join('')||none;
+  };
+  dl('lg','lgT',R.lg,'롱기스트',2);
+  dl('nr','nrT',R.nr,'니어리스트',2);
+
+  $('foot').textContent=`출처: 골프존 대회 페이지 (대회번호 ${s.trCode})`;
+  renderMulti();
+}
+function renderMulti(){
+  const acc=mkey==='accumulation',sets=MULTI[mkey]||[];
+  document.querySelectorAll('#mseg button').forEach(b=>b.classList.toggle('on',b.dataset.k===mkey));
+  $('multi').innerHTML=MNAME.map((n,k)=>{
+    const rows=(sets[k]||[]).map(r=>`<div><span>${r.tieCount>1?'공동 ':''}${r.rank}위 ${esc(r.userNickname)}</span><b>${r.recordCount}개${acc&&r.roundCount!=null?` (${r.roundCount}판)`:''}</b></div>`).join('')||'<div>기록 없음</div>';
+    return `<div><b>多${n}</b><div class="list">${rows}</div></div>`;
+  }).join('');
+}
+$('mseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){mkey=b.dataset.k;renderMulti();}});
+
+/* ---------- 탭: 전체 순위 / 샷 맵 / 기록 ---------- */
+// 샷 맵은 처음 탭을 열 때만 불러옴 (같은 폴더의 shot.html), 높이는 내용에 맞춰 자동 조절
+function openTab(t){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
+  if(t==='shot'&&!$('shotf')){
+    const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.title='샷 맵';
+    f.addEventListener('load',()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=d.documentElement.scrollHeight+'px';};fit();new ResizeObserver(fit).observe(d.body);}catch(e){}});
+    $('t-shot').appendChild(f);
+  }
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)openTab(b.dataset.t);});
+
+const loc=s=>{const m=String(s||'').match(/^\[(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?([^\]]*)\]\s*(.*)$/);return m?[m[1],m[2],m[3]].filter(Boolean).join(' '):String(s||'');};
+function detail(p){
+  if(!p.sc)return '스코어카드를 불러오지 못했습니다.';
+  const si=p.sc.scorecardInfo,hs=p.sc.scorecardHole||[];
+  const sum=(a,f)=>a.reduce((t,h)=>t+f(h),0);
+  const mk=h=>{const v=h.score,c=v<=-2?'e':v===-1?'b':v===1?'o':v>=2?'d':'';return `<span class="sk ${c}">${sg(v)}</span>`;};
+  const half=(a,z,name)=>{const A=hs.filter(h=>h.holeNo>=a&&h.holeNo<=z);if(!A.length)return '';
+    return `<table class="sc"><tr><th>${esc(name)}</th>${A.map(h=>`<th>${h.holeNo-a+1}</th>`).join('')}<th>계</th></tr>`
+      +`<tr><td>Par</td>${A.map(h=>`<td>${h.basicPar}</td>`).join('')}<td>${sum(A,h=>h.basicPar)}</td></tr>`
+      +`<tr><td>스코어</td>${A.map(h=>`<td>${mk(h)}</td>`).join('')}<td>${sg(sum(A,h=>h.score))}</td></tr>`
+      +`<tr><td>퍼트</td>${A.map(h=>`<td>${h.puttingCount}</td>`).join('')}<td>${sum(A,h=>h.puttingCount)}</td></tr></table>`;};
+  return half(1,9,si.outCourse||'OUT')+half(10,18,si.inCourse||'IN')+`<div class="sct">합계 <b>${sg(sum(hs,h=>h.score))}</b> · 퍼트 ${sum(hs,h=>h.puttingCount)}</div>`;
+}
+$('rank').addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-v]');
+  if(btn){e.stopPropagation();openViewer(players[+btn.dataset.v]);return;}
+  const tr=e.target.closest('tr.p');if(!tr)return;
+  const i=+tr.dataset.i,d=$('d'+i);
+  if(d.hidden){d.firstElementChild.innerHTML='<div class="dv">'+detail(players[i])+'</div>';d.hidden=false;const tw=document.querySelector('.tw');d.querySelector('.dv').style.width=(tw.clientWidth-22)+'px';}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
+});
+
+/* ---------- 나스모 뷰어 ---------- */
+const vid=$('vid'),vm=$('vm'),pre=$('pre');
+const V={p:null,all:[],list:[],idx:0,mode:'hole',club:CATS[0]};
+
+function holeLabel(p,c){
+  const h=p.sc&&(p.sc.scorecardHole||[]).find(x=>x.holeNo===c.holeNo);
+  if(!h)return `${c.holeNo}번 홀`;
+  const name=h.basicPar+h.score===1?'홀인원':(SCN[String(h.score)]||sg(h.score));
+  return `${c.holeNo}번 홀 · ${name}`;
+}
+const dist=c=>c.clubType==='PUTTER'?`퍼트 ${Math.round(c.carry||0)}m`:`${Math.round(c.carry||0)}m`;
+
+function openViewer(p){
+  V.p=p;V.mode='hole';V.all=[p.first];V.idx=0;
+  vid.muted=false;                          // 이전에 음소거로 전환됐어도 새로 열 때는 소리 켠 상태로
+  $('vname').textContent=p.userNickname+' · 베스트 라운드 나스모';
+  if(!vm.classList.contains('on')){try{history.pushState({nasmo:1},'');}catch(e){}}  // 휴대폰 뒤로가기로 뷰어만 닫히게
+  vm.classList.add('on');document.body.style.overflow='hidden';
+  setMode('hole',true);buildList();
+  show(0);                                  // 미리 받아둔 첫 영상은 누르는 순간 바로 재생
+  Promise.all(p.clips.map(c=>detailOf(c.seq).catch(()=>null))).then(ds=>{
+    if(V.p!==p)return;
+    V.all=ds.filter(Boolean).sort((a,b)=>a.holeNo-b.holeNo||a.createAt-b.createAt);
+    const cur=V.list[V.idx];
+    buildList(cur&&cur.nasmoSeq);
+  });
+}
+
+function setMode(m,silent){
+  V.mode=m;
+  document.querySelectorAll('.vt button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('vclubs').hidden=m!=='club';
+  if(m==='club'){const has=CATS.find(k=>V.all.some(c=>clubKo(c)===k));if(has&&!V.all.some(c=>clubKo(c)===V.club))V.club=has;}
+  if(!silent){buildList();show(0);}
+}
+
+function buildList(keepSeq){
+  V.list=V.mode==='hole'?V.all:V.all.filter(c=>clubKo(c)===V.club);
+  $('vclubs').innerHTML=CATS.map(k=>{const n=V.all.filter(c=>clubKo(c)===k).length;
+    return `<button data-c="${k}" class="${k===V.club?'on':''}" ${n?'':'disabled'}>${k} ${n}</button>`;}).join('');
+  $('vstrip').innerHTML=V.list.map((c,i)=>`<button data-i="${i}"><img loading="lazy" src="${esc(M+c.imagePath)}" alt="">${c.holeNo}H ${esc(clubKo(c))}</button>`).join('');
+  if(keepSeq){const k=V.list.findIndex(c=>c.nasmoSeq===keepSeq);if(k>=0){V.idx=k;mark();return;}}
+  mark();
+}
+
+function mark(){
+  $('vpos').textContent=V.list.length?`${V.idx+1} / ${V.list.length}`:'영상 없음';
+  $('vprev').disabled=V.idx<=0;$('vnext').disabled=V.idx>=V.list.length-1;
+  const strip=$('vstrip');
+  strip.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===V.idx);
+    if(i===V.idx)strip.scrollTo({left:b.offsetLeft-(strip.clientWidth-b.offsetWidth)/2,behavior:'smooth'});});  // 썸네일 줄만 이동 (뒤 페이지는 그대로)
+}
+
+function show(i){
+  const c=V.list[i];
+  if(!c){vid.removeAttribute('src');vid.load();$('vinfo').textContent='';mark();return;}
+  V.idx=i;
+  vid.poster=M+c.imagePath;vid.src=M+c.moviePath;
+  $('vinfo').textContent=`${holeLabel(V.p,c)} · ${clubKo(c)} · ${dist(c)}`;
+  vid.play().catch(e=>{if(e&&e.name==='NotAllowedError'){vid.muted=true;vid.play().catch(()=>{});}});  // 빠르게 넘길 때 생기는 중단 오류로는 음소거하지 않음
+  const n=V.list[i+1];if(n){pre.src=M+n.moviePath;}   // 다음 영상 1개만 미리 불러오기
+  mark();
+}
+
+function closeV(fromBack){
+  if(!vm.classList.contains('on'))return;
+  vid.pause();vid.removeAttribute('src');vid.load();pre.removeAttribute('src');
+  vm.classList.remove('on');document.body.style.overflow='';V.p=null;
+  if(!fromBack&&history.state&&history.state.nasmo){try{history.back();}catch(e){}}
+}
+window.addEventListener('popstate',()=>closeV(true));
+
+vid.addEventListener('ended',()=>{if(V.idx<V.list.length-1)show(V.idx+1);});
+vid.addEventListener('error',()=>{if(!V.p||!vid.getAttribute('src'))return;
+  const c=V.list[V.idx];$('vinfo').textContent=(c?c.holeNo+'번 홀 · ':'')+'영상을 불러오지 못했습니다';});
+$('vprev').onclick=()=>V.idx>0&&show(V.idx-1);
+$('vnext').onclick=()=>V.idx<V.list.length-1&&show(V.idx+1);
+$('vclose').onclick=()=>closeV();
+document.querySelector('.vt').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b&&b.dataset.m!==V.mode)setMode(b.dataset.m);});
+$('vclubs').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b&&!b.disabled){V.club=b.dataset.c;buildList();show(0);}});
+$('vstrip').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)show(+b.dataset.i);});
+document.addEventListener('keydown',e=>{if(!vm.classList.contains('on'))return;
+  if(e.key==='ArrowRight')$('vnext').click();else if(e.key==='ArrowLeft')$('vprev').click();else if(e.key==='Escape')closeV();});
+let tx=null;
+$('vbox').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+$('vbox').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(dx<-50)$('vnext').click();else if(dx>50)$('vprev').click();});
+
+/* ---------- 매분 정각 확인 ---------- */
+function schedule(){clearTimeout(timer);if(document.hidden)return;timer=setTimeout(tick,60000-Date.now()%60000+100);}
+async function tick(){
+  try{const s=(await j(B+'info/'+WTM+'/summary')).data;if(s.roundCount!==lastRounds)await loadAll();}catch(e){}
+  schedule();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else tick();});
+const fail=e=>{$('upd').textContent='불러오기 실패: '+e.message;};
+$('rf').onclick=()=>loadAll().catch(fail);
+loadAll().catch(fail).finally(schedule);
+}
+</script>
+</body>
+</html>
