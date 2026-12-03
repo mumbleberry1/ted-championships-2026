@@ -67,9 +67,11 @@ body{margin:0;background:#cfc8b8;padding:20px 0}
 .rr h3{margin:4px 0 3px;font:400 21px/1.15 "Black Han Sans"}
 .rr h3 em{font-style:normal;color:#d0181f}
 .rr p{margin:0;font:500 12.5px/1.6 "Noto Serif KR",serif;color:#222}
-.duo{display:flex}
-.duo .av{width:44px;height:44px}
-.duo .av+.av{margin-left:-16px;margin-top:14px}
+.duo{position:relative;width:56px;height:62px}
+.duo .av{position:absolute;width:42px;height:42px;left:0;top:0}
+.duo .av+.av{left:14px;top:20px}
+/* 이미지 저장용: ?y=N 이면 N px 아래부터 보여줌 */
+body.cut{overflow:hidden;padding:0}
 /* 기록실 */
 .recs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #141414;background:#fff}
 .recs div{padding:9px 6px 8px;text-align:center;border-right:1px solid #141414;border-bottom:1px solid #141414}
@@ -163,4 +165,5 @@ body{margin:0;background:#cfc8b8;padding:20px 0}
   </div>
   <div class="foot"><span>자료: 골프존 대회 기록 (12월 3일 오후 7시 45분 기준)</span><span>이 기사는 대회 기록으로 만든 유머 기사입니다</span></div>
 </div>
+<script>const y=new URLSearchParams(location.search).get('y');if(y!==null){document.body.classList.add('cut');document.getElementById('paper').style.marginTop=(-+y)+'px';}</script>
 </body></html>
