@@ -59,7 +59,10 @@ h3{font-size:15px;margin:18px 0 6px}
 .up{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px}
 .up small{display:block;color:#777;font-size:11px}
 .rt th[data-s]{cursor:pointer;user-select:none;-webkit-user-select:none}
-.rt th .ar{display:inline-block;font-size:9px;margin-left:2px;color:#ffd84d}
+.rt th .ar{display:inline-flex;flex-direction:column;gap:1px;margin-left:3px;vertical-align:middle}   /* 정렬 가능 표시: 작은 위아래 삼각형, 정렬 중인 방향만 노랗게 */
+.rt th .ar i{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;opacity:.4}
+.rt th .ar i.u{border-bottom:4px solid #fff}.rt th .ar i.d{border-top:4px solid #fff}
+.rt th .ar i.on{opacity:1}.rt th .ar i.u.on{border-bottom-color:#ffd84d}.rt th .ar i.d.on{border-top-color:#ffd84d}
 .av{width:32px;height:32px;border-radius:50%;object-fit:cover;flex:none;cursor:zoom-in;background:#eee;border:1px solid #ddd}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:10;color:#fff;cursor:zoom-out}
 #zoom.on{display:flex}
@@ -455,7 +458,8 @@ function applySort(){
   const idx=players.map((p,i)=>i).sort((a,b)=>{const x=val(a),y=val(b);if(x==null||y==null)return x==null&&y==null?a-b:x==null?1:-1;return (x<y?-1:x>y?1:0)*dir||a-b;});
   for(const i of idx){const r=tb.querySelector(`tr.p[data-i="${i}"]`),d=$('d'+i);if(r)tb.appendChild(r);if(d)tb.appendChild(d);}
   document.querySelectorAll('.rt th[data-s]').forEach(th=>{const a=th.querySelector('.ar');if(a)a.remove();
-    if(th.dataset.s===sortK&&!(sortK==='rank'&&sortD===1))th.insertAdjacentHTML('beforeend',`<span class="ar">${dir>0?'▲':'▼'}</span>`);});
+    const on=th.dataset.s===sortK&&!(sortK==='rank'&&sortD===1),s=document.createElement('span');s.className='ar';
+    s.innerHTML=`<i class="u${on&&dir>0?' on':''}"></i><i class="d${on&&dir<0?' on':''}"></i>`;th.firstChild.after(s);});   // 칸 이름 바로 오른쪽
 }
 document.querySelector('.rt thead').addEventListener('click',e=>{const th=e.target.closest('th[data-s]');if(!th)return;
   const s=th.dataset.s;if(s===sortK)sortD=-sortD;else{sortK=s;sortD=1;}applySort();});
