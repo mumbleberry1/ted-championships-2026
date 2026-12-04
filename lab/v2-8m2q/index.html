@@ -171,7 +171,7 @@ tr.p{cursor:pointer}
 
 <section id="t-rank">
 <div class="twrap" id="twrap"><div class="tw" id="tw"><table class="rt">
-<thead><tr><th class="c1" data-s="rank">순위</th><th class="c2">선수</th><th data-s="nas">나스모</th><th data-s="score">최종</th><th class="mt" data-s="dist">비거리<small>m</small></th><th class="mt" data-s="fir">FIR<small>%</small></th><th class="mt" data-s="gir">GIR<small>%</small></th><th class="mt" data-s="putt">퍼팅</th><th data-s="date">갱신</th></tr></thead>
+<thead><tr><th class="c1" data-s="rank">순위</th><th class="c2">선수</th><th>나스모</th><th data-s="score">최종</th><th class="mt" data-s="dist">비거리<small>m</small></th><th class="mt" data-s="fir">FIR<small>%</small></th><th class="mt" data-s="gir">GIR<small>%</small></th><th class="mt" data-s="putt">퍼팅</th><th data-s="date">갱신</th></tr></thead>
 <tbody id="rank"></tbody>
 </table></div><span class="tw-more" aria-hidden="true">›</span></div>
 </section>
@@ -446,11 +446,11 @@ $('rank').addEventListener('click',e=>{
 });
 
 /* ---------- 순위표 정렬 ---------- */
-// 머리글을 누르면 좋은 쪽부터(점수·퍼팅은 적은 순, 비거리·FIR·GIR·나스모는 많은 순, 갱신은 최근 순), 한 번 더 누르면 반대로
+// 머리글을 누르면 좋은 쪽부터(점수·퍼팅은 적은 순, 비거리·FIR·GIR은 많은 순, 갱신은 최근 순), 한 번 더 누르면 반대로
 // 순위를 누르면 원래 순서. 값이 없는 선수는 항상 맨 아래, 같은 값은 순위 순
 const siOf=p=>(p.sc&&p.sc.scorecardInfo)||{};
 const puttOf=p=>{const hs=(p.sc&&p.sc.scorecardHole)||[];return hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:siOf(p).avgPutting;};
-const SK={rank:[p=>p.rank,1],nas:[p=>p.clips.length,-1],score:[p=>p.score,1],dist:[p=>siOf(p).avgDistance,-1],fir:[p=>siOf(p).onFairway,-1],gir:[p=>siOf(p).onGreen,-1],putt:[puttOf,1],date:[p=>siOf(p).gameDate,-1]};
+const SK={rank:[p=>p.rank,1],score:[p=>p.score,1],dist:[p=>siOf(p).avgDistance,-1],fir:[p=>siOf(p).onFairway,-1],gir:[p=>siOf(p).onGreen,-1],putt:[puttOf,1],date:[p=>siOf(p).gameDate,-1]};
 let sortK='rank',sortD=1;
 function applySort(){
   const tb=$('rank'),[f,best]=SK[sortK],dir=best*sortD;
