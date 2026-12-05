@@ -481,15 +481,15 @@ function diagnose(p,G){
   const hs=HS(p),T=hs.reduce((t,h)=>t+h.score,0),top=hs.filter(h=>h.score>=2).sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.holeNo-b.holeNo),st=top.reduce((t,h)=>t+h.score,0),out=[];
   if(T>0&&top.length&&st>=T*.5)out.push(`${top.map(h=>h.holeNo).join('·')}번 ${top.length}홀에서 +${st}, 나머지 ${hs.length-top.length}홀은 ${sg(T-st)}`);
   const A=(G.teeOK?[['티샷',G.tee],['그린 공략',G.app]]:[['그린까지',G.tee+G.app]]).concat([['퍼팅',G.putt]]).sort((a,b)=>b[1]-a[1]),b=A[0],w=A[A.length-1];
-  if(b[1]>.3)out.push(`필드보다 가장 번 곳은 ${b[0]}(${f1(b[1])}타)`);if(w[1]<-.3)out.push(`가장 잃은 곳은 ${w[0]}(${f1(w[1])}타)`);
-  return out.length?out.join('. ')+'.':'필드 평균과 거의 같은 라운드.';}
+  if(b[1]>.3)out.push(`갤평보다 가장 번 곳은 ${b[0]}(${f1(b[1])}타)`);if(w[1]<-.3)out.push(`가장 잃은 곳은 ${w[0]}(${f1(w[1])}타)`);
+  return out.length?out.join('. ')+'.':'갤평과 거의 같은 라운드.';}
 function extra(p){
   const G=sgOf(p,fieldStats()),rows=(G.teeOK?[['티샷',G.tee],['그린 공략',G.app]]:[['그린까지',G.tee+G.app]]).concat([['퍼팅',G.putt]]),mx=Math.max(3,...rows.map(r=>Math.abs(r[1])));
   const bar=([k,v])=>`<div class="sgb"><span>${k}</span><div class="tr"><i style="${v>=0?'left:50%':'right:50%'};width:${(Math.abs(v)/mx*50).toFixed(1)}%;background:${v>=0?'#1d5fd6':'#d0312d'}"></i></div><b class="${v>=0?'pos':'neg'}">${f1(v)}</b></div>`;
   const i=players.indexOf(p),opts=players.map((q,k)=>q!==p&&HS(q).length?`<option value="${k}">${q.tieCount>1?'T':''}${q.rank} ${esc(q.userNickname)}</option>`:'').join('');
   return `<div class="ax"><h4>라운드 요약</h4><p>${esc(summary(p))}</p></div>`
     +`<div class="ax"><h4>진단</h4><p>${esc(diagnose(p,G))}</p></div>`
-    +`<div class="ax"><h4>필드 대비 타수 이득 <small>참가자 평균보다 번 타수(파랑)·잃은 타수(빨강) · 합계 ${f1(G.total)}</small></h4>${rows.map(bar).join('')}${G.teeOK?'':'<p style="color:#777;font-size:11px">샷 기록을 받는 중이라 티샷은 따로 나누지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'}</div>`
+    +`<div class="ax"><h4>갤평 대비 타수 이득 <small>갤평(참가자 전원 평균)보다 번 타수(파랑)·잃은 타수(빨강) · 합계 ${f1(G.total)}</small></h4>${rows.map(bar).join('')}${G.teeOK?'':'<p style="color:#777;font-size:11px">샷 기록을 받는 중이라 티샷은 따로 나누지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'}</div>`
     +`<div class="ax h2h"><h4>맞대결 <small>같은 홀 스코어로 겨룬 홀 매치</small></h4><select data-h2h="${i}"><option value="">상대 선택</option>${opts}</select><div class="h2r"></div></div>`;}
 function h2h(a,b){
   const B={};HS(b).forEach(h=>B[h.holeNo]=h);let w=0,l=0,d=0;
@@ -509,7 +509,7 @@ function detail(p){
       +`<tr><td>Par</td>${A.map(h=>`<td>${h.basicPar}</td>`).join('')}<td>${sum(A,h=>h.basicPar)}</td></tr>`
       +`<tr><td>스코어</td>${A.map(h=>`<td>${mk(h)}</td>`).join('')}<td>${sg(sum(A,h=>h.score))}</td></tr>`
       +`<tr><td>퍼트</td>${A.map(h=>`<td>${h.puttingCount}</td>`).join('')}<td>${sum(A,h=>h.puttingCount)}</td></tr>`
-      +`<tr><td>필드比</td>${A.map(h=>fdCell(FLD[h.holeNo]?FLD[h.holeNo].sc-h.score:null)).join('')}${fdCell(sum(A,h=>FLD[h.holeNo]?FLD[h.holeNo].sc-h.score:0))}</tr></table>`;};
+      +`<tr><td>갤평比</td>${A.map(h=>fdCell(FLD[h.holeNo]?FLD[h.holeNo].sc-h.score:null)).join('')}${fdCell(sum(A,h=>FLD[h.holeNo]?FLD[h.holeNo].sc-h.score:0))}</tr></table>`;};
   return half(1,9,si.outCourse||'OUT')+half(10,18,si.inCourse||'IN')+`<div class="sct">합계 <b>${sg(sum(hs,h=>h.score))}</b> · 퍼트 ${sum(hs,h=>h.puttingCount)}</div>`+extra(p);
 }
 $('rank').addEventListener('click',e=>{
