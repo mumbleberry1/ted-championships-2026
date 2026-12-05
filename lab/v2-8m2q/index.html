@@ -501,11 +501,8 @@ function extra(p){
 function h2h(a,b){
   const B={};HS(b).forEach(h=>B[h.holeNo]=h);let w=0,l=0,d=0;
   const cells=HS(a).slice().sort((x,y)=>x.holeNo-y.holeNo).map(h=>{const o=B[h.holeNo];if(!o)return'';const c=h.score<o.score?(w++,'w'):h.score>o.score?(l++,'l'):(d++,'');return `<span class="${c}">${h.holeNo}</span>`;}).join('');
-  const sa=a.sc.scorecardInfo,sb=b.sc.scorecardInfo,pt=q=>HS(q).reduce((t,h)=>t+h.puttingCount,0);
-  const row=(k,x,y,up,fmt=v=>v)=>`<tr><td class="${(up?x>y:x<y)?'bt':''}">${fmt(x)}</td><td>${k}</td><td class="${(up?y>x:y<x)?'bt':''}">${fmt(y)}</td></tr>`;
-  return `<div class="hm">${cells}</div><p><b>${esc(a.userNickname)}</b> ${w}승 ${l}패 ${d}무 <span style="color:#777">(파랑 = 이긴 홀, 빨강 = 진 홀)</span></p>`
-    +`<table class="h2t"><tr><td><b>${esc(a.userNickname)}</b></td><td></td><td><b>${esc(b.userNickname)}</b></td></tr>`
-    +row('스코어',a.score,b.score,false,sg)+row('비거리',sa.avgDistance,sb.avgDistance,true,v=>v+'m')+row('FIR',sa.onFairway,sb.onFairway,true,v=>v+'%')+row('GIR',sa.onGreen,sb.onGreen,true,v=>v+'%')+row('퍼트',pt(a),pt(b),false)+`</table>`;}
+  const n=w-l,res=n>0?n+' UP':n<0?(-n)+' DOWN':'AS (무승부)';   // 홀 매치 결론까지만 표시
+  return `<div class="hm">${cells}</div><p><b>${esc(a.userNickname)}</b> <b>${res}</b> · ${w}승 ${l}패 ${d}무 <span style="color:#777">(파랑 = 이긴 홀, 빨강 = 진 홀)</span></p>`;}
 function detail(p){
   if(!p.sc)return '스코어카드를 불러오지 못했습니다.';
   const si=p.sc.scorecardInfo,hs=p.sc.scorecardHole||[];
