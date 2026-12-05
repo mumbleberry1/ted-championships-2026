@@ -120,7 +120,12 @@ tr.p{cursor:pointer}
 .dv{position:sticky;left:10px}
 /* 테스트: 필드 대비 분석 · 요약 · 맞대결 · 뱃지 */
 .bdg{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:9px;font-size:10px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}
-.bdg.hot{background:#ffe9d6;color:#c2410c;border:1px solid #f0b78c}.bdg.new{background:#111;color:#fff}
+.bdg.new{background:#111;color:#fff}
+/* 펼침 표시: 선수 칸 오른쪽 작은 화살표(열리면 위로), 표 위 한 줄 안내 */
+.chv{flex:none;margin-left:auto;width:7px;height:7px;border-right:2px solid #111;border-bottom:2px solid #111;transform:rotate(45deg);transition:transform .15s;opacity:.75}
+tr.open .chv{transform:rotate(-135deg);margin-top:5px}
+.tip{display:flex;align-items:center;gap:9px;font-size:12px;color:#444;margin:0 0 8px;padding:0 4px}
+.tip .chv{margin:-3px 0 0 2px}
 .ax{margin-top:10px;background:#fff;border:1px solid #ddd;padding:9px 10px;font-size:12.5px;line-height:1.6}
 .ax h4{margin:0 0 4px;font-size:12px;font-weight:800}.ax h4 small{font-weight:400;color:#777;margin-left:4px}
 .ax p{margin:0}
@@ -189,6 +194,7 @@ tr.p{cursor:pointer}
 <div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
 
 <section id="t-rank">
+<div class="tip"><i class="chv"></i>선수를 누르면 스코어카드 · 라운드 요약 · 갤평 분석 · 맞대결이 열립니다</div>
 <div class="twrap" id="twrap"><div class="tw" id="tw"><table class="rt">
 <thead><tr><th class="c1" data-s="rank">순위</th><th class="c2">선수</th><th>나스모</th><th data-s="score">최종</th><th class="mt" data-s="dist">비거리<small>m</small></th><th class="mt" data-s="fir">FIR<small>%</small></th><th class="mt" data-s="gir">GIR<small>%</small></th><th class="mt" data-s="putt">퍼팅</th><th data-s="date">갱신</th></tr></thead>
 <tbody id="rank"></tbody>
@@ -352,7 +358,7 @@ function render(s,info,ps,R){
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'',tm=si&&si.gameDate?si.gameDate.slice(11,16):'';   // 베스트 라운드 날짜·시각
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${badges(p)}</div></div></td><td>${nm}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si?`<small class="sd" data-i="${i}">${sdTxt(p)}</small>`:''}${si&&si.maxDistance?sub(si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub(tp):''}</td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${badges(p)}</div><i class="chv" aria-hidden="true"></i></div></td><td>${nm}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si?`<small class="sd" data-i="${i}">${sdTxt(p)}</small>`:''}${si&&si.maxDistance?sub(si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub(tp):''}</td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
   applySort();twEdge();loadShots();
 
@@ -465,7 +471,6 @@ function sgOf(p,F){
 const streakOf=p=>{let best=[0,0],run=0;const hs=HS(p).slice().sort((a,b)=>a.holeNo-b.holeNo);
   hs.forEach(h=>{if(h.score<=-1){run++;if(run>best[0])best=[run,h.holeNo];}else run=0;});return best;};   // [길이, 끝 홀]
 function badges(p){const si=p.sc&&p.sc.scorecardInfo;if(!si)return'';let o='';
-  const [n]=streakOf(p);if(n>=3)o+=`<span class="bdg hot" title="${n}홀 연속 버디">🔥${n}연속</span>`;
   const t=new Date(si.gameDate).getTime();if(isFinite(t)&&Date.now()-t<864e5)o+='<span class="bdg new" title="최근 24시간 안에 기록 갱신">NEW</span>';
   return o;}
 function summary(p){
