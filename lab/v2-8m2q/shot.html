@@ -310,10 +310,10 @@ function renderHeat(){
   const Rm=(ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:60)/7,R2=Rm*Rm;
   // 롱기: 페널티·OB를 뺀 티샷 중 골프존 거리 최장 1명
   const LG=TP.filter(p=>p.pts[1].cat!=='pen'&&p.pts[1].cat!=='ob'&&p.pts[1].d>0).sort((a,b)=>b.pts[1].d-a.pts[1].d)[0];
-  // 화면 범위: 주변에 다른 티샷이 거의 없는 아웃라이어는 빼고 히트맵 주변만 (롱기 지점은 항상 포함)
+  // 화면 범위: 주변에 다른 티샷이 거의 없는 아웃라이어는 빼고 히트맵 주변만 (롱기가 화면 밖이면 가장자리에 붙여 방향 표시)
   const NR=(2.5*Rm)**2,need=Math.max(2,Math.ceil(n*.1));
   let fr0=tee.filter(t=>tee.reduce((c,q)=>c+((q.px[0]-t.px[0])**2+(q.px[1]-t.px[1])**2<=NR?1:0),0)-1>=need);
-  if(fr0.length<3)fr0=tee.slice();if(LG&&!fr0.includes(LG.pts[1]))fr0.push(LG.pts[1]);
+  if(fr0.length<3)fr0=tee.slice();
   const xs=fr0.map(t=>t.px[0]),ys=fr0.map(t=>t.px[1]),mg=Rm*1.3;
   let x0=Math.min(...xs)-mg,y0=Math.min(...ys)-mg,cw=Math.max(...xs)+mg-x0,ch=Math.max(...ys)+mg-y0;
   const ar=W/H;if(cw/ch<ar){const m=ch*ar;x0-=(m-cw)/2;cw=m;}else{const m=cw/ar;y0-=(m-ch)/2;ch=m;}
@@ -346,7 +346,9 @@ function renderHeat(){
   // 점 + 롱기(사진·이름·거리)는 맨 위에. 경계선이 늦게 그려지면 그 위에 한 번 더 그림
   const top=()=>{c.lineWidth=d;c.strokeStyle='#111';
     for(const t of tee){c.fillStyle=CAT[t.cat][0];c.beginPath();c.arc((t.px[0]-x0)*s,(t.px[1]-y0)*s,2.6*d,0,Math.PI*2);c.fill();c.stroke();}
-    if(!LG)return;const t=LG.pts[1],X=(t.px[0]-x0)*s,Y=(t.px[1]-y0)*s,R=9*d;face2(c,[X,Y],LG,CAT[t.cat][0],R);
+    if(!LG)return;const t=LG.pts[1],R=9*d,rx=(t.px[0]-x0)*s,ry=(t.px[1]-y0)*s,X=Math.max(R+5*d,Math.min(W-R-5*d,rx)),Y=Math.max(R+5*d,Math.min(H-R-5*d,ry));
+    if(X!==rx||Y!==ry){const an=Math.atan2(ry-Y,rx-X),ca=Math.cos(an),sa=Math.sin(an),e=R+2.5*d;c.fillStyle='#111';c.beginPath();c.moveTo(X+ca*(e+5*d),Y+sa*(e+5*d));c.lineTo(X+ca*e-sa*4*d,Y+sa*e+ca*4*d);c.lineTo(X+ca*e+sa*4*d,Y+sa*e-ca*4*d);c.closePath();c.fill();}   // 화면 밖 방향 화살표
+    face2(c,[X,Y],LG,CAT[t.cat][0],R);
     const tx=`롱기 ${LG.name} ${Math.round(t.d)}m`;c.save();c.font=`800 ${Math.round(10.5*d)}px "Noto Sans KR",sans-serif`;
     const w=c.measureText(tx).width+10*d,hh=17*d;let bx=X+R+5*d,by=Y-hh/2;if(bx+w>W-3*d)bx=X-R-5*d-w;by=Math.max(3*d,Math.min(H-hh-3*d,by));
     c.fillStyle='#111';c.beginPath();c.roundRect?c.roundRect(bx,by,w,hh,4*d):c.rect(bx,by,w,hh);c.fill();
