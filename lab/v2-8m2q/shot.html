@@ -325,6 +325,16 @@ function renderHeat(){
   for(let i=0;i<fr.length;i++){const f=fr[i];if(f<lo)continue;const q=Math.round(38+(f-lo)/span*217)*4,o=i*4;
     a[o]=LUT[q];a[o+1]=LUT[q+1];a[o+2]=LUT[q+2];a[o+3]=Math.round(LUT[q+3]*.8);}
   gx.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.drawImage(g,0,0,W,H);
+  // 티박스(블랙 티, 샷맵 출발점)에서 150m부터 25m 간격 거리 원. 미터→홀맵 좌표는 샷맵과 같은 환산(TF·보정 배율)
+  {const dg=DIAG.has(hole),[ox,oy,,cs=1]=dg?[0,0,0,1]:ADJ[hole],tb=TEE[hole].black,cx=tb[0]+ox,cy=tb[1]+oy,u=Math.hypot(TF[hole-1][0],TF[hole-1][1])*cs;
+    const lm=Math.max(...tee.map(t=>Math.hypot(t.px[0]-cx,t.px[1]-cy)/u)),mx=tee.reduce((a,t)=>a+t.px[0],0)/n-cx,my=tee.reduce((a,t)=>a+t.px[1],0)/n-cy,ang=Math.atan2(my,mx)+.42;
+    c.save();c.font=`700 ${Math.round(10*d)}px "Noto Sans KR",sans-serif`;c.textAlign='center';c.textBaseline='middle';
+    for(let m=150;m<=lm+25;m+=25){const X=(cx-x0)*s,Y=(cy-y0)*s,R=m*u*s;
+      c.setLineDash([5*d,4*d]);c.lineWidth=2.6*d;c.strokeStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(X,Y,R,0,Math.PI*2);c.stroke();
+      c.lineWidth=1.2*d;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(X,Y,R,0,Math.PI*2);c.stroke();c.setLineDash([]);
+      const lx=X+Math.cos(ang)*R,ly=Y+Math.sin(ang)*R;if(lx<12*d||lx>W-12*d||ly<8*d||ly>H-8*d)continue;
+      c.lineWidth=3*d;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(m+'m',lx,ly);c.fillStyle='#111';c.fillText(m+'m',lx,ly);}
+    c.restore();}
   // 페어웨이(파3은 그린) 경계를 검은 실선으로: 모양을 이 화면 크기로 늘린 뒤 경계 픽셀만 칠함
   const h=hole;getMask(h).then(mk=>{
     if(h!==hole||!mk||hc.width!==W||hc.height!==H)return;const oc=outlineCanvas(mk,h);if(!oc)return;
@@ -353,6 +363,18 @@ function dot(c,p,col,r,square,alpha=1){c.globalAlpha=alpha;
   c.fillStyle=col;c.strokeStyle='#111';c.lineWidth=1.2;c.beginPath();
   if(square)c.rect(p[0]-r,p[1]-r,r*2,r*2);else c.arc(p[0],p[1],r,0,Math.PI*2);
   c.fill();c.stroke();c.globalAlpha=1;}
+// 선수를 골랐을 때(전체 보기 아님) 낙하 지점을 그 선수 프로필 사진으로. 테두리는 도착 지형색
+const AV={};
+function avImg(u){if(noPic.has(u))return null;let a=AV[u];
+  if(!a){a=AV[u]=new Image();a.crossOrigin='anonymous';a.onload=()=>{if(focus.size&&!anim){buildStatic();draw();}};a.src=`https://i.gzcdn.net/nickimage/${u%100}/${u}_N.jpg?c=1`;}
+  return a.complete&&a.naturalWidth?a:null;}
+function face2(c,p,pl,col,r,alpha=1){const im=avImg(pl.userNo);c.globalAlpha=alpha;
+  c.fillStyle='#111';c.beginPath();c.arc(p[0],p[1],r+1.6,0,Math.PI*2);c.fill();
+  c.fillStyle=col;c.beginPath();c.arc(p[0],p[1],r+1,0,Math.PI*2);c.fill();
+  c.save();c.beginPath();c.arc(p[0],p[1],r-.2,0,Math.PI*2);c.clip();
+  if(im)c.drawImage(im,p[0]-r,p[1]-r,r*2,r*2);
+  else{c.fillStyle='#e3ddcf';c.fillRect(p[0]-r,p[1]-r,r*2,r*2);c.fillStyle='#111';c.font=`900 ${r*.8}px "Noto Sans KR",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(initials(pl.name),p[0],p[1]+r*.05);}
+  c.restore();c.globalAlpha=1;}
 // 선 그라데이션용 지형색: 그린 위는 페어웨이와 구분되게 더 밝은 연두, 티샷은 출발도 도착 지형색으로
 const lieC=p=>onGreen(p.g)?'#f4ffd6':CAT[p.cat][0];
 const lie=(p,q)=>lieC(p.cat?p:q);
@@ -367,7 +389,7 @@ function buildStatic(){
     for(let i=1;i<=n;i++)line(bctx,pl.pts[i-1].px,pl.pts[i].px,[lie(pl.pts[i-1],pl.pts[i]),lie(pl.pts[i])],.18);}
   for(const pl of paths){dot(bctx,pl.pts[0].px,'#fff',2.6,true,k>1?.18:1);
     const n=Math.min(k-1,pl.pts.length-1);
-    for(let i=1;i<=n;i++)dot(bctx,pl.pts[i].px,CAT[pl.pts[i].cat][0],2.6,false,.18);}
+    for(let i=1;i<=n;i++)focus.size?face2(bctx,pl.pts[i].px,pl,CAT[pl.pts[i].cat][0],4.6,.55):dot(bctx,pl.pts[i].px,CAT[pl.pts[i].cat][0],2.6,false,.18);}
 }
 // 매 프레임: 정적 레이어 복사 + 지금 순서(k)의 샷만 그림
 // el: 재생 시작 후 지난 시간(ms), 없으면 최종 상태. 샷마다 종류별 시간이 달라 먼저 끝난 공은 먼저 멈춤
@@ -384,14 +406,14 @@ function draw(el){
     const [gp,h]=fly(b,t);return {pl,a,g:[a[0]+(b.px[0]-a[0])*gp,a[1]+(b.px[1]-a[1])*gp],h};});
   for(const o of pos)line(ctx,o.a,o.g,[lie(o.pl.pts[k-1],o.pl.pts[k]),lie(o.pl.pts[k])],1,o.pl.pts[k].px);
   for(const o of pos){
-    if(o.end){dot(ctx,o.g,CAT[o.pl.pts[k].cat][0],3.4);continue;}
+    if(o.end){focus.size?face2(ctx,o.g,o.pl,CAT[o.pl.pts[k].cat][0],6.4):dot(ctx,o.g,CAT[o.pl.pts[k].cat][0],3.4);continue;}
     // 그림자 → 공 (높이만큼 위로 띄우고 크게)
     ctx.globalAlpha=.35;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(o.g[0],o.g[1],2.2,1.3,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
     dot(ctx,[o.g[0],o.g[1]-o.h],'#fff',2.3+o.h*.05);
   }
   if(el!=null){renderNs();return;}
   // 나스모가 있는 샷: 떨어진 자리 오른쪽 위에 검은 재생 표시 (누르면 맵 안에서 영상 재생)
-  for(const o of pos){const n=o.pl.pts[k].nas;if(!n)continue;const x=o.g[0]+6,y=o.g[1]-6;
+  for(const o of pos){const n=o.pl.pts[k].nas;if(!n)continue;const off=focus.size?8.5:6,x=o.g[0]+off,y=o.g[1]-off;
     ctx.lineWidth=1;ctx.strokeStyle='#111';ctx.beginPath();ctx.moveTo(o.g[0]+2,o.g[1]-2);ctx.lineTo(x,y);ctx.stroke();
     ctx.fillStyle='#111';ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,4.6,0,Math.PI*2);ctx.fill();ctx.stroke();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(x-1.4,y-2.3);ctx.lineTo(x+2.4,y);ctx.lineTo(x-1.4,y+2.3);ctx.closePath();ctx.fill();
