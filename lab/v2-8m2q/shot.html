@@ -305,9 +305,9 @@ function renderHeat(){
   const hc=$('heat');if(!hc)return;const tee=allPaths.map(p=>p.pts[1]).filter(Boolean),n=tee.length;if(!n)return;
   const r=hc.getBoundingClientRect();if(!r.width)return;
   const d=Math.min(3,devicePixelRatio||1),W=hc.width=Math.round(r.width*d),H=hc.height=Math.round(r.height*d);
-  // 반경 = 이 홀 티샷 평균거리의 1/7 (홀맵 좌표로 환산)
-  const ds=tee.map(t=>t.d).filter(v=>v>0),avgD=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:200;
-  const Rm=avgD/7*Math.hypot(TF[hole-1][0],TF[hole-1][1])*(ADJ[hole][3]||1),R2=Rm*Rm;
+  // 반경 = 샷맵에 그린 티샷 길이(출발점→첫 낙하 지점, 홀맵 좌표) 평균의 1/7. 골프존 거리값은 쓰지 않음
+  const ls=allPaths.filter(p=>p.pts[1]).map(p=>Math.hypot(p.pts[1].px[0]-p.pts[0].px[0],p.pts[1].px[1]-p.pts[0].px[1])).filter(v=>v>0);
+  const Rm=(ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:60)/7,R2=Rm*Rm;
   const xs=tee.map(t=>t.px[0]),ys=tee.map(t=>t.px[1]);
   let x0=Math.min(...xs)-Rm,y0=Math.min(...ys)-Rm,cw=Math.max(...xs)+Rm-x0,ch=Math.max(...ys)+Rm-y0;
   const ar=W/H;if(cw/ch<ar){const m=ch*ar;x0-=(m-cw)/2;cw=m;}else{const m=cw/ar;y0-=(m-ch)/2;ch=m;}
