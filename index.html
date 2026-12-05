@@ -117,6 +117,32 @@ tr.p{cursor:pointer}
 .sk.d{background:#111;color:#fff}
 .sct{font-size:13px;text-align:right;padding:2px 2px 0}
 .dv{position:sticky;left:10px}
+/* 테스트: 필드 대비 분석 · 요약 · 맞대결 · 뱃지 */
+.bdg{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:9px;font-size:10px;font-weight:700;line-height:1.5;vertical-align:1px;white-space:nowrap}
+.bdg.new{background:#111;color:#fff}
+/* 펼침 표시: 선수 칸 오른쪽 작은 화살표(열리면 위로), 표 위 한 줄 안내 */
+.chv{flex:none;margin-left:auto;width:7px;height:7px;border-right:2px solid #111;border-bottom:2px solid #111;transform:rotate(45deg);transition:transform .15s;opacity:.75}
+tr.open .chv{transform:rotate(-135deg)}
+.rt .c2 .chv{position:absolute;right:7px;bottom:9px;margin:0;width:6px;height:6px}   /* 이름이 길어도 밀리지 않게 칸 오른쪽 아래 구석에 */
+.rt tr.open .c2 .chv{bottom:5px}
+.tip{display:flex;align-items:center;gap:9px;font-size:12px;color:#444;margin:0 0 8px;padding:0 4px}
+.tip .chv{margin:-3px 0 0 2px}
+.ax{margin-top:10px;background:#fff;border:1px solid #ddd;padding:9px 10px;font-size:12.5px;line-height:1.6}
+.ax h4{margin:0 0 4px;font-size:12px;font-weight:800}.ax h4 small{font-weight:400;color:#777;margin-left:4px}
+.ax p{margin:0}
+.sgb{display:grid;grid-template-columns:4.6em 1fr 3.6em;align-items:center;gap:6px;margin:3px 0}
+.sgb .tr{position:relative;height:14px;background:#f1f1f1}
+.sgb .tr::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid #111}
+.sgb .tr i{position:absolute;top:0;bottom:0}
+.sgb b{text-align:right;font-variant-numeric:tabular-nums}
+.pos{color:#1d5fd6}.neg{color:#d0312d}
+.sc td.fd{font-size:10.5px;font-variant-numeric:tabular-nums}
+.h2h select{font:inherit;padding:3px 4px;border:1px solid #111;border-radius:4px;background:#fff;max-width:100%}
+.hm{display:grid;grid-template-columns:repeat(18,1fr);gap:1px;margin:7px 0 5px}
+.hm span{font-size:9.5px;text-align:center;padding:3px 0;background:#e9e9e9;color:#555}
+.hm .w{background:#1d5fd6;color:#fff}.hm .l{background:#d0312d;color:#fff}
+.h2t{width:100%;border-collapse:collapse;font-size:12px}.h2t td{padding:3px 4px;border-top:1px solid #eee;text-align:center}.h2t td:nth-child(2){color:#777;font-size:11px}
+.h2t .bt{font-weight:800}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .list div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #eee}
 .list span{display:inline-flex;align-items:center;gap:6px;min-width:0}
@@ -169,6 +195,7 @@ tr.p{cursor:pointer}
 <div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
 
 <section id="t-rank">
+<div class="tip"><i class="chv"></i>선수를 누르면 스코어카드 · 라운드 요약 · 갤평 분석 · 맞대결이 열립니다</div>
 <div class="twrap" id="twrap"><div class="tw" id="tw"><table class="rt">
 <thead><tr><th class="c1" data-s="rank">순위</th><th class="c2">선수</th><th>나스모</th><th data-s="score">최종</th><th class="mt" data-s="dist">비거리<small>m</small></th><th class="mt" data-s="fir">FIR<small>%</small></th><th class="mt" data-s="gir">GIR<small>%</small></th><th class="mt" data-s="putt">퍼팅</th><th data-s="date">갱신</th></tr></thead>
 <tbody id="rank"></tbody>
@@ -332,7 +359,7 @@ function render(s,info,ps,R){
     const putt=hs.length?hs.reduce((a,h)=>a+h.puttingCount,0)/hs.length:(si&&si.avgPutting); // 골프존 값은 소수 1자리라 홀별 퍼트로 직접 계산
     const day=si&&si.gameDate?si.gameDate.slice(5,10).replace('-','/'):'',tm=si&&si.gameDate?si.gameDate.slice(11,16):'';   // 베스트 라운드 날짜·시각
     const nm=p.clips.length&&p.first?`<button class="nb" data-v="${i}">▶ ${p.clips.length}</button>`:'-';
-    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b></div></div></td><td>${nm}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si?`<small class="sd" data-i="${i}">${sdTxt(p)}</small>`:''}${si&&si.maxDistance?sub(si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub(tp):''}</td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
+    return `<tr class="p${i%2?' z':''}" data-i="${i}"><td class="c1"><span class="rkb${p.rank<=3?' r'+p.rank:''}">${p.tieCount>1?'T':''}${p.rank}</span></td><td class="c2 nm"><div class="nmw"><img class="av" alt="" src="${av(p.userNo)}" data-z="${i}" onerror="this.style.visibility='hidden'"><div><b>${esc(p.userNickname)}</b>${badges(p)}</div><i class="chv" aria-hidden="true"></i></div></td><td>${nm}</td><td><span class="scv">${esc(sg(p.score))}</span></td><td class="mt"${shade(i,0)}>${f(si&&si.avgDistance,'',1)}${si?`<small class="sd" data-i="${i}">${sdTxt(p)}</small>`:''}${si&&si.maxDistance?sub(si.maxDistance):''}</td><td class="mt"${shade(i,1)}>${f(si&&si.onFairway,'',1)}${fh!=null&&fo?sub(fh+'/'+fo):''}</td><td class="mt"${shade(i,2)}>${f(si&&si.onGreen,'',1)}${gh!=null&&hs.length?sub(gh+'/'+hs.length):''}</td><td class="mt"${shade(i,3)}>${f(putt,'',2)}${hs.length?sub(tp):''}</td><td class="up">${day?`${day}<small>${tm}</small>`:'-'}</td></tr><tr class="detail" id="d${i}" hidden><td colspan="9"></td></tr>`;
   }).join('');
   applySort();twEdge();loadShots();
 
@@ -422,17 +449,74 @@ function openTab(t){
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)openTab(b.dataset.t);});
 
 const loc=s=>{const m=String(s||'').match(/^\[(서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)?([^\]]*)\]\s*(.*)$/);return m?[m[1],m[2],m[3]].filter(Boolean).join(' '):String(s||'');};
+/* ---------- 테스트: 필드 대비 타수 이득 · 요약 · 진단 · 맞대결 · 뱃지 ---------- */
+const HS=p=>(p.sc&&p.sc.scorecardHole)||[];
+const f1=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const fdCell=v=>v==null?'<td class="fd">-</td>':`<td class="fd ${v>=.05?'pos':v<=-.05?'neg':''}">${f1(v)}</td>`;
+const tcat=g=>/페어웨이/.test(g)?'fw':/러프/.test(g)?'rough':/벙커/.test(g)?'bunker':/그린|홀인|에이프런|프린지/.test(g)?'green':'pen';
+// 홀별 필드 평균(스코어·퍼트) + 파4·5는 티샷이 떨어진 지형별 평균 스코어(3명 이상일 때)
+function fieldStats(){
+  const F={};for(let h=1;h<=18;h++){const v=players.map(p=>HS(p).find(x=>x.holeNo===h)).filter(Boolean);if(!v.length)continue;
+    const m=f=>v.reduce((a,x)=>a+f(x),0)/v.length;F[h]={par:v[0].basicPar,sc:m(x=>x.score),pt:m(x=>x.puttingCount),cat:{}};
+    if(!shotStore||F[h].par<4)continue;const g={};
+    for(const p of players){const R=shotStore.rounds[rk(p)],x=HS(p).find(q=>q.holeNo===h);if(!R||!R[h]||!R[h][0]||!x)continue;const c=tcat(R[h][0].g);(g[c]=g[c]||[]).push(x.score);}
+    for(const c in g)if(g[c].length>=3)F[h].cat[c]=g[c].reduce((a,b)=>a+b,0)/g[c].length;}
+  return F;}
+// 필드보다 번 타수(+)·잃은 타수(−). 퍼팅 = 필드 평균 퍼트 − 내 퍼트, 티샷 = 내 티샷이 떨어진 지형의 평균 스코어가 필드 평균보다 좋은 만큼, 그린 공략 = 나머지
+function sgOf(p,F){
+  const R=shotStore&&shotStore.rounds[rk(p)];let tee=0,app=0,putt=0,teeOK=!!R;
+  for(const x of HS(p)){const f=F[x.holeNo];if(!f)continue;const tot=f.sc-x.score,pu=f.pt-x.puttingCount;let t=0;
+    if(f.par>=4){const s=R&&R[x.holeNo]&&R[x.holeNo][0];if(!s)teeOK=false;else{const ca=f.cat[tcat(s.g)];if(ca!=null)t=f.sc-ca;}}
+    tee+=t;putt+=pu;app+=tot-pu-t;}
+  return {tee,app,putt,total:tee+app+putt,teeOK};}
+const streakOf=p=>{let best=[0,0],run=0;const hs=HS(p).slice().sort((a,b)=>a.holeNo-b.holeNo);
+  hs.forEach(h=>{if(h.score<=-1){run++;if(run>best[0])best=[run,h.holeNo];}else run=0;});return best;};   // [길이, 끝 홀]
+function badges(p){const si=p.sc&&p.sc.scorecardInfo;if(!si)return'';let o='';
+  const t=new Date(si.gameDate).getTime();if(isFinite(t)&&Date.now()-t<864e5)o+='<span class="bdg new" title="최근 24시간 안에 기록 갱신">NEW</span>';
+  return o;}
+function summary(p){
+  const hs=HS(p),S=(a,z)=>hs.filter(h=>h.holeNo>=a&&h.holeNo<=z).reduce((t,h)=>t+h.score,0),fr=S(1,9),bk=S(10,18),out=[];
+  out.push(`전반 ${sg(fr)}, 후반 ${sg(bk)}${bk-fr>=4?'로 후반에 무너졌다':fr-bk>=4?'로 후반에 만회했다':''}`);
+  const [n,e]=streakOf(p);if(n>=3)out.push(`${e-n+1}~${e}번 ${n}연속 버디`);
+  else{const b=hs.filter(h=>h.score<=-1).length;if(b)out.push(`버디 ${b}개`);}
+  const w=hs.slice().sort((a,b)=>b.score-a.score)[0];if(w&&w.score>=3)out.push(`${w.holeNo}번 홀 ${w.score===3?'트리플':'+'+w.score}가 가장 아팠다`);
+  const pt=q=>HS(q).reduce((t,h)=>t+h.puttingCount,0),mine=pt(p),all=players.filter(q=>HS(q).length).map(pt);
+  if(mine===Math.min(...all))out.push(`퍼트 ${mine}개는 대회 최소`);else if(mine===Math.max(...all))out.push(`퍼트 ${mine}개는 대회 최다`);
+  return out.join('. ')+'.';}
+function diagnose(p,G){
+  const hs=HS(p),T=hs.reduce((t,h)=>t+h.score,0),top=hs.filter(h=>h.score>=2).sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.holeNo-b.holeNo),st=top.reduce((t,h)=>t+h.score,0),out=[];
+  if(T>0&&top.length&&st>=T*.5)out.push(`${top.map(h=>h.holeNo).join('·')}번 ${top.length}홀에서 +${st}, 나머지 ${hs.length-top.length}홀은 ${sg(T-st)}`);
+  const A=(G.teeOK?[['티샷',G.tee],['그린 공략',G.app]]:[['그린까지',G.tee+G.app]]).concat([['퍼팅',G.putt]]).sort((a,b)=>b[1]-a[1]),b=A[0],w=A[A.length-1];
+  if(b[1]>.3)out.push(`갤평보다 가장 번 곳은 ${b[0]}(${f1(b[1])}타)`);if(w[1]<-.3)out.push(`가장 잃은 곳은 ${w[0]}(${f1(w[1])}타)`);
+  return out.length?out.join('. ')+'.':'갤평과 거의 같은 라운드.';}
+function extra(p){
+  const G=sgOf(p,fieldStats()),rows=(G.teeOK?[['티샷',G.tee],['그린 공략',G.app]]:[['그린까지',G.tee+G.app]]).concat([['퍼팅',G.putt]]),mx=Math.max(3,...rows.map(r=>Math.abs(r[1])));
+  const bar=([k,v])=>`<div class="sgb"><span>${k}</span><div class="tr"><i style="${v>=0?'left:50%':'right:50%'};width:${(Math.abs(v)/mx*50).toFixed(1)}%;background:${v>=0?'#1d5fd6':'#d0312d'}"></i></div><b class="${v>=0?'pos':'neg'}">${f1(v)}</b></div>`;
+  const i=players.indexOf(p),opts=players.map((q,k)=>q!==p&&HS(q).length?`<option value="${k}">${q.tieCount>1?'T':''}${q.rank} ${esc(q.userNickname)}</option>`:'').join('');
+  return `<div class="ax"><h4>라운드 요약</h4><p>${esc(summary(p))}</p></div>`
+    +`<div class="ax"><h4>진단</h4><p>${esc(diagnose(p,G))}</p></div>`
+    +`<div class="ax"><h4>갤평 대비 타수 이득 <small>갤평(참가자 전원 평균)보다 번 타수(파랑)·잃은 타수(빨강) · 합계 ${f1(G.total)}</small></h4>${rows.map(bar).join('')}${G.teeOK?'':'<p style="color:#777;font-size:11px">샷 기록을 받는 중이라 티샷은 따로 나누지 못했습니다. 잠시 뒤 다시 열어 주세요.</p>'}</div>`
+    +`<div class="ax h2h"><h4>맞대결 <small>같은 홀 스코어로 겨룬 홀 매치</small></h4><select data-h2h="${i}"><option value="">상대 선택</option>${opts}</select><div class="h2r"></div></div>`;}
+function h2h(a,b){
+  const B={};HS(b).forEach(h=>B[h.holeNo]=h);let w=0,l=0,d=0;
+  const cells=HS(a).slice().sort((x,y)=>x.holeNo-y.holeNo).map(h=>{const o=B[h.holeNo];if(!o)return'';const c=h.score<o.score?(w++,'w'):h.score>o.score?(l++,'l'):(d++,'');return `<span class="${c}">${h.holeNo}</span>`;}).join('');
+  const sa=a.sc.scorecardInfo,sb=b.sc.scorecardInfo,pt=q=>HS(q).reduce((t,h)=>t+h.puttingCount,0);
+  const row=(k,x,y,up,fmt=v=>v)=>`<tr><td class="${(up?x>y:x<y)?'bt':''}">${fmt(x)}</td><td>${k}</td><td class="${(up?y>x:y<x)?'bt':''}">${fmt(y)}</td></tr>`;
+  return `<div class="hm">${cells}</div><p><b>${esc(a.userNickname)}</b> ${w}승 ${l}패 ${d}무 <span style="color:#777">(파랑 = 이긴 홀, 빨강 = 진 홀)</span></p>`
+    +`<table class="h2t"><tr><td><b>${esc(a.userNickname)}</b></td><td></td><td><b>${esc(b.userNickname)}</b></td></tr>`
+    +row('스코어',a.score,b.score,false,sg)+row('비거리',sa.avgDistance,sb.avgDistance,true,v=>v+'m')+row('FIR',sa.onFairway,sb.onFairway,true,v=>v+'%')+row('GIR',sa.onGreen,sb.onGreen,true,v=>v+'%')+row('퍼트',pt(a),pt(b),false)+`</table>`;}
 function detail(p){
   if(!p.sc)return '스코어카드를 불러오지 못했습니다.';
   const si=p.sc.scorecardInfo,hs=p.sc.scorecardHole||[];
-  const sum=(a,f)=>a.reduce((t,h)=>t+f(h),0);
+  const sum=(a,f)=>a.reduce((t,h)=>t+f(h),0),FLD=fieldStats();
   const mk=h=>{const v=h.score,c=v<=-2?'e':v===-1?'b':v===1?'o':v>=2?'d':'';return `<span class="sk ${c}">${sg(v)}</span>`;};
   const half=(a,z,name)=>{const A=hs.filter(h=>h.holeNo>=a&&h.holeNo<=z);if(!A.length)return '';
     return `<table class="sc"><tr><th>${esc(name)}</th>${A.map(h=>`<th>${h.holeNo-a+1}</th>`).join('')}<th>계</th></tr>`
       +`<tr><td>Par</td>${A.map(h=>`<td>${h.basicPar}</td>`).join('')}<td>${sum(A,h=>h.basicPar)}</td></tr>`
       +`<tr><td>스코어</td>${A.map(h=>`<td>${mk(h)}</td>`).join('')}<td>${sg(sum(A,h=>h.score))}</td></tr>`
-      +`<tr><td>퍼트</td>${A.map(h=>`<td>${h.puttingCount}</td>`).join('')}<td>${sum(A,h=>h.puttingCount)}</td></tr></table>`;};
-  return half(1,9,si.outCourse||'OUT')+half(10,18,si.inCourse||'IN')+`<div class="sct">합계 <b>${sg(sum(hs,h=>h.score))}</b> · 퍼트 ${sum(hs,h=>h.puttingCount)}</div>`;
+      +`<tr><td>퍼트</td>${A.map(h=>`<td>${h.puttingCount}</td>`).join('')}<td>${sum(A,h=>h.puttingCount)}</td></tr>`
+      +`<tr><td>갤평比</td>${A.map(h=>fdCell(FLD[h.holeNo]?FLD[h.holeNo].sc-h.score:null)).join('')}${fdCell(sum(A,h=>FLD[h.holeNo]?FLD[h.holeNo].sc-h.score:0))}</tr></table>`;};
+  return half(1,9,si.outCourse||'OUT')+half(10,18,si.inCourse||'IN')+`<div class="sct">합계 <b>${sg(sum(hs,h=>h.score))}</b> · 퍼트 ${sum(hs,h=>h.puttingCount)}</div>`+extra(p);
 }
 $('rank').addEventListener('click',e=>{
   const im=e.target.closest('img[data-z]');
@@ -443,6 +527,9 @@ $('rank').addEventListener('click',e=>{
   const i=+tr.dataset.i,d=$('d'+i);
   if(d.hidden){d.firstElementChild.innerHTML='<div class="dv">'+detail(players[i])+'</div>';d.hidden=false;const tw=document.querySelector('.tw');d.querySelector('.dv').style.width=(tw.clientWidth-22)+'px';}else d.hidden=true;tr.classList.toggle('open',!d.hidden);
 });
+
+$('rank').addEventListener('change',e=>{const s=e.target.closest('select[data-h2h]');if(!s)return;
+  const a=players[+s.dataset.h2h],b=players[+s.value],box=s.parentNode.querySelector('.h2r');box.innerHTML=a&&b&&s.value!==''?h2h(a,b):'';});
 
 /* ---------- 순위표 정렬 ---------- */
 // 머리글을 누르면 좋은 쪽부터(점수·퍼팅은 적은 순, 비거리·FIR·GIR은 많은 순, 갱신은 최근 순), 한 번 더 누르면 반대로
