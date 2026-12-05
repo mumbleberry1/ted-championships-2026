@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주간 갤존 제2호 예시판</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#cfc8b8;padding:20px 0}
+#paper{width:540px;margin:0 auto;background:#f6f1e4;color:#141414;font:14px/1.62 "Noto Sans KR",sans-serif;padding:20px 22px 18px;position:relative}
+.red{color:#d0181f}
+/* 제호 */
+.mast{border-bottom:4px double #141414;padding-bottom:8px;text-align:center}
+.mast .top{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:.02em;color:#444;border-bottom:1px solid #141414;padding-bottom:5px;margin-bottom:6px}
+.mast h1{margin:0;font:400 64px/1 "Black Han Sans",sans-serif;letter-spacing:-.02em}
+.mast h1 i{font-style:normal;color:#d0181f}
+.mast .sub{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font-size:11px;font-weight:700}
+.mast .sub span:nth-child(2){background:#d0181f;color:#fff;padding:1px 8px;border-radius:2px}
+/* 1면 */
+.kick{display:inline-block;background:#141414;color:#ffd84a;font:700 12px/1 "Noto Sans KR";padding:5px 8px;margin:14px 0 6px}
+.head{font:400 46px/1.08 "Black Han Sans",sans-serif;margin:0;letter-spacing:-.02em}
+.head em{font-style:normal;color:#d0181f}
+.dek{font:700 17px/1.4 "Noto Serif KR",serif;margin:8px 0 12px;color:#222}
+.lead{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+.lead figure{margin:0}
+.lead img{width:200px;height:200px;object-fit:cover;display:block;border:3px solid #141414;filter:contrast(1.05)}
+.lead figcaption{font-size:10.5px;color:#555;margin-top:4px;line-height:1.4}
+.lead p{margin:0;font:500 14px/1.7 "Noto Serif KR",serif;text-align:justify}
+.lead p::first-letter{font:900 34px/1 "Noto Serif KR";float:left;margin:3px 6px 0 0;color:#d0181f}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);margin:14px 0 4px;border:2px solid #141414;background:#fff}
+.facts div{text-align:center;padding:7px 2px 6px}
+.facts div+div{border-left:1px solid #141414}
+.facts b{display:block;font:400 22px/1.1 "Black Han Sans";color:#d0181f}
+.facts span{font-size:10.5px;font-weight:700}
+/* 섹션 제목 */
+.sec{display:flex;align-items:center;gap:8px;margin:20px 0 10px}
+.sec h2{margin:0;font:400 24px/1 "Black Han Sans";white-space:nowrap}
+.sec::after{content:'';flex:1;border-top:3px solid #141414}
+.sec .tag{background:#d0181f;color:#fff;font:700 11px/1 "Noto Sans KR";padding:4px 6px;white-space:nowrap}
+/* 톱3 */
+.podium{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc{background:#fff;border:2px solid #141414;padding:10px;display:grid;grid-template-columns:56px 1fr;gap:9px;align-items:start}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #141414;background:#e3ddcf;display:flex;align-items:center;justify-content:center;font:900 16px/1 "Noto Sans KR";letter-spacing:-.04em}
+.pc .rk{font:400 13px/1 "Black Han Sans";color:#d0181f}
+.pc .nm{font:900 15px/1.25 "Noto Sans KR";margin:2px 0 1px}
+.pc .nm small{font:400 16px "Black Han Sans";margin-left:4px}
+.pc h3{margin:3px 0 4px;font:900 14px/1.3 "Noto Serif KR",serif;color:#d0181f}
+.pc p{margin:0;font-size:12px;line-height:1.55;color:#222}
+/* 코스 고발 */
+.holes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hc{border:2px solid #141414;background:#fff;display:grid;grid-template-columns:74px 1fr;min-height:150px}
+.hc img{width:74px;height:100%;object-fit:cover;object-position:center top;border-right:2px solid #141414;display:block;background:#2b5e2b}
+.hc .bd{padding:8px 9px}
+.hc .tg{font:700 10.5px/1 "Noto Sans KR";background:#141414;color:#fff;display:inline-block;padding:3px 5px}
+.hc .tg.good{background:#1f6fd1}
+.hc h3{margin:6px 0 4px;font:400 17px/1.15 "Black Han Sans"}
+.hc .big{font:400 26px/1 "Black Han Sans";color:#d0181f}
+.hc .big.good{color:#1f6fd1}
+.hc p{margin:4px 0 0;font-size:11.5px;line-height:1.5;color:#222}
+.note{font:500 12px/1.55 "Noto Serif KR",serif;margin:9px 0 0;padding:7px 10px;border-left:4px solid #d0181f;background:#efe8d6}
+/* 선수 고로시 */
+.roast{border-top:2px solid #141414}
+.rr{display:grid;grid-template-columns:56px 1fr;gap:11px;padding:11px 0;border-bottom:1px dashed #8a8270}
+.rr .who{font:900 13px/1 "Noto Sans KR";color:#555}
+.rr .who b{color:#141414;font-size:14px}
+.rr h3{margin:4px 0 3px;font:400 21px/1.15 "Black Han Sans"}
+.rr h3 em{font-style:normal;color:#d0181f}
+.rr p{margin:0;font:500 12.5px/1.6 "Noto Serif KR",serif;color:#222}
+.duo{position:relative;width:56px;height:62px}
+.duo .av{position:absolute;width:42px;height:42px;left:0;top:0}
+.duo .av+.av{left:14px;top:20px}
+/* 이미지 저장용: ?y=N 이면 N px 아래부터 보여줌 */
+body.cut{overflow:hidden;padding:0}
+/* 기록실 */
+.recs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid #141414;background:#fff}
+.recs div{padding:9px 6px 8px;text-align:center;border-right:1px solid #141414;border-bottom:1px solid #141414}
+.recs div:nth-child(3n){border-right:0}
+.recs div:nth-child(n+4){border-bottom:0}
+.recs span{display:block;font-size:10.5px;font-weight:700;color:#555}
+.recs b{display:block;font:400 25px/1.15 "Black Han Sans";color:#d0181f;margin:2px 0}
+.recs i{font-style:normal;font-size:11.5px;font-weight:700}
+/* 광고 */
+.ads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.ad{border:2px dashed #141414;padding:9px 10px;text-align:center;background:#fffbe6}
+.ad small{display:block;font-size:9.5px;color:#666;letter-spacing:.1em}
+.ad b{display:block;font:400 19px/1.2 "Black Han Sans";margin:3px 0}
+.ad.blue{background:#eaf2ff}
+.ad p{margin:0;font-size:11px;line-height:1.45}
+.foot{margin-top:14px;border-top:3px double #141414;padding-top:6px;font-size:10px;color:#555;display:flex;justify-content:space-between;gap:10px}
+
+/* 타임라인 */
+.tl{border-left:3px solid #141414;margin-left:8px;padding-left:16px}
+.day{position:relative;margin-bottom:12px}
+.day::before{content:'';position:absolute;left:-24px;top:3px;width:13px;height:13px;border-radius:50%;background:#d0181f;border:2px solid #141414}
+.day h4{margin:0 0 4px;font:400 18px/1.2 "Black Han Sans"}
+.day h4 small{font:700 11px "Noto Sans KR";background:#141414;color:#fff;padding:2px 6px;margin-left:6px;vertical-align:3px}
+.day ul{margin:0;padding:0;list-style:none}
+.day li{font:500 12.5px/1.6 "Noto Serif KR",serif;padding-left:46px;position:relative}
+.day li b.t{position:absolute;left:0;font:700 11.5px/1.9 "Noto Sans KR";color:#d0181f}
+.box{background:#141414;color:#f6f1e4;padding:10px 12px;margin-top:6px;font:500 12.5px/1.6 "Noto Serif KR",serif}
+.box b{color:#ffd84a}
+.pod4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gal{border-top:2px solid #141414}
+.gr{display:grid;grid-template-columns:112px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed #8a8270}
+.gr b{font:900 12.5px/1.4 "Noto Sans KR"}
+.gr b small{display:block;font:500 10.5px "Noto Sans KR";color:#666}
+.gr p{margin:0;font:500 12.5px/1.6 "Noto Serif KR",serif}
+.stamp{position:absolute;top:96px;right:18px;transform:rotate(8deg);border:3px solid #d0181f;color:#d0181f;font:400 18px/1 "Black Han Sans";padding:5px 8px;opacity:.85}
+</style></head>
+<body>
+<div id="paper">
+  <div class="stamp">예시판</div>
+  <header class="mast">
+    <div class="top"><span>2026년 12월 5일 토요일</span><span>디씨 골미갤 테드배 전문지</span><span>제2호 · 1주차</span></div>
+    <h1>주간<i>갤존</i></h1>
+    <div class="sub"><span>WEEKLY GALL-ZON</span><span>테드배 1주차 결산 (12.1~12.5)</span><span>37명 · 61라운드</span></div>
+  </header>
+
+  <div class="kick">[1면] 선두 교체 93분</div>
+  <h2 class="head">-2의 시대 끝,<br><em>선두가 스스로 -6을 썼다</em></h2>
+  <p class="dek">12/3 밤 부대v(현 데이데이v) -5로 첫 선두 교체… 93분 뒤 얼로이개츠비가 4연속 버디로 탈환</p>
+  <div class="lead">
+    <figure><img src="https://i.gzcdn.net/nickimage/83/1964683_O.jpg" alt=""><figcaption>▲ 네 번째 라운드에서 자신의 기록을 4타 줄인 얼로이개츠비</figcaption></figure>
+    <p>12월 3일 밤 8시 55분, 부산 우동에서 처음 대회에 나선 부대v가 -5를 적어 냈다. 사흘 동안 아무도 넘지 못한 얼로이개츠비의 -2가 처음으로 밀려난 순간이다. 선두 교체는 오래가지 않았다. 1시간 33분 뒤 얼로이개츠비가 네 번째 라운드에서 10번부터 13번까지 네 홀 연속 버디를 잡으며 -6으로 돌아왔다. 퍼트는 25개, 3퍼트는 하나도 없었다. 이후 8명이 새로 합류했지만 언더파는 여전히 이 두 사람뿐이다.</p>
+  </div>
+  <div class="facts">
+    <div><b>-6</b><span>스코어</span></div>
+    <div><b>8</b><span>버디</span></div>
+    <div><b>4연속</b><span>10~13번 버디</span></div>
+    <div><b>25</b><span>퍼트</span></div>
+    <div><b>83.3%</b><span>그린 적중</span></div>
+  </div>
+
+  <div class="sec"><h2>닷새 타임라인</h2><span class="tag">1주차 흐름</span></div>
+  <div class="tl">
+    <div class="day"><h4>12/1 (화)~12/2 (수)<small>톱3 형성</small></h4><ul>
+      <li><b class="t">12/1</b>얼로이개츠비 -2, 상현프 이븐, 탱크맨입니다 +1. 톱3가 첫날 밤에 정해졌다</li>
+      <li><b class="t">12/2</b>당진외다리·엄뚱현·짤순·벤프82가 +7~+8로 중위권을 만들었다</li></ul></div>
+    <div class="day"><h4>12/3 (목) 밤<small>선두 교체</small></h4><ul>
+      <li><b class="t">20:55</b>부대v 첫 라운드 -5. 대회 첫 선두 교체</li>
+      <li><b class="t">21:15</b>살살톡톡멀리 합류. 평균 비거리 299m로 단숨에 장타 1위</li>
+      <li><b class="t">21:28</b>벤프82 +8→+5, 6위로 상승</li>
+      <li><b class="t">22:28</b>얼로이개츠비 -6. 상현프는 2위에서 3위로, 탱크맨입니다는 4위로 밀렸다</li></ul></div>
+    <div class="day"><h4>12/4 (금)<small>신규 6명</small></h4><ul>
+      <li><b class="t">01:38</b>숏신사 +6 합류, 9번 홀 그린 밖에서 바로 넣은 버디</li>
+      <li><b class="t">09:19</b>diiablo +11→+6. 1번 홀 그린 밖 홀인 버디로 공동 7위</li>
+      <li><b class="t">15:01</b>툭쳐도간다고 첫 라운드 +3, 곧바로 5위</li>
+      <li><b class="t">16:28</b>밤대장 +24로 합류, 같은 날 밤 22:10 +21로 3타 단축</li>
+      <li><b class="t">하루 종일</b>탱크맨입니다·짤순은 세 번째 라운드를 쳤지만 갱신 실패</li></ul></div>
+    <div class="day"><h4>12/5 (토) 오전<small>신규 2명</small></h4><ul>
+      <li><b class="t">10:46</b>발라신 +7(공동 11위). 6번 파5 그린 밖 홀인 버디</li>
+      <li><b class="t">11:29</b>토전사 +33으로 합류</li></ul></div>
+  </div>
+  <div class="box">요약: <b>언더파는 닷새째 두 명</b>. 첫 주의 승부는 사실상 12/3 밤 93분 사이에 났다. 12/3 밤 이후 새로 들어온 11명 가운데 톱5에 든 사람은 데이데이v와 툭쳐도간다고 둘이다.</div>
+
+  <div class="sec"><h2>추격자들</h2><span class="tag">2위~5위</span></div>
+  <div class="pod4">
+    <div class="pc"><img class="av" src="https://i.gzcdn.net/nickimage/13/1784413_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>데이</div>'">
+      <div><div class="rk">2위</div><div class="nm">데이데이v<small>-5</small></div><h3>한 번 치고 2위</h3><p>단 한 라운드로 2위. 페어웨이는 14번 중 6번(42.9%)만 지켰는데 그린 적중은 83.3%로 선두와 같다. 다들 무서워하는 3번 파3에서 버디를 잡았다. 대회 기간 중 닉네임을 부대v에서 바꿨다.</p></div></div>
+    <div class="pc"><img class="av" src="https://i.gzcdn.net/nickimage/2/5362702_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>상현</div>'">
+      <div><div class="rk">3위</div><div class="nm">상현프<small>E</small></div><h3>더블 없는 이븐</h3><p>더블보기 0, 페널티 0, 퍼트 27. 12/3 밤 두 사람에게 밀려 3위가 된 직후 갤에 "저는 살려주세요", "3등 푸근"이라고 남겼다.</p></div></div>
+    <div class="pc"><img class="av" src="https://i.gzcdn.net/nickimage/84/2961284_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>탱크</div>'">
+      <div><div class="rk">4위</div><div class="nm">탱크맨입니다<small>+1</small></div><h3>칩인 두 방, 갱신은 아직</h3><p>러프와 에이프런에서 칩인 버디 두 개, 퍼트 26. 하지만 15번 트리플과 16번 더블이 발목을 잡았다. 세 번째 라운드에서도 첫날 기록을 넘지 못했다.</p></div></div>
+    <div class="pc"><img class="av" src="https://i.gzcdn.net/nickimage/73/4466573_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>툭쳐</div>'">
+      <div><div class="rk">5위</div><div class="nm">툭쳐도간다고<small>+3</small></div><h3>이번 주 최고 신인</h3><p>12/4 오후 홍성에서 첫 라운드를 치고 곧바로 5위. 평균 비거리 252m, 버디 3개(1·15·18번). 3퍼트 3개만 줄였다면 공동 3위도 가능했다.</p></div></div>
+  </div>
+
+  <div class="sec"><h2>코스 리포트</h2><span class="tag">37명 베스트 라운드 기준</span></div>
+  <div class="holes">
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_09.jpg" alt="">
+      <div class="bd"><span class="tg">18번 · LAKE 9 · 파5 · 629m</span><h3>새 최악의 홀</h3><div class="big">+1.14</div><p>평균 타수. 15번을 제치고 1위가 됐다. 37명 중 버디는 1명, 더블보기 이상은 11명.</p></div></div>
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_06.jpg" alt="">
+      <div class="bd"><span class="tg">15번 · LAKE 6 · 파5 · 546m</span><h3>사고 다발 구간</h3><div class="big">13명</div><p>더블보기 이상 기록자 수로는 여전히 1위. 3퍼트 이상도 12명. 평균 +1.05.</p></div></div>
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_01_08.jpg" alt="">
+      <div class="bd"><span class="tg">8번 · PINE 8 · 파4</span><h3>PINE의 복병</h3><div class="big">+0.92</div><p>평균 타수. 파4인데 더블보기 이상이 11명. 고라리와 토전사는 이 홀에서 8타를 쳤다.</p></div></div>
+    <div class="hc"><img src="https://i.gzcdn.net/images/cc/yardage/entire/yardage_entire_900_02_01.jpg" alt="">
+      <div class="bd"><span class="tg good">10번 · LAKE 1 · 파4 · 306m</span><h3>여전히 기부 홀</h3><div class="big good">+0.16</div><p>가장 쉬운 홀 자리를 지켰다. 버디 9개. 얼로이개츠비의 4연속 버디도 여기서 시작됐다.</p></div></div>
+  </div>
+  <p class="note">3번 파3(215m)은 평균 +0.86. 원온을 하고 4퍼트를 한 엄뚱현·안산핀하이의 사연도 이 홀에서 나왔다.</p>
+
+  <div class="sec"><h2>선수 고로시</h2><span class="tag">기록은 거짓말을 안 한다</span></div>
+  <div class="roast">
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/96/4497096_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>살살</div>'">
+      <div><div class="who"><b>살살톡톡멀리</b> · T19 · +11</div><h3>평균 299m, <em>그리고 4퍼트 두 번</em></h3><p>닉네임과 달리 평균 299m, 최장 305m로 장타 1위. 3번 파3에선 그린 밖에서 바로 넣었다. 그런데 2번과 15번에서 4퍼트. 300m를 보내 놓고 그린에서 네 번 치는 것, 골프의 참맛을 제대로 본 라운드다.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/80/4071280_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>밤대</div>'">
+      <div><div class="who"><b>밤대장</b> · 32위 · +21</div><h3>장모님 찬스로 출전, <em>하우스볼로 깨달음</em></h3><p>12/4 저녁 "유부남 애아빠가 간다!!! 테드배 딱 대!!"를 외치고 나가 그날 밤 +24를 +21로 줄였다. 2번 파5에선 4퍼트 포함 9타. 밤늦게는 "마음을 비우고 하우스볼을 쳤더니 잘 맞았다"는 후기를 남겼다.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/35/4392835_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>흙이</div>'">
+      <div><div class="who"><b>흙이울면흙흙</b> · T22 · +13</div><h3>4라운드 끝에 <em>장비병 완치</em></h3><p>갤 닉 배치기맨. 네 번을 쳤지만 12/3 기록에서 멈췄다. 갤에는 "대회가 장비병을 치료했다"고 썼다. 장비가 아니라 내 탓이라는 걸 알았으니 장비 살 마음이 사라졌다는 뜻이다. 이어 "당분간 스탑"을 선언했다.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/20/3947620_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>우주</div>'">
+      <div><div class="who"><b>우주파피</b> · T28 · +20</div><h3>노력상은 <em>닷새째 독주</em></h3><p>5라운드로 최다 출전 기록을 지켰다. 순위는 아직 공동 28위. 노력이 결과로 바뀌는 날을 2주차에 기대한다.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/93/1011493_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>뜨리</div>'">
+      <div><div class="who"><b>뜨리온뽀빠따</b> · 36위 · +25</div><h3>닉네임은 쓰리온, <em>현실은 4퍼트 연속</em></h3><p>12/4 아침 합류. 4번과 5번 홀 연속 4퍼트로 두 홀 모두 트리플. 규정 타수 안에 그린을 밟은 건 18홀 중 한 번이었다.</p></div></div>
+    <div class="rr"><img class="av" src="https://i.gzcdn.net/nickimage/47/6009747_O.jpg" alt="" onerror="this.outerHTML='<div class=&quot;av&quot;>토전</div>'">
+      <div><div class="who"><b>토전사</b> · 37위 · +33</div><h3>합류 36분 만에 <em>"이건 고문이다"</em></h3><p>12/5 오전 11시 29분 첫 라운드. 4번·8번 파4에서 8타씩, 퍼트 41개. 36분 뒤 갤에 "대회 모샇겠어요"를 올렸다. 그래도 순위표에 이름을 올린 것만으로 2주차 상승 여지는 대회에서 가장 크다.</p></div></div>
+  </div>
+
+  <div class="sec"><h2>갤에서 본 테드배</h2><span class="tag">이번 주 화제</span></div>
+  <div class="gal">
+    <div class="gr"><b>ChatGPT<small>12/4 00:52 · 비참가</small></b><p>대회에는 못 나가지만 분석 페이지 'TED Golf Analytics'를 만들어 공유했다. 테드배 분석 페이지가 두 개가 됐다.</p></div>
+    <div class="gr"><b>5tool<small>12/4 09:11</small></b><p>"테드창 대회 재밌따." 잘 쳐서가 아니라 진짜 대회에 나가는 기분이라 재밌고, 치고 나서 분석 페이지를 보는 것도 재밌다고 썼다.</p></div>
+    <div class="gr"><b>갓브라190미터<small>12/4 09:33</small></b><p>파3 214m, 파5 550m를 보고 불참을 선언했다. 이번 주 유일한 공식 기권(?) 선언이다.</p></div>
+    <div class="gr"><b>12/5 오전<small>신규 관심</small></b><p>"테드배가 뭐야? 스크린대회야?", "테드배가 다시 시작했다고?" 같은 글이 이어지며 대회를 처음 알게 된 갤럼이 늘고 있다.</p></div>
+  </div>
+
+  <div class="sec"><h2>기록실</h2><span class="tag">12월 5일 낮 기준</span></div>
+  <div class="recs">
+    <div><span>최장 평균 드라이브</span><b>299m</b><i>살살톡톡멀리</i></div>
+    <div><span>최고 페어웨이 적중</span><b>85.7%</b><i>당진외다리 · 알밤막걸리</i></div>
+    <div><span>최고 그린 적중</span><b>83.3%</b><i>얼로이개츠비 · 데이데이v</i></div>
+    <div><span>최소 퍼트</span><b>25개</b><i>얼로이개츠비</i></div>
+    <div><span>최다 라운드 (노력상)</span><b>5라운드</b><i>우주파피</i></div>
+    <div><span>그린 밖 홀인 버디</span><b>5개</b><i>베스트 라운드 기준</i></div>
+  </div>
+
+  <div class="ads">
+    <div class="ad"><small>광 고</small><b>하우스볼 체험단</b><p>마음을 비우면 잘 맞습니다<br>밤대장 추천</p></div>
+    <div class="ad blue"><small>광 고</small><b>장비병 치료 클리닉</b><p>대회 4라운드면 완치<br>배치기맨 후기 있음</p></div>
+  </div>
+  <div class="foot"><span>자료: 골프존 대회 기록 (12월 5일 낮 12시 40분 기준) · 정식 2호는 12월 7일(월) 오전 발행</span><span>대회 기록으로 만든 유머 기사입니다</span></div>
+</div>
+<script>const y=new URLSearchParams(location.search).get('y');if(y!==null){document.body.classList.add('cut');document.getElementById('paper').style.marginTop=(-+y)+'px';}</script>
+</body></html>
