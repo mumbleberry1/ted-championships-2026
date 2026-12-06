@@ -470,7 +470,7 @@ function fieldStats(){
 function sgOf(p,F){
   const R=shotStore&&shotStore.rounds[rk(p)];let tee=0,app=0,putt=0,teeOK=!!R;
   for(const x of HS(p)){const f=F[x.holeNo];if(!f)continue;const tot=f.sc-x.score,pu=f.pt-x.puttingCount;let t=0;
-    if(f.par>=4){const s=R&&R[x.holeNo]&&R[x.holeNo][0];if(!s)teeOK=false;else{const ca=s.d<2?null:f.cat[tcat(s.g)];   // 2m 미만 티샷(공을 치우다 인식된 기록)은 지형 분류에서 제외if(ca!=null)t=f.sc-ca;}}
+    if(f.par>=4){const s=R&&R[x.holeNo]&&R[x.holeNo][0];if(!s)teeOK=false;else{const ca=s.d<2?null:f.cat[tcat(s.g)];if(ca!=null)t=f.sc-ca;}}
     tee+=t;putt+=pu;app+=tot-pu-t;}
   return {tee,app,putt,total:tee+app+putt,teeOK};}
 const streakOf=p=>{let best=[0,0],run=0;const hs=HS(p).slice().sort((a,b)=>a.holeNo-b.holeNo);
