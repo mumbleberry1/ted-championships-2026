@@ -240,7 +240,7 @@ function renderStats(){
   for(const p of allPaths){
     const t=p.pts[1];if(!t)continue;
     const c=t.cat==='fw'?'fw':t.cat==='rough'?'rough':t.cat==='bunker'?'bunker':(t.cat==='pen'||t.cat==='ob')?'bad':'rough';
-    if(t.g==='백티')miss++;else tc[c]++;   // 백티(공을 치우다 인식된 1~2m 티샷)는 낙하 지점 분류에서 제외
+    if(t.d<2)miss++;else tc[c]++;   // 2m 미만 티샷(공을 치우다 인식된 기록)은 낙하 지점 분류에서 제외
     const gi=p.pts.findIndex((s,i)=>i>0&&onGreen(s.g));
     if(gi>0){const key=Math.min(gi,4);toG[key]=(toG[key]||0)+1;}
     putts.push(p.pts.filter((s,i)=>i>0&&onGreen(p.pts[i-1].g)).length);
@@ -460,7 +460,7 @@ function ui(){
   board();
 }
 // 맵 안 현황판: k번째 샷 이후 각 선수의 공이 어디 있는지 (먼저 홀아웃한 선수는 홀컵)
-const SPOT=[['tee','티박스',null],['fw','페어웨이',g=>/페어웨이|에이프런/.test(g)],['rough','러프',g=>/러프/.test(g)],['bunker','벙커',g=>/벙커/.test(g)],['pen','페널티',g=>/패널티|페널티|해저드|드롭|드랍/.test(g)],['ob','OB',g=>/OB/i.test(g)],['grn','그린',g=>g==='그린'],['cup','홀컵',g=>/홀인|컨시드|더블파/.test(g)]];
+const SPOT=[['tee','티박스',g=>g==='백티'],['fw','페어웨이',g=>/페어웨이|에이프런/.test(g)],['rough','러프',g=>/러프/.test(g)],['bunker','벙커',g=>/벙커/.test(g)],['pen','페널티',g=>/패널티|페널티|해저드|드롭|드랍/.test(g)],['ob','OB',g=>/OB/i.test(g)],['grn','그린',g=>g==='그린'],['cup','홀컵',g=>/홀인|컨시드|더블파/.test(g)]];
 function board(){
   const n=paths.length;if(!n){$('bd').hidden=true;return;}
   if(focus.size===1&&paths.length===1){   // 한 명만 골랐을 때: 샷 순서대로 어디로 갔는지와 거리
