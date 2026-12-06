@@ -641,7 +641,7 @@ $('bd').addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b||!pat
 $('nvx').addEventListener('click',closeNas);
 $('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setFocus(b.dataset.u===''?'':+b.dataset.u);});
 $('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
-new ResizeObserver(()=>{size();buildStatic();draw();}).observe(cv);
+new ResizeObserver(()=>{size();if(!cv.width||!cv.height)return;buildStatic();draw();}).observe(cv);   // 탭이 숨겨져 크기가 0일 때는 그리지 않음
 new ResizeObserver(()=>renderHeat()).observe($('stats'));
 init();
 }
