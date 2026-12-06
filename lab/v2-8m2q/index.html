@@ -246,6 +246,11 @@ const M='https://nasmothumbnail.golfzon.com/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const j=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+// 순위는 100명씩 끊어 받아 이어 붙임 (참가자가 100명을 넘어도 전원 표시)
+const allRank=async(ts,g='')=>{const u=p=>B+`rank/stroke/course/${ts}?page=${p}&rows=100&orderType=1&grade=&gender=${g}&tsCode=${ts}`,f=await j(u(1)),seen=new Set(),d=[];
+  const add=L=>{let n=0;for(const x of L||[])if(!seen.has(x.userNo)){seen.add(x.userNo);d.push(x);n++;}return n;};add(f.data);
+  for(let p=2;p<=Math.min(10,Math.ceil((f.count||0)/100));p++){let r;try{r=await j(u(p));}catch(e){break;}if(!add(r.data))break;}
+  return {data:d};};
 const ANI={E:'독수리',F:'매',M:'까치'},LV={1:'골드',2:'실버',3:'브론즈'};
 const grade=g=>{if(!g)return'-';const a=ANI[g[1]];if(!a)return g;return a+' '+(g[0]==='D'?'휴면':(LV[g[3]]||''));};
 const sg=n=>n>0?'+'+n:String(n);
@@ -296,7 +301,7 @@ async function loadAll(){
   const mr=k=>Promise.all([1,2,3,4].map(t=>soft(B+`rank/multiple-record/${ts}/course/${k}?recordType=${t}&tsCode=${ts}`)));
   const [info,st,lg,nr,ho,mb,ma]=await Promise.all([
     j(B+'info/'+WTM),
-    j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
+    allRank(ts),
     soft(B+`rank/distance/${ts}/1?tsCode=${ts}&type=1`),
     soft(B+`rank/distance/${ts}/2?tsCode=${ts}&type=2`),
     soft(B+`rank/holeinone/course/${ts}?tsCode=${ts}&rows=50&page=1`),
@@ -315,7 +320,7 @@ function render(s,info,ps,R){
   const now=Date.now(),st=kst(s.wtmTimeStart).getTime(),en=kst(s.wtmTimeEnd).getTime();
   const status=now<st?'예정':now>en?'종료':'진행중';
   const ccName=(info.ccInfo&&info.ccInfo[0]&&info.ccInfo[0].ccName)||'';
-  $('title').textContent=s.wtmName;
+  $('title').textContent=String(s.wtmName||'').replace(/챔피언쉽/g,'챔피언십');   // 골프존 등록명은 '챔피언쉽' → 표준 표기로
   const pw=String(info.wtmGuidance||'').match(/비밀번호\s*[:：]?\s*(\S+)/);
   $('pw').hidden=!pw;if(pw)$('pw').textContent='참가 비밀번호 '+pw[1];
   $('meta').textContent=[status,md(s.wtmTimeStart)+' ~ '+md(s.wtmTimeEnd),ccName].join(' · ');
