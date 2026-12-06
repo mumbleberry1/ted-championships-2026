@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>샷 맵 테스트 · TED Championships 2026</title>
+<title>샷 맵 · TED Championships 2026</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.5 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#111;background:#fff}
@@ -136,10 +136,15 @@ const catOf=g=>{g=String(g||'');
   if(/OB/i.test(g))return'ob';if(/패널티|페널티|해저드/.test(g))return'pen';if(/드롭|드랍/.test(g))return'drop';
   if(/벙커/.test(g))return'bunker';if(/러프/.test(g))return'rough';
   if(/페어웨이|그린|홀인|컨시드|더블파|에이프런/.test(g))return'fw';return'etc';};
-const onGreen=g=>/^(그린|컨시드|홀인|더블파)$/.test(g);   // 그린 위 (칩인 포함)
+const onGreen=g=>g==='그린'||/^(컨시드|홀인|더블파)/.test(g);   // 그린 위 (칩인 포함)
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const j=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+// 순위는 100명씩 끊어 받아 이어 붙임 (참가자가 100명을 넘어도 전원 표시)
+const allRank=async(ts,g='')=>{const u=p=>B+`rank/stroke/course/${ts}?page=${p}&rows=100&orderType=1&grade=&gender=${g}&tsCode=${ts}`,f=await j(u(1)),seen=new Set(),d=[];
+  const add=L=>{let n=0;for(const x of L||[])if(!seen.has(x.userNo)){seen.add(x.userNo);d.push(x);n++;}return n;};add(f.data);
+  for(let p=2;p<=Math.min(10,Math.ceil((f.count||0)/100));p++){let r;try{r=await j(u(p));}catch(e){break;}if(!add(r.data))break;}
+  return {data:d};};
 // 샷 종류별 재생 시간(ms): 드라이버 2초, 우드·유틸·아이언 1.2초, 웨지·칩 0.9초, 퍼트 0.6초
 const TIME={driver:2000,wood:1200,iron:1200,wedge:900,chip:900,roll:600};
 const NL='https://lobby.golfzon.com/v1/dotcom/nasmo/',NM='https://nasmothumbnail.golfzon.com/';
@@ -235,17 +240,17 @@ function closeNas(){const v=$('nvv');v.pause();v.removeAttribute('src');v.load()
 /* ---------- 통계 ---------- */
 function renderStats(){
   const n=allPaths.length;if(!n){$('stats').hidden=true;return;}
-  const tc={fw:0,rough:0,bunker:0,bad:0};let dsum=0,dmax=0;
+  const tc={fw:0,rough:0,bunker:0,bad:0};let miss=0;
   const toG={},putts=[];
   for(const p of allPaths){
     const t=p.pts[1];if(!t)continue;
     const c=t.cat==='fw'?'fw':t.cat==='rough'?'rough':t.cat==='bunker'?'bunker':(t.cat==='pen'||t.cat==='ob')?'bad':'rough';
-    tc[c]++;dsum+=t.d;dmax=Math.max(dmax,t.d);
+    if(t.d<2)miss++;else tc[c]++;   // 2m 미만 티샷(공을 치우다 인식된 기록)은 낙하 지점 분류에서 제외
     const gi=p.pts.findIndex((s,i)=>i>0&&onGreen(s.g));
     if(gi>0){const key=Math.min(gi,4);toG[key]=(toG[key]||0)+1;}
     putts.push(p.pts.filter((s,i)=>i>0&&onGreen(p.pts[i-1].g)).length);
   }
-  const pct=v=>Math.round(v/n*100);
+  const nt=Math.max(1,n-miss),pct=v=>Math.round(v/nt*100);
   const seg=[['fw','페어웨이',CAT.fw[0],'#111'],['rough','러프',CAT.rough[0],'#fff'],['bunker','벙커',CAT.bunker[0],'#111'],['bad','페널티·OB',CAT.pen[0],'#fff']];
   const bar=seg.filter(s=>tc[s[0]]).map(s=>`<span style="flex:${tc[s[0]]};background:${s[2]};color:${s[3]}">${pct(tc[s[0]])>=12?pct(tc[s[0]])+'%':''}</span>`).join('');
   const keys=seg.map(s=>`<div><b>${pct(tc[s[0]])}%</b><i style="background:${s[2]}"></i>${s[1]} ${tc[s[0]]}</div>`).join('');
@@ -460,7 +465,7 @@ function ui(){
   board();
 }
 // 맵 안 현황판: k번째 샷 이후 각 선수의 공이 어디 있는지 (먼저 홀아웃한 선수는 홀컵)
-const SPOT=[['tee','티박스',null],['fw','페어웨이',g=>/페어웨이|에이프런/.test(g)],['rough','러프',g=>/러프/.test(g)],['bunker','벙커',g=>/벙커/.test(g)],['pen','페널티',g=>/패널티|페널티|해저드|드롭|드랍/.test(g)],['ob','OB',g=>/OB/i.test(g)],['grn','그린',g=>g==='그린'],['cup','홀컵',g=>/홀인|컨시드|더블파/.test(g)]];
+const SPOT=[['tee','티박스',g=>g==='백티'],['fw','페어웨이',g=>/페어웨이|에이프런/.test(g)],['rough','러프',g=>/러프/.test(g)],['bunker','벙커',g=>/벙커/.test(g)],['pen','페널티',g=>/패널티|페널티|해저드|드롭|드랍/.test(g)],['ob','OB',g=>/OB/i.test(g)],['grn','그린',g=>g==='그린'],['cup','홀컵',g=>/홀인|컨시드|더블파/.test(g)]];
 function board(){
   const n=paths.length;if(!n){$('bd').hidden=true;return;}
   if(focus.size===1&&paths.length===1){   // 한 명만 골랐을 때: 샷 순서대로 어디로 갔는지와 거리
@@ -549,7 +554,7 @@ function renderNums(){
     for(const p of store.rank){const H=store.hs[p.k];if(!H)continue;
       if(H.p[h]!=null){ps+=H.p[h];pn++;}
       if(H.g&&H.g[h]!=null){gs+=H.g[h]<=parOf(h)-2?1:0;gn++;}
-      const t=H.t[h];if(t===null){full=false;continue;}if(!t)continue;ds+=t[0];dn++;fs+=t[1];mx=Math.max(mx,t[0]);}
+      const t=H.t[h];if(t===null){full=false;continue;}if(!t||t[0]<2)continue;ds+=t[0];dn++;fs+=t[1];mx=Math.max(mx,t[0]);}
     const drv=parOf(h)>=4;   // 비거리·FIR은 파4·파5끼리 비교
     D[h]=drv&&dn?ds/dn:NaN;DA[h]=dn?ds/dn:NaN;F[h]=drv&&dn?fs/dn:NaN;P[h]=pn?ps/pn:NaN;G[h]=gn?gs/gn:NaN;MX[h]=mx;}
   const tint=(v,arr,up,ok)=>{if(!ok||!isFinite(v))return'';const a=arr.filter(isFinite);if(a.length<2)return'';
@@ -560,7 +565,6 @@ function renderNums(){
     `<div style="${tint(F[i],F,true,full)}"><b>${isFinite(F[i])?Math.round(F[i]*100)+'%':'-'}</b>FIR</div>`+
     `<div style="${tint(G[i],G,true,true)}"><b>${isFinite(G[i])?Math.round(G[i]*100)+'%':'-'}</b>GIR</div>`+
     `<div style="${tint(P[i],P,false,true)}"><b>${isFinite(P[i])?P[i].toFixed(2):'-'}</b>평균 퍼트</div>`;
-  window.__nums={D,F,G,P,full};
 }
 function stamp(){const d=new Date();$('st').textContent=`${paths.length}명 · ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 확인`;}
 
@@ -573,8 +577,8 @@ async function sync(force){
     if(!force&&sig===store.sum&&store.rank.length&&store.rank.every(p=>store.hs[p.k]&&store.hs[p.k].g&&(store.rounds[p.k]||{})[hole])){stamp();return;}   // 변화 없음 → 요약 1회 호출로 끝
     const ts=s.ccInfo[0].tsCode;
     const [rk,fem]=await Promise.all([
-      j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=&tsCode=${ts}`),
-      j(B+`rank/stroke/course/${ts}?page=1&rows=100&orderType=1&grade=&gender=F&tsCode=${ts}`).catch(()=>({data:[]}))]);
+      allRank(ts),
+      allRank(ts,'F').catch(()=>({data:[]}))]);
     const rank=(rk.data||[]).map(p=>({name:p.userNickname,userNo:p.userNo,pg:p.pgCode,k:p.pgCode+'_'+p.userNo}));
     // 새 참가자만 아이디 조회, 새 라운드(pgCode)만 샷 기록 조회
     await Promise.all(rank.map(async p=>{
@@ -615,7 +619,7 @@ async function selectHole(h){
 async function init(){
   size();
   holeInfo=await j(CI+'100000823/details/hole-info').then(r=>r.holeInfoList).catch(()=>null);
-  $('holes').innerHTML=Array.from({length:18},(_,i)=>`<button data-h="${i+1}"${BAD.includes(i+1)?' class="x" disabled title="롱기·니어 측정 홀은 골프존 기록 방식상 샷 위치를 표시할 수 없음"':''}>${i+1}</button>`).join('');
+  $('holes').innerHTML=Array.from({length:18},(_,i)=>`<button data-h="${i+1}"${BAD.includes(i+1)?' class="x" disabled title="골프존 홀맵 그림이 실제 코스와 달라 표시를 보류한 홀"':''}>${i+1}</button>`).join('');
   const m=/h=(\d+)/.exec(location.hash),h0=m&&!BAD.includes(+m[1])?Math.min(18,Math.max(1,+m[1])):1;
   await selectHole(h0);
   if(store.rank.length)$('st').textContent=`${paths.length}명 · 저장본`;   // 저장본으로 즉시 표시
