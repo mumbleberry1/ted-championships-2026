@@ -64,7 +64,7 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 .holes button.x{background:repeating-linear-gradient(45deg,#fff 0 4px,#ececec 4px 8px);color:#aaa;border-color:#bbb;text-decoration:line-through;cursor:not-allowed}
 .hn{font-size:11px;color:#c62828;margin-top:4px;text-align:right}
 .em,.em body{overflow:hidden}
-.em main{padding:0;max-width:none}
+.em main{padding:0}
 .em #st{display:none}
 #pl{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
 #pl button{flex:none;width:30px;height:30px;padding:0;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px #111;overflow:hidden;background:#eee;color:#111;font:inherit;font-size:10px;font-weight:700;letter-spacing:-.5px;line-height:1;cursor:pointer}
@@ -100,16 +100,31 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #nv .nh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #nv .nh button{border:1px solid #fff;background:none;color:#fff;border-radius:50%;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;flex:none}
 #nv video{flex:1;min-height:0;width:100%;background:#000;object-fit:contain}
+/* 이 홀의 명장면: 넓은 화면에선 맵 오른쪽, 폰에선 맵 아래 */
+#hlp{margin-top:14px}
+#hlp:empty{display:none}
+#hlp h2{font-size:15px;margin:0 0 2px}
+#hlp .sub{font-size:11px;color:#888;margin-bottom:4px}
+#hlp h3{font-size:13px;margin:12px 0 2px}
+#hlp .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee}
+#hlp .r span b{display:block;font-size:14px;line-height:1.3}
+#hlp .r small{color:#777;font-size:11px}
+#hlp .r>b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#hlp .r button{margin-left:6px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#111;color:#fff;font-size:9px;line-height:24px;cursor:pointer;vertical-align:middle}
+@media(min-width:820px){main{max-width:960px;display:grid;grid-template-columns:480px minmax(0,1fr);column-gap:28px;align-items:start}#colA{grid-column:1;grid-row:1}#stats{grid-column:1;grid-row:2}#hlp{grid-column:2;grid-row:1/span 2;margin-top:0;border-left:1px solid #ddd;padding-left:20px}}
 </style>
 </head>
 <body>
 <main>
+  <div id="colA">
   <div class="top"><h1 id="hi">PINE 1번</h1><span id="st">불러오는 중…</span></div>
   <div class="holes" id="holes"></div>
   <div class="hn">7 · 15번: 보정용 보기 (테스트)</div>
   <div id="pl"></div>
   <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button><button id="nexth" hidden></button><div id="ns"></div><div id="npk" hidden></div><div id="nv" hidden><div class="nh"><b id="nvt"></b><button id="nvx" aria-label="닫기">×</button></div><video id="nvv" playsinline controls></video></div></div>
   <div class="nums" id="nums"></div>
+  </div>
+  <aside id="hlp"></aside>
   <section class="stats" id="stats" hidden></section>
 </main>
 <script>
@@ -227,13 +242,13 @@ async function loadNas(){
       for(const sq in store.nd)if(!live.has(sq))delete store.nd[sq];save();}
   }finally{nasBusy=false;}
   if(h!==hole){loadNas();return;}
-  attachNas();if(!anim){draw();board();}
+  attachNas();renderHL();if(!anim){draw();board();}
 }
 const CLK={DRIVER:'드라이버',WOOD:'우드',UTILITY:'유틸',IRON:'아이언',WEDGE:'웨지',PUTTER:'퍼터'};
 function openNas(n){
   if(!n)return;if(anim){stopAnim();draw();ui();}
   $('nvt').textContent=`${n.name} · ${n.shot}번째 샷 · ${CLK[n.club]||'샷'} ${Math.round(n.carry)}m`;
-  const v=$('nvv');v.poster=NM+n.img;v.src=NM+n.mov;$('nv').hidden=false;v.play().catch(()=>{});
+  const v=$('nvv');v.poster=NM+n.img;v.src=NM+n.mov;$('nv').hidden=false;v.play().catch(()=>{});try{$('nv').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
 }
 function closeNas(){const v=$('nvv');v.pause();v.removeAttribute('src');v.load();$('nv').hidden=true;}
 
@@ -455,6 +470,28 @@ function openPk(list,cx,cy){
   p.style.left=Math.max(4,Math.min(box.width-w-4,cx-box.left-w/2))+'px';p.style.top=Math.max(4,Math.min(box.height-ht-4,cy-box.top+14))+'px';
 }
 
+/* ---------- 이 홀의 명장면: 홀아웃 · 롱펏 · 붙인 샷 · 장타 (나스모가 있으면 ▶) ---------- */
+let hlItems=[];
+function renderHL(){const el=$('hlp');if(!el)return;hlItems=[];if(!allPaths.length){el.innerHTML='';return;}
+  const pgOf={};store.rank.forEach(p=>pgOf[p.userNo]=p.k);const xs=[],ys=[],A=[];
+  for(const pl of allPaths)for(const s of (store.rounds[pgOf[pl.userNo]]||{})[hole]||[])if(s.g==='홀인'){xs.push(s.x);ys.push(s.y);}
+  const mid=a=>{a.sort((x,y)=>x-y);return a[a.length>>1];},pin=xs.length?[mid(xs),mid(ys)]:null;   // 핀 위치 = 홀인 좌표의 중앙값 (m)
+  const SCN={'-3':'알바트로스','-2':'이글','-1':'버디','0':'파','1':'보기','2':'더블보기','3':'트리플보기'};
+  for(const pl of allPaths){const k=pgOf[pl.userNo],L=(store.rounds[k]||{})[hole]||[],H=store.hs[k],sc=H&&H.g&&H.g[hole-1]!=null?H.g[hole-1]+H.p[hole-1]-par:null,sn=sc==null?'':(SCN[String(sc)]||'+'+sc);
+    L.forEach((s,i)=>{const pg=i?L[i-1].g:'티',ra=pin?Math.hypot(s.x-pin[0],s.y-pin[1]):null,b={pl,i,d:s.d,sn,nas:pl.pts[i+1]&&pl.pts[i+1].nas};
+      if(s.g==='홀인'&&pg==='그린')A.push({...b,t:'putt'});
+      if(s.g==='홀인'&&pg!=='그린'&&i>0)A.push({...b,t:'holeout',from:pg});
+      if(ra!=null&&s.g==='그린'&&(par===3?i===0:(i>0&&pg!=='그린'&&s.d>=90)))A.push({...b,t:'app',rem:ra});
+      if(par>=4&&i===0&&s.d>=2&&!/OB|패널티|페널티|해저드/i.test(s.g))A.push({...b,t:'drive',g:s.g});});}
+  const pick=(t,f)=>A.filter(x=>x.t===t).sort(f).slice(0,3),m1=v=>v.toFixed(1)+'m';
+  const row=(x,sub,val)=>{let bt='';if(x.nas){hlItems.push(x.nas);bt=`<button data-n='${hlItems.length-1}' aria-label='나스모 재생'>▶</button>`;}return `<div class='r'><span><b>${esc(x.pl.name)}</b><small>${sub}</small></span><b>${val}${bt}</b></div>`;};
+  const blk=(title,rows)=>rows.length?`<h3>${title}</h3>${rows.join('')}`:'';
+  const html=blk('홀아웃',pick('holeout',(a,b)=>b.d-a.d).map(x=>row(x,`${esc(x.from)}에서 · ${x.sn}`,m1(x.d))))
+    +blk('롱펏',pick('putt',(a,b)=>b.d-a.d).map(x=>row(x,x.sn,m1(x.d))))
+    +blk(par===3?'니어':'붙인 샷',pick('app',(a,b)=>a.rem-b.rem).map(x=>row(x,`${Math.round(x.d)}m 샷 · ${x.sn}`,'핀 '+m1(x.rem))))
+    +blk('장타',pick('drive',(a,b)=>b.d-a.d).map(x=>row(x,`${esc(x.g)} · ${x.sn}`,m1(x.d))));
+  el.innerHTML=html?`<h2>이 홀의 명장면</h2><div class='sub'>베스트 라운드 기준 · ▶ 누르면 나스모</div>${html}`:'';}
+
 /* ---------- 상태 ---------- */
 const maxK=()=>Math.max(0,par*2-1);   // 양파 샷은 골프존에서 치지 않음
 function ui(){
@@ -525,7 +562,7 @@ function playNext(){if(anim){stopAnim();draw();}playTo(k+1);}
 // 새 기록 반영: 보고 있던 샷 순서는 유지, 애니메이션 중이면 끝난 뒤 반영
 function applyData(){
   if(anim){pending=true;return;}
-  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();players();loadNas();
+  buildPaths();renderStats();k=Math.min(k,maxK());buildStatic();draw();ui();players();renderHL();loadNas();
 }
 // 홀별 샷 기록: 라운드·홀 단위로 한 번만 받아 저장 (끝난 라운드는 바뀌지 않음)
 const listUrl=(p,h)=>SC+`${p.pg}/course/${encodeURIComponent(store.uid[p.userNo])}/record/${h}/list`;
@@ -639,6 +676,8 @@ $('ns').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&hi
 $('npk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const h=hits[+b.dataset.i];closePk();if(h)openNas(h.n);});
 $('bd').addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b||!paths[0])return;openNas(paths[0].pts[+b.dataset.s].nas);});
 $('nvx').addEventListener('click',closeNas);
+$('nvv').addEventListener('ended',closeNas);   // 나스모는 한 샷만 보여주고 끝나면 닫힘
+$('hlp').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b&&hlItems[+b.dataset.n])openNas(hlItems[+b.dataset.n]);});
 $('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setFocus(b.dataset.u===''?'':+b.dataset.u);});
 $('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
 new ResizeObserver(()=>{size();if(!cv.width||!cv.height)return;buildStatic();draw();}).observe(cv);   // 탭이 숨겨져 크기가 0일 때는 그리지 않음
