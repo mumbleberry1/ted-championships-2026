@@ -112,6 +112,10 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #hlp .r>b{white-space:nowrap;font-variant-numeric:tabular-nums}
 #hlp .r button{margin-left:6px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#111;color:#fff;font-size:9px;line-height:24px;cursor:pointer;vertical-align:middle}
 @media(min-width:820px){main{max-width:960px;display:grid;grid-template-columns:480px minmax(0,1fr);column-gap:28px;align-items:start}#colA{grid-column:1;grid-row:1}#stats{grid-column:1;grid-row:2}#hlp{grid-column:2;grid-row:1/span 2;margin-top:0;border-left:1px solid #ddd;padding-left:20px}}
+/* 명장면 알림: 샷이 떨어진 뒤 1.5초 동안 어떤 샷인지 보여줌 */
+#mt{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:12;background:rgba(17,17,17,.92);color:#fff;border-radius:8px;padding:8px 14px;text-align:center;font-size:12.5px;line-height:1.45;width:max-content;max-width:72%;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
+#mt[hidden]{display:none}
+#mt b{display:block;font-size:15px;color:#ffd84a}
 </style>
 </head>
 <body>
@@ -121,7 +125,7 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
   <div class="holes" id="holes"></div>
   <div class="hn">7 · 15번: 보정용 보기 (테스트)</div>
   <div id="pl"></div>
-  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button><button id="nexth" hidden></button><div id="ns"></div><div id="npk" hidden></div><div id="nv" hidden><div class="nh"><b id="nvt"></b><button id="nvx" aria-label="닫기">×</button></div><video id="nvv" playsinline controls></video></div></div>
+  <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button><button id="nexth" hidden></button><div id="ns"></div><div id="npk" hidden></div><div id="mt" hidden></div><div id="nv" hidden><div class="nh"><b id="nvt"></b><button id="nvx" aria-label="닫기">×</button></div><video id="nvv" playsinline controls></video></div></div>
   <div class="nums" id="nums"></div>
   </div>
   <aside id="hlp"></aside>
@@ -484,7 +488,8 @@ function renderHL(){const el=$('hlp');if(!el)return;hlItems=[];if(!allPaths.leng
       if(ra!=null&&s.g==='그린'&&(par===3?i===0:(i>0&&pg!=='그린'&&s.d>=90)))A.push({...b,t:'app',rem:ra});
       if(par>=4&&i===0&&s.d>=2&&!/OB|패널티|페널티|해저드/i.test(s.g))A.push({...b,t:'drive',g:s.g});});}
   const pick=(t,f)=>A.filter(x=>x.t===t).sort(f).slice(0,3),m1=v=>v.toFixed(1)+'m';
-  const row=(x,sub,val)=>{let bt='';if(x.nas){hlItems.push({nas:x.nas,u:x.pl.userNo,k:x.i+1});bt=`<button data-n='${hlItems.length-1}' aria-label='나스모 재생'>▶</button>`;}return `<div class='r'><span><b>${esc(x.pl.name)}</b><small>${sub}</small></span><b>${val}${bt}</b></div>`;};
+  const TT={holeout:'홀아웃',putt:'롱펏',app:par===3?'니어':'붙인 샷',drive:'장타'};
+  const row=(x,sub,val)=>{let bt='';if(x.nas){hlItems.push({nas:x.nas,u:x.pl.userNo,k:x.i+1,name:x.pl.name,txt:`${TT[x.t]} · ${sub} · ${val}`});bt=`<button data-n='${hlItems.length-1}' aria-label='나스모 재생'>▶</button>`;}return `<div class='r'><span><b>${esc(x.pl.name)}</b><small>${sub}</small></span><b>${val}${bt}</b></div>`;};
   const blk=(title,rows)=>rows.length?`<h3>${title}</h3>${rows.join('')}`:'';
   const html=blk('홀아웃',pick('holeout',(a,b)=>b.d-a.d).map(x=>row(x,`${esc(x.from)}에서 · ${x.sn}`,m1(x.d))))
     +blk('롱펏',pick('putt',(a,b)=>b.d-a.d).map(x=>row(x,x.sn,m1(x.d))))
@@ -558,14 +563,18 @@ function playTo(nk){
   guard=setTimeout(()=>{if(anim)done();},dur+150);
   ui();raf=requestAnimationFrame(step);
 }
+let mtTok=0;const cancelMt=()=>{mtTok++;$('mt').hidden=true;};   // 다른 곳을 누르면 알림과 나스모 예약 취소
 let animSeq=0,afterAnim=null;
 // 명장면 ▶: 그 선수만 남기고 해당 샷이 홀맵에서 날아가는 장면을 먼저 보여준 뒤 나스모 재생
 function playMoment(x){
-  const h=hole;if(!$('nv').hidden)closeNas();
+  const h=hole;cancelMt();const tok=mtTok;if(!$('nv').hidden)closeNas();
   if(anim){anim=null;cancelAnimationFrame(raf);clearTimeout(guard);}
   focus.clear();focus.add(x.u);buildPaths();k=Math.max(0,x.k-1);buildStatic();draw();ui();players();
   try{$('cv').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
-  setTimeout(()=>{if(h!==hole)return;afterAnim={id:animSeq+1,f:()=>openNas(x.nas)};playTo(x.k);if(!anim&&afterAnim){afterAnim=null;openNas(x.nas);}},400);
+  setTimeout(()=>{if(h!==hole||tok!==mtTok)return;
+    const fin=()=>{const m=$('mt');m.innerHTML='<b></b><span></span>';m.firstChild.textContent=x.name;m.lastChild.textContent=x.txt;m.hidden=false;   // 샷이 떨어진 뒤 1.5초 알림 → 나스모
+      setTimeout(()=>{if(tok!==mtTok||h!==hole)return;m.hidden=true;openNas(x.nas);},1500);};
+    afterAnim={id:animSeq+1,f:fin};playTo(x.k);if(!anim&&afterAnim){afterAnim=null;fin();}},400);
 }
 function playNext(){if(anim){stopAnim();draw();}playTo(k+1);}
 // 새 기록 반영: 보고 있던 샷 순서는 유지, 애니메이션 중이면 끝난 뒤 반영
@@ -687,6 +696,7 @@ $('bd').addEventListener('click',e=>{const b=e.target.closest('.nv');if(!b||!pat
 $('nvx').addEventListener('click',closeNas);
 $('nvv').addEventListener('ended',closeNas);   // 나스모는 한 샷만 보여주고 끝나면 닫힘
 $('hlp').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b&&hlItems[+b.dataset.n])playMoment(hlItems[+b.dataset.n]);});
+document.addEventListener('click',e=>{if(!e.target.closest('#hlp button'))cancelMt();},true);
 $('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setFocus(b.dataset.u===''?'':+b.dataset.u);});
 $('play').addEventListener('click',()=>{const nk=k+1;if(!anim&&(nk>maxK()||!paths.some(p=>p.pts.length-1>=nk)))setK(0);else playNext();});
 new ResizeObserver(()=>{size();if(!cv.width||!cv.height)return;buildStatic();draw();}).observe(cv);   // 탭이 숨겨져 크기가 0일 때는 그리지 않음
