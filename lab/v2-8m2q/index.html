@@ -148,11 +148,11 @@ tr.open .chv{transform:rotate(-135deg)}
 .list div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #eee}
 .list span{display:inline-flex;align-items:center;gap:6px;min-width:0}
 .list .rkb{flex:none;letter-spacing:-.3px}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 12px;border:1px solid #111;border-radius:8px;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0 12px;border:1px solid #111;border-radius:8px;overflow:hidden}
 .tabs button{border:0;border-radius:0;padding:11px 0;font-weight:700;background:#fff;color:#111}
 .tabs button+button{border-left:1px solid #111}
 .tabs button.on{background:#111;color:#fff}
-#shotf{display:block;width:100%;max-width:480px;margin:0 auto;border:0;height:900px}
+#shotf{display:block;width:100%;max-width:960px;margin:0 auto;border:0;height:900px}
 .seg{display:flex;gap:6px;margin:6px 0 8px}
 .seg button.on{background:#111;color:#fff;border-color:#111}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 20px}
@@ -166,7 +166,7 @@ tr.open .chv{transform:rotate(-135deg)}
 .list div>b{white-space:nowrap}
 .hlp{margin-left:6px;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#111;color:#fff;font-size:9px;line-height:24px;vertical-align:middle}
 .ax .hlp{width:20px;height:20px;line-height:20px;font-size:8px}
-@media(max-width:600px){.tabs button{font-size:14px}}
+#vm.one .vt,#vm.one .vnav,#vm.one #vstrip,#vm.one #vclubs{display:none!important}   /* 한 샷만 보는 플레이어 */
 .foot{font-size:12px;color:#555;margin-top:28px;border-top:1px solid #ccc;padding-top:8px}
 /* 나스모 뷰어 */
 #vm{position:fixed;inset:0;background:#000;color:#fff;display:none;flex-direction:column;z-index:9}
@@ -199,7 +199,7 @@ tr.open .chv{transform:rotate(-135deg)}
 <h2>현재 톱3</h2>
 <div class="podium" id="podium"></div>
 
-<div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button><button data-t="hl">명장면</button></div>
+<div class="tabs" id="tabs"><button data-t="rank" class="on">전체 순위</button><button data-t="shot">샷 맵</button><button data-t="rec">기록</button></div>
 
 <section id="t-rank">
 <div class="tip"><i class="chv"></i>선수를 누르면 스코어카드 · 분석 · 맞대결이 열립니다</div>
@@ -228,8 +228,6 @@ tr.open .chv{transform:rotate(-135deg)}
 <h3>이벤트 상 <small style="font-weight:400;color:#666">베스트 라운드 기준</small></h3>
 <div class="g3" id="evt"></div>
 </section>
-
-<section id="t-hl" hidden><div id="hl"></div></section>
 
 <div class="foot" id="foot"></div>
 </main>
@@ -442,7 +440,7 @@ async function loadShots(){
   const worker=async()=>{while(q.length){const [p,uid,h]=q.shift();try{shotStore.rounds[rk(p)][h]=slim(await j(SL+`${p.pgCode}/course/${encodeURIComponent(uid)}/record/${h}/list`));}catch(e){}}};
   const had=q.length;if(had){await Promise.all(Array.from({length:6},worker));
     try{const cur=readStore();for(const pg in shotStore.rounds){cur.rounds[pg]=Object.assign(cur.rounds[pg]||{},shotStore.rounds[pg]);}localStorage.setItem('sm-v4',JSON.stringify(cur));shotStore=cur;}catch(e){}}
-  shotLoading=false;renderEvt();updSD();if(!$('t-hl').hidden)renderHL();if(had)reopen(openRows());   // 샷 기록이 새로 들어오면 펼쳐 둔 분석도 갱신
+  shotLoading=false;renderEvt();updSD();if(had)reopen(openRows());   // 샷 기록이 새로 들어오면 펼쳐 둔 분석도 갱신
   if(shotAgain){shotAgain=false;loadShots();}
 }
 $('mseg').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){mkey=b.dataset.k;renderMulti();}});
@@ -453,8 +451,8 @@ let fitShot=()=>{},fitT=0;
 function openTab(t){
   clearInterval(fitT);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  ['rank','shot','rec','hl'].forEach(k=>$('t-'+k).hidden=k!==t);
-  if(t==='rec'||t==='hl')loadShots();if(t==='hl')renderHL();
+  ['rank','shot','rec'].forEach(k=>$('t-'+k).hidden=k!==t);
+  if(t==='rec')loadShots();
   if(t==='rank')twEdge();
   if(t==='shot'&&!$('shotf')){
     const f=document.createElement('iframe');f.id='shotf';f.src='shot.html?embed=1';f.scrolling='no';f.title='샷 맵';
@@ -506,7 +504,7 @@ function diagnose(p,G){
   const A=(G.teeOK?[['티샷',G.tee],['그린 공략',G.app]]:[['그린까지',G.tee+G.app]]).concat([['퍼팅',G.putt]]).sort((a,b)=>b[1]-a[1]),b=A[0],w=A[A.length-1];
   if(b[1]>.3)out.push(`갤평보다 가장 번 곳은 ${b[0]}(${f1(b[1])}타)`);if(w[1]<-.3)out.push(`가장 잃은 곳은 ${w[0]}(${f1(w[1])}타)`);
   return out.length?out.join('. ')+'.':'갤평과 거의 같은 라운드.';}
-/* ---------- 명장면: 샷 기록에서 눈에 띄는 순간 찾기 (선수 진단 · 명장면 탭 공용) ---------- */
+/* ---------- 명장면: 샷 기록에서 눈에 띄는 순간 찾기 (선수 펼침 칸용) ---------- */
 const isGr=g=>g==='그린',isIn=g=>g==='홀인',isPen=g=>/패널티|페널티|해저드|OB/i.test(g);
 const medn=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[a.length>>1]:NaN;};
 const SN=v=>SCN[String(v)]||sg(v),m1=v=>v.toFixed(1)+'m';
@@ -534,37 +532,13 @@ async function nasFor(p,h,i){const R=shotStore&&shotStore.rounds[rk(p)],s=R&&R[h
   nsCache.set(key,hit);return hit;}
 function fillNas(root){root.querySelectorAll('.nsx').forEach(async e=>{const p=players.find(q=>q.userNo===+e.dataset.u);if(!p||!p.clips.length)return;const q=await nasFor(p,+e.dataset.h,+e.dataset.i);
   if(q&&e.isConnected)e.innerHTML=`<button class='hlp' data-u='${p.userNo}' data-q='${q}' aria-label='나스모 재생'>▶</button>`;});}
-// 명장면 탭: 전체 선수(베스트 라운드)에서 종류별 상위 5개
-function renderHL(){const el=$('hl');if(!el)return;
-  const full=p=>{const R=shotStore&&shotStore.rounds[rk(p)];if(!R)return false;for(let h=1;h<=18;h++)if(!R[h])return false;return true;};
-  if(!shotStore||!players.some(full)){el.innerHTML=`<div class='list'><div>샷 기록을 불러오는 중…</div></div>`;return;}
-  const PIN=pinMap(),A=[];for(const p of players)for(const x of scenes(p,PIN))A.push(Object.assign(x,{p}));
-  const pick=(t,f,uniq)=>{const o=[],seen=new Set();for(const x of A.filter(x=>x.t===t).sort(f)){if(uniq&&seen.has(x.p.userNo))continue;seen.add(x.p.userNo);o.push(x);if(o.length>=5)break;}return o;};
-  const row=(x,sub,val)=>`<div><span class='hn2'><b>${esc(x.p.userNickname)}</b><small>${x.h}번 홀 · ${sub}</small></span><b>${val}${x.i!=null?nsx(x.p,x):''}</b></div>`;
-  const blk=(title,note,rows)=>`<div><b>${title} <small style='font-weight:400;color:#666'>${note}</small></b><div class='list'>${rows.join('')||'<div>아직 없음</div>'}</div></div>`;
-  el.innerHTML=`<h3 style='margin-top:4px'>명장면 <small style='font-weight:400;color:#666'>베스트 라운드 기준 · ▶ 누르면 나스모</small></h3><div class='g3'>`
-    +blk('홀아웃','그린 밖에서 넣은 샷',pick('holeout',(a,b)=>b.d-a.d).map(x=>row(x,`${esc(x.from)}에서 · ${SN(x.sc)}`,m1(x.d))))
-    +blk('롱펏','가장 길게 넣은 퍼트',pick('putt',(a,b)=>b.d-a.d).map(x=>row(x,SN(x.sc),m1(x.d))))
-    +blk('붙인 샷','90m 밖에서 핀 옆으로',pick('app',(a,b)=>a.rem-b.rem).map(x=>row(x,`${Math.round(x.d)}m 샷 · ${SN(x.sc)}`,'핀 '+m1(x.rem))))
-    +blk('파3 니어','티샷이 핀에 가까운 순',pick('near3',(a,b)=>a.rem-b.rem).map(x=>row(x,`${Math.round(x.d)}m · ${SN(x.sc)}`,'핀 '+m1(x.rem))))
-    +blk('장타','선수별 가장 긴 티샷',pick('drive',(a,b)=>b.d-a.d,true).map(x=>row(x,`${esc(x.g)} · ${SN(x.sc)}`,m1(x.d))))
-    +`</div><h3>웃픈 장면</h3><div class='g3'>`
-    +blk('그린 밖으로 나간 퍼트','그린에서 친 퍼트가 그린을 벗어남',pick('off',(a,b)=>b.d-a.d).map(x=>row(x,`${esc(x.to)}까지 · ${SN(x.sc)}`,m1(x.d))))
-    +blk('多퍼트','한 홀 퍼트 수',pick('putts',(a,b)=>b.n-a.n).map(x=>row(x,SN(x.sc),x.n+'퍼트')))
-    +blk('짧은 퍼트 실패','가장 가까이서 놓친 퍼트',pick('miss',(a,b)=>a.rb-b.rb).map(x=>row(x,SN(x.sc),m1(x.rb))))
-    +blk('多페널티 홀','한 홀 페널티·OB 수',pick('pens',(a,b)=>b.n-a.n).map(x=>row(x,SN(x.sc),x.n+'개')))
-    +`</div>`;fillNas(el);}
-// 선수 펼침 칸: 좋았던 장면 · 아픈 장면 · 숫자로 보기
+// 선수 펼침 칸: 좋았던 장면 · 숫자로 보기
 function insight(p){const R=shotStore&&shotStore.rounds[rk(p)],hs=HS(p);if(!R||!hs.length)return'';const PIN=pinMap(),S=scenes(p,PIN);
-  const by=(t,f)=>S.filter(x=>x.t===t).sort(f),ln=(x,txt)=>`<p>${txt}${x?nsx(p,x):''}</p>`,good=[],bad=[];
+  const by=(t,f)=>S.filter(x=>x.t===t).sort(f),ln=(x,txt)=>`<p>${txt}${x?nsx(p,x):''}</p>`,good=[];
   const ho=by('holeout',(a,b)=>b.d-a.d)[0];if(ho)good.push(ln(ho,`${ho.h}번 홀 ${esc(ho.from)}에서 ${m1(ho.d)} 홀아웃 (${SN(ho.sc)})`));
   const pt=by('putt',(a,b)=>b.d-a.d)[0];if(pt&&pt.d>=5)good.push(ln(pt,`${pt.h}번 홀 ${m1(pt.d)} 퍼트 성공 (${SN(pt.sc)})`));
   const ap=by('app',(a,b)=>a.rem-b.rem).concat(by('near3',(a,b)=>a.rem-b.rem)).sort((a,b)=>a.rem-b.rem)[0];if(ap&&ap.rem<=3)good.push(ln(ap,`${ap.h}번 홀 ${Math.round(ap.d)}m 샷을 핀 ${m1(ap.rem)}에 붙임 (${SN(ap.sc)})`));
   const dr=by('drive',(a,b)=>b.d-a.d)[0];if(dr)good.push(ln(dr,`${dr.h}번 홀 티샷 ${m1(dr.d)} (${esc(dr.g)})`));
-  by('putts',(a,b)=>b.n-a.n).slice(0,2).forEach(x=>bad.push(ln(null,`${x.h}번 홀 ${x.n}퍼트 (${SN(x.sc)})`)));
-  const of=by('off',(a,b)=>b.d-a.d)[0];if(of)bad.push(ln(of,`${of.h}번 홀 ${m1(of.d)} 퍼트가 그린 밖 ${esc(of.to)}까지`));
-  const ms=by('miss',(a,b)=>a.rb-b.rb)[0];if(ms)bad.push(ln(ms,`${ms.h}번 홀 ${m1(ms.rb)} 퍼트 실패`));
-  const pn=by('pens',(a,b)=>b.n-a.n)[0];if(pn)bad.push(ln(null,`${pn.h}번 홀 페널티·OB ${pn.n}개 (${SN(pn.sc)})`));
   const fp=[],app=[];let in3=0,mk3=0,made=0,two=0;
   for(const x of hs){const L=R[x.holeNo],pin=PIN[x.holeNo];if(!L||!pin)continue;const rem=s=>Math.hypot(s.x-pin[0],s.y-pin[1]);let first=true;
     L.forEach((s,i)=>{if(!i||!isGr(L[i-1].g))return;const rb=rem(L[i-1]),ok=isIn(s.g)||/컨시드/.test(s.g);if(first){fp.push(rb);first=false;}if(rb<=3){in3++;if(ok)mk3++;}if(isIn(s.g))made+=s.d;});
@@ -576,7 +550,7 @@ function insight(p){const R=shotStore&&shotStore.rounds[rk(p)],hs=HS(p);if(!R||!
   num.push(`<b>위기 관리</b> 그린 놓친 ${gm.length}홀 중 ${sv}홀 파 세이브`+(ph?` · 페널티 낸 ${ph}홀 중 ${psv}홀 파 세이브`:''));
   num.push(`<b>파별 성적</b> ${parS}`);
   if(app.length)num.push(`<b>어프로치</b> 제 타수에 올린 ${app.length}홀, 핀까지 평균 ${m1(avg(app))}`+(two?` · 파5 투온 ${two}번`:''));
-  return (good.length?`<div class='ax'><h4>좋았던 장면</h4>${good.slice(0,4).join('')}</div>`:'')+(bad.length?`<div class='ax'><h4>아픈 장면</h4>${bad.slice(0,4).join('')}</div>`:'')+`<div class='ax'><h4>숫자로 보기</h4>${num.map(t=>`<p>${t}</p>`).join('')}</div>`;}
+  return (good.length?`<div class='ax'><h4>좋았던 장면</h4>${good.slice(0,4).join('')}</div>`:'')+`<div class='ax'><h4>숫자로 보기</h4>${num.map(t=>`<p>${t}</p>`).join('')}</div>`;}
 function extra(p){
   const G=sgOf(p,fieldStats()),rows=(G.teeOK?[['티샷',G.tee],['그린 공략',G.app]]:[['그린까지',G.tee+G.app]]).concat([['퍼팅',G.putt]]),mx=Math.max(3,...rows.map(r=>Math.abs(r[1])));
   const bar=([k,v])=>`<div class="sgb"><span>${k}</span><div class="tr"><i style="${v>=0?'left:50%':'right:50%'};width:${(Math.abs(v)/mx*50).toFixed(1)}%;background:${v>=0?'#1d5fd6':'#d0312d'}"></i></div><b class="${v>=0?'pos':'neg'}">${f1(v)}</b></div>`;
@@ -687,14 +661,14 @@ const dist=c=>c.clubType==='PUTTER'?`퍼트 ${Math.round(c.carry||0)}m`:`${Math.
 
 async function openViewer(p,seq){
   let st0=p.first;if(seq){try{st0=await detailOf(seq);}catch(e){}}if(!st0)return;   // 명장면에서 누르면 그 샷 영상부터
-  V.p=p;V.mode='hole';V.all=[st0];V.idx=0;
+  V.p=p;V.mode='hole';V.all=[st0];V.idx=0;V.single=!!seq;vm.classList.toggle('one',V.single);   // 한 샷만 볼 때: 목록 없이, 끝나면 닫힘
   vid.muted=false;                          // 이전에 음소거로 전환됐어도 새로 열 때는 소리 켠 상태로
-  $('vname').textContent=p.userNickname+' · 베스트 라운드 나스모';
+  $('vname').textContent=p.userNickname+(V.single?' · 나스모':' · 베스트 라운드 나스모');
   if(!vm.classList.contains('on')){try{history.pushState({nasmo:1},'');}catch(e){}}  // 휴대폰 뒤로가기로 뷰어만 닫히게
   vm.classList.add('on');document.body.style.overflow='hidden';
   setMode('hole',true);buildList();
   show(0);                                  // 미리 받아둔 첫 영상은 누르는 순간 바로 재생
-  Promise.all(p.clips.map(c=>detailOf(c.seq).catch(()=>null))).then(ds=>{
+  if(!V.single)Promise.all(p.clips.map(c=>detailOf(c.seq).catch(()=>null))).then(ds=>{
     if(V.p!==p)return;
     V.all=ds.filter(Boolean).sort((a,b)=>a.holeNo-b.holeNo||a.createAt-b.createAt);
     const cur=V.list[V.idx];
@@ -746,7 +720,7 @@ function closeV(fromBack){
 }
 window.addEventListener('popstate',()=>closeV(true));
 
-vid.addEventListener('ended',()=>{if(V.idx<V.list.length-1)show(V.idx+1);});
+vid.addEventListener('ended',()=>{if(V.single){closeV();return;}if(V.idx<V.list.length-1)show(V.idx+1);});
 vid.addEventListener('error',()=>{if(!V.p||!vid.getAttribute('src'))return;
   const c=V.list[V.idx];$('vinfo').textContent=(c?c.holeNo+'번 홀 · ':'')+'영상을 불러오지 못했습니다';});
 $('vprev').onclick=()=>V.idx>0&&show(V.idx-1);
