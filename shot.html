@@ -314,7 +314,7 @@ function renderHeat(){
   const ls=TP.map(p=>Math.hypot(p.pts[1].px[0]-p.pts[0].px[0],p.pts[1].px[1]-p.pts[0].px[1])).filter(v=>v>0);
   const Rm=(ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:60)/7,R2=Rm*Rm;
   // 롱기: 페널티·OB를 뺀 티샷 중 골프존 거리 최장 1명
-  const LG=TP.filter(p=>p.pts[1].cat!=='pen'&&p.pts[1].cat!=='ob'&&p.pts[1].d>0).sort((a,b)=>b.pts[1].d-a.pts[1].d)[0];
+  const LG=par<4?null:TP.filter(p=>p.pts[1].cat!=='pen'&&p.pts[1].cat!=='ob'&&p.pts[1].d>0).sort((a,b)=>b.pts[1].d-a.pts[1].d)[0];
   // 화면 범위: 주변에 다른 티샷이 거의 없는 아웃라이어는 빼고 히트맵 주변만 (롱기가 화면 밖이면 가장자리에 붙여 방향 표시)
   // 중앙값 위치에서 가까운 85% + 롱기 지점으로 범위를 잡음 (멀리 튄 페널티·미스샷은 화면 밖으로)
   const med=v=>{const a=[...v].sort((p,q)=>p-q),m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;},mcx=med(tee.map(t=>t.px[0])),mcy=med(tee.map(t=>t.px[1]));
