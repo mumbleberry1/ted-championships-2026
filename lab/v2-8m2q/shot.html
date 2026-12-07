@@ -254,7 +254,7 @@ function openNas(n){
   $('nvt').textContent=`${n.name} · ${n.shot}번째 샷 · ${CLK[n.club]||'샷'} ${Math.round(n.carry)}m`;
   const v=$('nvv');v.poster=NM+n.img;v.src=NM+n.mov;$('nv').hidden=false;v.play().catch(()=>{});try{$('nv').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
 }
-function closeNas(){const v=$('nvv');v.pause();v.removeAttribute('src');v.load();$('nv').hidden=true;}
+function closeNas(){const v=$('nvv');v.pause();v.removeAttribute('src');v.load();$('nv').hidden=true;restoreSel();}
 
 /* ---------- 통계 ---------- */
 function renderStats(){
@@ -563,11 +563,13 @@ function playTo(nk){
   guard=setTimeout(()=>{if(anim)done();},dur+150);
   ui();raf=requestAnimationFrame(step);
 }
-let mtTok=0;const cancelMt=()=>{mtTok++;$('mt').hidden=true;};   // 다른 곳을 누르면 알림과 나스모 예약 취소
+let mSave=null;   // 명장면 재생 전의 선수 선택·샷 순서. 나스모가 닫히거나 다른 곳을 누르면 그대로 되돌림
+function restoreSel(){if(!mSave)return;const s=mSave;mSave=null;if(anim){anim=null;cancelAnimationFrame(raf);clearTimeout(guard);}focus.clear();s.f.forEach(u=>focus.add(u));buildPaths();k=Math.min(s.k,maxK());buildStatic();draw();ui();players();}
+let mtTok=0;const cancelMt=()=>{mtTok++;$('mt').hidden=true;if($('nv').hidden)restoreSel();};   // 다른 곳을 누르면 알림과 나스모 예약 취소
 let animSeq=0,afterAnim=null;
 // 명장면 ▶: 그 선수만 남기고 해당 샷이 홀맵에서 날아가는 장면을 먼저 보여준 뒤 나스모 재생
 function playMoment(x){
-  const h=hole;cancelMt();const tok=mtTok;if(!$('nv').hidden)closeNas();
+  const h=hole;cancelMt();const tok=mtTok;if(!$('nv').hidden)closeNas();mSave={f:[...focus],k};
   if(anim){anim=null;cancelAnimationFrame(raf);clearTimeout(guard);}
   focus.clear();focus.add(x.u);buildPaths();k=Math.max(0,x.k-1);buildStatic();draw();ui();players();
   try{$('cv').scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}
