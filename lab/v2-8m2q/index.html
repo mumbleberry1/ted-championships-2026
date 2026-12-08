@@ -17,6 +17,14 @@ h1{font-size:24px;margin:0}
 #pw{border:1px solid #111;padding:2px 8px;font-size:14px;white-space:nowrap}
 h3{font-size:15px;margin:18px 0 6px}
 .cfg{margin:6px 0 0;font-size:14px;font-weight:600}
+/* 참여 방법: 제목 아래 4단계 (PC 한 줄, 폰 2×2) */
+.how{margin:10px 0 0;border:1px solid #111;border-radius:8px;padding:9px 12px 11px}
+.how h3{margin:0 0 7px;font-size:13px}
+.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;counter-reset:s}
+.how li{counter-increment:s;position:relative;padding-left:26px;font-size:12px;line-height:1.4;color:#555}
+.how li::before{content:counter(s);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.how li b{display:block;font-size:13px;color:#111}
+@media(max-width:600px){.how ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #ccc;margin:10px 0 0}
 .row4 div{text-align:center;padding:10px 4px}
 .row4 div+div{border-left:1px solid #ccc}
@@ -192,6 +200,7 @@ tr.open .chv{transform:rotate(-135deg)}
 <div class="ttl"><h1 id="title">현황판</h1><span id="pw" hidden></span></div>
 <div class="meta" id="meta"></div>
 <div class="cfg" id="cfg"></div>
+<div class="how" id="how" hidden></div>
 <div class="row4" id="stats"></div>
 <div class="sub">참가자 평균 · 베스트 라운드 기준</div>
 <div class="row4" id="avg"></div>
@@ -329,6 +338,7 @@ function render(s,info,ps,R){
   $('title').textContent=String(s.wtmName||'').replace(/챔피언쉽/g,'챔피언십');   // 골프존 등록명은 '챔피언쉽' → 표준 표기로
   const pw=String(info.wtmGuidance||'').match(/비밀번호\s*[:：]?\s*(\S+)/);
   $('pw').hidden=!pw;if(pw)$('pw').textContent='참가 비밀번호 '+pw[1];
+  $('how').innerHTML=`<h3>참여 방법</h3><ol><li><b>매장에서 로그인</b>가까운 골프존 매장에서 골프존 회원으로 로그인</li><li><b>대회 찾기</b>대회 모드에서 ‘테드’를 검색해 이 대회 선택</li><li><b>비밀번호 입력</b>${pw?'참가 비밀번호 '+esc(pw[1]):'참가 비밀번호 입력'}</li><li><b>18홀 완주</b>끝내면 순위에 자동 등록, 여러 번 쳐도 가장 좋은 기록만 반영</li></ol>`;$('how').hidden=false;
   $('meta').textContent=[status,md(s.wtmTimeStart)+' ~ '+md(s.wtmTimeEnd),ccName].join(' · ');
   const cc=(info.courseCondition&&info.courseCondition[0])||{};
   const lab=(map,v)=>v==null?'-':(map[v]??('설정 '+v));
