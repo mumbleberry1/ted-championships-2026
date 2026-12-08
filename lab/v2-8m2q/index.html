@@ -337,7 +337,7 @@ function render(s,info,ps,R){
   const ccName=(info.ccInfo&&info.ccInfo[0]&&info.ccInfo[0].ccName)||'';
   $('title').textContent=String(s.wtmName||'').replace(/챔피언쉽/g,'챔피언십');   // 골프존 등록명은 '챔피언쉽' → 표준 표기로
   const pw=String(info.wtmGuidance||'').match(/비밀번호\s*[:：]?\s*(\S+)/);
-  $('pw').hidden=!pw;if(pw)$('pw').textContent='참가 비밀번호 '+pw[1];
+  $('pw').hidden=true;   // 비밀번호는 아래 참여 방법 3번에만 표시 (제목 옆 배지는 겹쳐서 뺌)
   $('how').innerHTML=`<h3>참여 방법</h3><ol><li><b>매장에서 로그인</b>가까운 골프존 매장에서 골프존 회원으로 로그인</li><li><b>대회 찾기</b>대회 모드에서 ‘테드’를 검색해 이 대회 선택</li><li><b>비밀번호 입력</b>${pw?'참가 비밀번호 '+esc(pw[1]):'참가 비밀번호 입력'}</li><li><b>18홀 완주</b>끝내면 순위에 자동 등록, 여러 번 쳐도 가장 좋은 기록만 반영</li></ol>`;$('how').hidden=false;
   $('meta').textContent=[status,md(s.wtmTimeStart)+' ~ '+md(s.wtmTimeEnd),ccName].join(' · ');
   const cc=(info.courseCondition&&info.courseCondition[0])||{};
