@@ -116,6 +116,10 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
 #mt{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:12;background:rgba(17,17,17,.92);color:#fff;border-radius:8px;padding:8px 14px;text-align:center;font-size:12.5px;line-height:1.45;width:max-content;max-width:72%;box-shadow:0 4px 14px rgba(0,0,0,.3);pointer-events:none}
 #mt[hidden]{display:none}
 #mt b{display:block;font-size:15px;color:#ffd84a}
+/* 맵 아래 숫자 칸의 색 설명 */
+.nk{font-size:11px;color:#666;margin-top:5px;display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.nk i{width:10px;height:10px;border:1px solid #111;border-radius:2px;display:inline-block}
+.nums:empty+.nk{display:none}
 </style>
 </head>
 <body>
@@ -127,6 +131,7 @@ h1 span{font-size:13px;font-weight:400;color:#444;margin-left:6px}
   <div id="pl"></div>
   <div class="mapbox" style="margin-top:8px"><canvas id="cv"></canvas><div id="shotsel"></div><div id="bd"></div><button id="tee0" data-k="0">TEE<br>BOX</button><button id="play" aria-label="다음 샷 재생">▶</button><button id="nexth" hidden></button><div id="ns"></div><div id="npk" hidden></div><div id="mt" hidden></div><div id="nv" hidden><div class="nh"><b id="nvt"></b><button id="nvx" aria-label="닫기">×</button></div><video id="nvv" playsinline controls></video></div></div>
   <div class="nums" id="nums"></div>
+  <div class="nk">칸 색은 18홀과 비교한 난도 <i style="background:rgba(30,110,235,.5)"></i>쉬운 홀 <i style="background:rgba(229,57,53,.5)"></i>어려운 홀 · 진할수록 차이가 큼</div>
   </div>
   <aside id="hlp"></aside>
   <section class="stats" id="stats" hidden></section>
