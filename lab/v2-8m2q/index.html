@@ -17,10 +17,13 @@ h1{font-size:24px;margin:0}
 #pw{border:1px solid #111;padding:2px 8px;font-size:14px;white-space:nowrap}
 h3{font-size:15px;margin:18px 0 6px}
 .cfg{margin:6px 0 0;font-size:14px;font-weight:600}
-/* 참여 방법: 제목 아래 4단계 (PC 한 줄, 폰 2×2) */
-.how{margin:10px 0 0;border:1px solid #111;border-radius:8px;padding:9px 12px 11px}
-.how h3{margin:0 0 7px;font-size:13px}
-.how ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;counter-reset:s}
+/* 참여 방법: 버튼을 누르면 펼쳐지는 4단계 (PC 한 줄, 폰 2×2) */
+.how{margin:10px 0 0}
+.how summary{display:inline-flex;align-items:center;gap:8px;border:1px solid #111;border-radius:6px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;list-style:none;user-select:none;-webkit-user-select:none}
+.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:'';width:6px;height:6px;border-right:2px solid #111;border-bottom:2px solid #111;transform:rotate(45deg);margin-top:-3px;transition:transform .15s}
+.how[open] summary::after{transform:rotate(-135deg);margin-top:3px}
+.how ol{list-style:none;margin:8px 0 0;padding:10px 12px;border:1px solid #111;border-radius:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px;counter-reset:s}
 .how li{counter-increment:s;position:relative;padding-left:26px;font-size:12px;line-height:1.4;color:#555}
 .how li::before{content:counter(s);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:#111;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .how li b{display:block;font-size:13px;color:#111}
@@ -200,7 +203,7 @@ tr.open .chv{transform:rotate(-135deg)}
 <div class="ttl"><h1 id="title">현황판</h1><span id="pw" hidden></span></div>
 <div class="meta" id="meta"></div>
 <div class="cfg" id="cfg"></div>
-<div class="how" id="how" hidden></div>
+<details class="how" id="how" hidden></details>
 <div class="row4" id="stats"></div>
 <div class="sub">참가자 평균 · 베스트 라운드 기준</div>
 <div class="row4" id="avg"></div>
@@ -335,10 +338,10 @@ function render(s,info,ps,R){
   const now=Date.now(),st=kst(s.wtmTimeStart).getTime(),en=kst(s.wtmTimeEnd).getTime();
   const status=now<st?'예정':now>en?'종료':'진행중';
   const ccName=(info.ccInfo&&info.ccInfo[0]&&info.ccInfo[0].ccName)||'';
-  $('title').textContent=String(s.wtmName||'').replace(/챔피언쉽/g,'챔피언십');   // 골프존 등록명은 '챔피언쉽' → 표준 표기로
+  $('title').textContent=s.wtmName;   // 골프존에 등록된 대회명 그대로 (매장에서 검색할 때 쓰는 이름)
   const pw=String(info.wtmGuidance||'').match(/비밀번호\s*[:：]?\s*(\S+)/);
   $('pw').hidden=true;   // 비밀번호는 아래 참여 방법 3번에만 표시 (제목 옆 배지는 겹쳐서 뺌)
-  $('how').innerHTML=`<h3>참여 방법</h3><ol><li><b>매장에서 로그인</b>가까운 골프존 매장에서 골프존 회원으로 로그인</li><li><b>대회 찾기</b>대회 모드에서 ‘테드’를 검색해 이 대회 선택</li><li><b>비밀번호 입력</b>${pw?'참가 비밀번호 '+esc(pw[1]):'참가 비밀번호 입력'}</li><li><b>18홀 완주</b>끝내면 순위에 자동 등록, 여러 번 쳐도 가장 좋은 기록만 반영</li></ol>`;$('how').hidden=false;
+  $('how').innerHTML=`<summary>참여 방법</summary><ol><li><b>매장에서 로그인</b>가까운 골프존 매장에서 골프존 회원으로 로그인</li><li><b>대회 찾기</b>대회 모드에서 ‘테드’를 검색해 이 대회 선택</li><li><b>비밀번호 입력</b>${pw?'참가 비밀번호 '+esc(pw[1]):'참가 비밀번호 입력'}</li><li><b>18홀 완주</b>끝내면 순위에 자동 등록, 여러 번 쳐도 가장 좋은 기록만 반영</li></ol>`;$('how').hidden=false;
   $('meta').textContent=[status,md(s.wtmTimeStart)+' ~ '+md(s.wtmTimeEnd),ccName].join(' · ');
   const cc=(info.courseCondition&&info.courseCondition[0])||{};
   const lab=(map,v)=>v==null?'-':(map[v]??('설정 '+v));
